@@ -1,6 +1,6 @@
 {
-  "rpt_dir": "",
-  "mission_dir": "C:\\Users\\YOUR_NAME\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V006.Altis",
+  "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V007.Altis",
   "director_model": "deepseek-flash",
   "chat_model": "deepseek-flash",
   "coder_model": "deepseek-flash",
@@ -15,37 +15,7 @@
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
   "officer_model": "deepseek-flash",
   "designer_model": "deepseek-flash",
-  "db_path": "zeus_v006.db",
-  "temperatures": {
-    "director": 0.3,
-    "officer": 0.2,
-    "consult": 0.3,
-    "designer": 0.9,
-    "hq": 1.2,
-    "npc": 1.3,
-    "gm": 1.1,
-    "ambient": 1.2,
-    "skillsmith": 0.0
-  },
-  "features": {
-    "task_board": true,
-    "verifier": true,
-    "honest_comms": true,
-    "spatial": true,
-    "task_officers": true,
-    "comms_director_link": true,
-    "governor": true,
-    "mission_designer": true,
-    "persona": true,
-    "pilot_voice": true
-  },
-  "governor": {
-    "max_active_tasks": 3,
-    "force_actions_per_window": 5,
-    "window_s": 300,
-    "hint_min_gap_s": 40,
-    "max_ai_units": 70
-  },
+  "db_path": "zeus_v007.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -64,5 +34,54 @@
   "default_task_minutes": 10,
   "task_attempts": 2,
   "stall_after_s": 100,
-  "verify_every_s": 5
+  "verify_every_s": 5,
+  "temperatures": {
+    "director": 0.3,
+    "officer": 0.2,
+    "consult": 0.3,
+    "designer": 0.9,
+    "hq": 0.9,
+    "npc": 1.3,
+    "gm": 1.1,
+    "ambient": 1.2,
+    "skillsmith": 0.0
+  },
+  "features": {
+    "task_board": true,
+    "verifier": true,
+    "honest_comms": true,
+    "spatial": true,
+    "task_officers": true,
+    "comms_director_link": true,
+    "governor": true,
+    "mission_designer": true,
+    "persona": true,
+    "pilot_voice": true,
+    "quiet_radio": true,
+    "duplicate_guard": true,
+    "nearby_help": true,
+    "npc_any_ai": true,
+    "npc_initiative": true,
+    "encounters": true,
+    "markers": true
+  },
+  "governor": {
+    "max_active_tasks": 3,
+    "force_actions_per_window": 5,
+    "window_s": 300,
+    "hint_min_gap_s": 40,
+    "max_ai_units": 70,
+    "friendly_per_window": 2,
+    "friendly_window_s": 600,
+    "encounter_min_gap_s": 480
+  },
+  "radio_max_words": 30,
+  "gm_max_words": 40,
+  "radio_min_gap_s": 45,
+  "contact_quiet_m": 150,
+  "npc_chatter_every_min": [
+    8,
+    15
+  ],
+  "duplicate_task_window_s": 300
 }

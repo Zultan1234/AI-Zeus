@@ -3,3 +3,4 @@
 [] execVM "aizeus4_init.sqf";
 [] execVM "aizeus5_init.sqf";
 [] execVM "aizeus6_init.sqf";
+[] execVM "aizeus7_init.sqf";

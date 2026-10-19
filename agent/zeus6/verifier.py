@@ -38,9 +38,12 @@ def km(d):
     return f"{d / 1000:.1f} km" if d >= 1000 else f"{int(d)} m"
 
 
-def normalise(criteria, resolve) -> tuple[list, list]:
-    """Validate criteria from the model; resolve location words to [x, y]. Returns (ok_list, errors)."""
+def normalise(criteria, resolve, known=None) -> tuple[list, list]:
+    """Validate criteria from the model; resolve location words to [x, y]. Returns (ok_list, errors).
+    V007: stage names and transport/support ids are checked too (V006 playtest: an officer wrote stage
+    "staging" and support "medic" - the task could never pass, timed out and a 2nd medic was sent)."""
     ok, errs = [], []
+    known = known or {}
     for c in criteria or []:
         if not isinstance(c, dict) or c.get("type") not in CRITERIA_TYPES:
             errs.append(f"unknown criterion {c!r} (types: {', '.join(sorted(CRITERIA_TYPES))})")
@@ -63,7 +66,19 @@ def normalise(criteria, resolve) -> tuple[list, list]:
         if miss:
             errs.append(f"{c['type']}: missing {', '.join(miss)}")
             continue
-        ok.append(c)
+        if c["type"] == "transport_stage" and c["stage"] not in TRANSPORT_ORDER:
+            errs.append(f"transport_stage: unknown stage {c['stage']!r} (use one of {', '.join(TRANSPORT_ORDER[1:])})")
+            continue
+        if c["type"] == "support_stage" and (c["stage"] not in SUPPORT_ORDER or c["stage"] == "stuck"):
+            errs.append(f"support_stage: unknown stage {c['stage']!r} (use one of enroute, arrived, working, done)")
+            continue
+        for kind in ("transport", "support"):
+            ids = known.get(kind)
+            if c["type"] == f"{kind}_stage" and ids is not None and c[kind] not in ids:
+                errs.append(f"{kind}_stage: unknown {kind} id {c[kind]!r} (known: {', '.join(sorted(ids)) or 'none'})")
+                break
+        else:
+            ok.append(c)
     return ok, errs
 
 
@@ -158,6 +173,11 @@ def evaluate(task, status: dict, world) -> dict:
         results.append({"type": ty, "ok": ok, "detail": detail, "dist": dist})
 
     passed = bool(results) and all(r["ok"] for r in results) and not fatal
+    # V007: the code's own checks (support "done", transport "complete") are the authority - if they all
+    # pass, the job is done even if an officer-written extra check can't be met
+    dflt = [r for r, c in zip(results, task.get("criteria") or []) if c.get("source") == "default"]
+    if not passed and not fatal and dflt and all(r["ok"] for r in dflt):
+        passed = True
     return {"passed": passed, "fatal": fatal, "results": results, "public": public_text(task, results, trs, sups, fatal, passed)}
 
 
@@ -188,11 +208,11 @@ def default_criteria(kind, refs, task) -> list:
     """Criteria the code adds on its own, so a task is checked even if the officer forgot."""
     out = []
     if refs.get("transport"):
-        out.append({"type": "transport_stage", "transport": refs["transport"], "stage": "complete"})
+        out.append({"type": "transport_stage", "transport": refs["transport"], "stage": "complete", "source": "default"})
     if refs.get("support"):
-        out.append({"type": "support_stage", "support": refs["support"], "stage": "done"})
+        out.append({"type": "support_stage", "support": refs["support"], "stage": "done", "source": "default"})
     if refs.get("move_group") and refs.get("move_to"):
-        out.append({"type": "group_at", "group": refs["move_group"], "pos": refs["move_to"], "radius": 80})
+        out.append({"type": "group_at", "group": refs["move_group"], "pos": refs["move_to"], "radius": 80, "source": "default"})
     return out
 
 

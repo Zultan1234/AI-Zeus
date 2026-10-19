@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v006 as z  # noqa: E402
+import zeus_v007 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus5.library import SkillLibrary  # noqa: E402
 from zeus5.seeds import seed_library  # noqa: E402
@@ -137,29 +137,29 @@ class Harness:
         self.mission.stop_flag = True
 
 
-# ===================================================================== 1. API key from start_v006.bat only
+# ===================================================================== 1. API key from start_v007.bat only
 class TestApiKey(unittest.TestCase):
     def test_key_read_from_own_start_bat(self):
         d = Path(tempfile.mkdtemp())
-        (d / "start_v006.bat").write_text('@echo off\r\nset "DEEPSEEK_API_KEY=sk-test-123456"\r\npython zeus_v006.py\r\n')
+        (d / "start_v007.bat").write_text('@echo off\r\nset "DEEPSEEK_API_KEY=sk-test-123456"\r\npython zeus_v007.py\r\n')
         old_root, old_env = rt.ROOT, os.environ.pop("DEEPSEEK_API_KEY", None)
         try:
             rt.ROOT = d
             key, src = rt.load_api_key(rt.load_config(d / "none.json"))
             self.assertEqual(key, "sk-test-123456")
-            self.assertIn("start_v006.bat", src)
+            self.assertIn("start_v007.bat", src)
         finally:
             rt.ROOT = old_root
             if old_env:
                 os.environ["DEEPSEEK_API_KEY"] = old_env
 
     def test_no_external_key_files(self):
-        self.assertEqual(rt.DEFAULT_CONFIG["api_key_fallback_files"], ["start_v006.bat"])
+        self.assertEqual(rt.DEFAULT_CONFIG["api_key_fallback_files"], ["start_v007.bat"])
         self.assertNotIn("Agent_V2", json.dumps(json.loads((ROOT / "config.json").read_text())))
 
     def test_placeholder_is_not_a_key(self):
         d = Path(tempfile.mkdtemp())
-        (d / "start_v006.bat").write_text('set "DEEPSEEK_API_KEY=PASTE-YOUR-KEY-HERE"\r\n')
+        (d / "start_v007.bat").write_text('set "DEEPSEEK_API_KEY=PASTE-YOUR-KEY-HERE"\r\n')
         old_root, old_env = rt.ROOT, os.environ.pop("DEEPSEEK_API_KEY", None)
         try:
             rt.ROOT = d
@@ -278,7 +278,7 @@ class TestHonestComms(unittest.TestCase):
     def test_plain_talk_allowed_and_promise_after_task(self):
         self.assertIn("radio sent", self.h.tools.run("radio", {"message": "Copy that Mahdi, stand by."}, "chat:hq"))
         self.h.board.create("transport", "extract mahdi")
-        self.assertIn("radio sent", self.h.tools.run("radio", {"message": "Bird is inbound to you."}, "chat:hq"))
+        self.assertIn("radio sent", self.h.tools.run("radio", {"message": "Bird is inbound to you.", "urgent": True}, "chat:hq"))
 
 
 # ===================================================================== 6. governor
@@ -512,8 +512,8 @@ class TestPersona(unittest.TestCase):
         cfg = rt.load_config(Path(tempfile.mkdtemp()) / "x.json")
         s = zp.hq_system(cfg, zp.mood({"playersDown": 1}, None))
         self.assertIn("Captain Lena Varga", s)
-        self.assertIn("NEVER say something is on its way", s)
-        self.assertIn("worried", s)
+        self.assertIn("Never say something is coming", s)
+        self.assertIn("someone is down", s)
         cfg["features"]["persona"] = False
         self.assertNotIn("Lena", zp.hq_system(cfg, "x"))
 
@@ -527,7 +527,7 @@ class TestPersona(unittest.TestCase):
 class TestMissionV006(unittest.TestCase):
     def test_v006_sqf_balanced_and_loaded(self):
         mdir = None
-        for cand in (ROOT.parent / "mission", ROOT.parent.parent.parent.parent / "Documents" / "Arma 3" / "mpmissions" / "AI_ZEUS_TEST_ALTIS_V006.Altis"):
+        for cand in (ROOT.parent / "mission7", ROOT.parent.parent.parent.parent / "Documents" / "Arma 3" / "mpmissions" / "AI_ZEUS_TEST_ALTIS_V006.Altis"):
             if (cand / "aizeus6.sqf").exists():
                 mdir = cand
         if mdir is None:

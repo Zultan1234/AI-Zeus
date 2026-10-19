@@ -13,7 +13,13 @@ from __future__ import annotations
 import threading
 import time
 
-FORCE_TOOLS = {"place_units", "zeus_action", "transport", "send_support", "use_skill", "tactical_action"}
+FORCE_TOOLS = {"place_units", "zeus_action", "transport", "send_support", "use_skill", "tactical_action", "encounter"}
+FRIENDLY_SIDES = ("west", "independent")
+
+
+def is_friendly_spawn(tool, args):
+    """V007: new friendly forces (the V006 playtest kept adding friendlies after one QRF)."""
+    return tool == "send_support" or (tool == "place_units" and args.get("side") in FRIENDLY_SIDES)
 
 
 class Governor:
@@ -22,6 +28,8 @@ class Governor:
         self._lock = threading.Lock()
         self._force: list = []
         self._hints: dict = {}
+        self._friendly: list = []
+        self._encounters: list = []
 
     @property
     def g(self):
@@ -41,7 +49,18 @@ class Governor:
                 if n >= int(self.g.get("max_active_tasks", 3)):
                     return (f"REFUSED by governor: {n} tasks already running (max {self.g.get('max_active_tasks', 3)}). "
                             f"Finish or cancel one first, or tell the players to stand by.")
-            if tool in FORCE_TOOLS and not exempt and agent == "director":
+            if is_friendly_spawn(tool, args) and not agent.startswith("designer"):
+                win = float(self.g.get("friendly_window_s", 600))
+                self._friendly = [t for t in self._friendly if now - t < win]
+                if len(self._friendly) >= int(self.g.get("friendly_per_window", 2)):
+                    return (f"REFUSED by governor: {len(self._friendly)} friendly elements already sent in the last "
+                            f"{int(win / 60)} min. Use what is already there (nearby_help / move_group) - less is more.")
+            if tool == "encounter" and not agent.startswith("designer"):
+                gap = float(self.g.get("encounter_min_gap_s", 480))
+                last = self._encounters[-1] if self._encounters else 0
+                if now - last < gap:
+                    return f"REFUSED by governor: an encounter was placed {int(now - last)} s ago (min gap {int(gap)} s)."
+            if tool in FORCE_TOOLS and not exempt and (agent == "director" or agent.startswith("consult")):
                 win = float(self.g.get("window_s", 300))
                 self._force = [t for t in self._force if now - t < win]
                 if len(self._force) >= int(self.g.get("force_actions_per_window", 5)):
@@ -62,7 +81,11 @@ class Governor:
     def record(self, tool: str, args: dict, agent: str):
         now = time.time()
         with self._lock:
-            if tool in FORCE_TOOLS and agent == "director":
+            if tool in FORCE_TOOLS and (agent == "director" or agent.startswith("consult")):
                 self._force.append(now)
+            if is_friendly_spawn(tool, args) and not agent.startswith("designer"):
+                self._friendly.append(now)
+            if tool == "encounter":
+                self._encounters.append(now)
             if tool == "gm_say" and (args.get("display") or "hint") == "hint":
                 self._hints[args.get("player") or "*"] = now

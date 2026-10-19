@@ -35,20 +35,27 @@ DEFAULT_CONFIG = {
     "skill_repair_attempts": 2, "auto_repair_on_engine_failure": True,
     "max_units_per_action": 16, "duplicate_window_s": 90, "order_ttl_min": 45,
     "api_key_env": "DEEPSEEK_API_KEY",
-    # V006: the key lives ONLY in this agent folder (start_v006.bat) - no external files
-    "api_key_fallback_files": ["start_v006.bat"],
+    # V006: the key lives ONLY in this agent folder (start_v007.bat) - no external files
+    "api_key_fallback_files": ["start_v007.bat"],
     # ---- V006
     "officer_model": "deepseek-flash", "designer_model": "deepseek-flash",
     "officer_max_tokens": 3000, "designer_max_tokens": 6000, "consult_max_tokens": 2000,
-    "temperatures": {"director": 0.3, "officer": 0.2, "consult": 0.3, "designer": 0.9, "hq": 1.2,
+    "temperatures": {"director": 0.3, "officer": 0.2, "consult": 0.3, "designer": 0.9, "hq": 0.9,
                      "npc": 1.3, "gm": 1.1, "ambient": 1.2, "skillsmith": 0.0},
     "features": {"task_board": True, "verifier": True, "honest_comms": True, "spatial": True,
                  "task_officers": True, "comms_director_link": True, "governor": True,
-                 "mission_designer": True, "persona": True, "pilot_voice": True},
+                 "mission_designer": True, "persona": True, "pilot_voice": True,
+                 # V007
+                 "quiet_radio": True, "duplicate_guard": True, "nearby_help": True, "npc_any_ai": True,
+                 "npc_initiative": True, "encounters": True, "markers": True},
     "verify_every_s": 5, "stall_after_s": 100, "task_attempts": 2, "default_task_minutes": 10,
     "consult_timeout_s": 45,
     "governor": {"max_active_tasks": 3, "force_actions_per_window": 5, "window_s": 300,
-                 "hint_min_gap_s": 40, "max_ai_units": 70},
+                 "hint_min_gap_s": 40, "max_ai_units": 70,
+                 "friendly_per_window": 2, "friendly_window_s": 600, "encounter_min_gap_s": 480},
+    # ---- V007 quiet radio / chatter
+    "radio_max_words": 30, "gm_max_words": 40, "radio_min_gap_s": 45, "contact_quiet_m": 150,
+    "npc_chatter_every_min": [8, 15], "duplicate_task_window_s": 300,
     "hq_persona": {"name": "Captain Lena Varga", "callsign": "Overlord",
                    "personality": ("Calm, warm and dry-humoured; has run this sector for months and knows the "
                                    "players by name. Gets audibly tense when people are hurt, relieved when they "
@@ -367,6 +374,8 @@ class WorldState:
         self.npcs: dict = {}              # npc key -> {name, persona, knowledge}
         self.sites: dict = {}             # V006: site id (S1..) -> {pos, purpose, ...} from find_site
         self.supports: dict = {}          # V006: support task id -> {group, vehicle, stage, note}
+        self.markers: list = []           # V007: map markers the players placed [{text, type, color, pos}]
+        self._markers_t = 0.0
         self.events: list = []
         self.last_t = 0.0
         self.query = None                 # set by the app: query(expr) for on-demand lookups
@@ -426,6 +435,34 @@ class WorldState:
         out.sort()
         return out[:n]
 
+    def refresh_markers(self, max_age=20.0) -> list:
+        """V007: the players' own map markers ("the hill marked with OPFOR markers")."""
+        if self.query and time.time() - self._markers_t > max_age:
+            self._markers_t = time.time()
+            r = self.query("call AIZ7_fnc_markers")
+            if isinstance(r, dict) and r.get("ok"):
+                with self._lock:
+                    self.markers = r.get("markers") or []
+        with self._lock:
+            return list(self.markers)
+
+    def marker_pos(self, word):
+        w = str(word).strip().lower()
+        try:
+            self.refresh_markers()
+        except Exception:
+            pass
+        with self._lock:
+            ms = list(self.markers)
+        for test in (lambda m: str(m.get("text", "")).lower() == w,
+                     lambda m: w and w in str(m.get("text", "")).lower(),
+                     lambda m: w and w in str(m.get("type", "")).lower(),
+                     lambda m: w in ("enemy", "opfor", "hostile") and str(m.get("type", "")).lower().startswith("o_")):
+            for m in ms:
+                if test(m):
+                    return [float(m["pos"][0]), float(m["pos"][1])]
+        return None
+
     def objectives(self) -> list:
         with self._lock:
             return list(self.skill_snap.get("objectives") or [])
@@ -474,6 +511,8 @@ class WorldState:
             if len(g) == 8:
                 return [int(g[:4]) * 10 + 5.0, int(g[4:]) * 10 + 5.0]
             return None
+        if low.startswith("marker:"):
+            return self.marker_pos(s[7:])
         if low.startswith("site:"):
             with self._lock:
                 st = self.sites.get(s[5:].strip().upper())

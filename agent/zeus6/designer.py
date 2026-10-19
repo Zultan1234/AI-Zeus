@@ -14,7 +14,10 @@ import math
 import threading
 import time
 
+import random
+
 COMPOSITIONS = ["fireteam", "squad", "sentries", "at_team", "engineers", "medics"]
+ENCOUNTERS = ["civilian_checkpoint", "broken_vehicle", "refugees", "small_patrol"]
 POSTURES = ["garrison", "defend", "patrol", "hold", "ambush"]
 UNITS = {"fireteam": 4, "squad": 8, "sentries": 2, "at_team": 3, "engineers": 3, "medics": 2}
 LIMITS = {"phases": 4, "elements": 18, "units": 48, "forces_per_phase": 5}
@@ -39,15 +42,22 @@ ELEMENT TYPES (inside phases[].elements):
  {"type":"civilians","location":"Telos","count":4,"informant_persona":"nervous baker","informant_knowledge":"true facts"}
  {"type":"radio","message":"briefing or update on the side net"}
  {"type":"hint","message":"short atmospheric line for the top-right box"}
-A clear objective MUST have enemy forces placed at the same location in the same phase."""
+ {"type":"encounter","kind":"civilian_checkpoint|broken_vehicle|refugees|small_patrol","location":"<town on the way>",
+  "knowledge":"what the people there know or want (true facts / a rumour / a request for help)"}
+A clear objective MUST have enemy forces placed at the same location in the same phase.
+
+ON THE WAY: a human Zeus makes the trip interesting. Add ONE phase with trigger "players_near:<a town on the
+route between the players and the objective>" holding one encounter (people with something to say, or a
+small patrol on hard). Keep it small - an encounter, not a battle."""
 
 
 class PlanError(ValueError):
     pass
 
 
-def validate_plan(plan: dict, resolve, budget_units=None) -> tuple[dict, list]:
-    """Check and normalise a plan. Returns (plan, warnings). Raises PlanError if unusable."""
+def validate_plan(plan: dict, resolve, budget_units=None, route_from=None, route_to=None) -> tuple[dict, list]:
+    """Check and normalise a plan. Returns (plan, warnings). Raises PlanError if unusable.
+    V007: if the plan has no encounter and the trip is long, an en-route encounter phase is added."""
     if not isinstance(plan, dict) or not isinstance(plan.get("phases"), list) or not plan["phases"]:
         raise PlanError("plan has no phases")
     warn, units, n_el = [], 0, 0
@@ -80,7 +90,7 @@ def validate_plan(plan: dict, resolve, budget_units=None) -> tuple[dict, list]:
                 break
             ty = el.get("type")
             e = dict(el)
-            if ty in ("objective", "force", "civilians"):
+            if ty in ("objective", "force", "civilians", "encounter"):
                 p = resolve(e.get("location"), float(e.get("offset_m") or 0), float(e.get("offset_bearing") or 0)) \
                     if e.get("location") else None
                 if p is None:
@@ -107,6 +117,9 @@ def validate_plan(plan: dict, resolve, budget_units=None) -> tuple[dict, list]:
                 units += UNITS[e["composition"]]
             elif ty == "civilians":
                 e["count"] = max(1, min(8, int(e.get("count") or 4)))
+            elif ty == "encounter":
+                if e.get("kind") not in ENCOUNTERS:
+                    e["kind"] = random.choice(ENCOUNTERS[:3])
             elif ty in ("radio", "hint"):
                 if not str(e.get("message") or "").strip():
                     continue
@@ -115,8 +128,17 @@ def validate_plan(plan: dict, resolve, budget_units=None) -> tuple[dict, list]:
                 continue
             els.append(e)
             n_el += 1
+        enc = any(e["type"] == "encounter" for e in els)
         out_phases.append({"name": ph.get("name") or f"Phase {i + 1}", "trigger": trig, "trigger_pos": trig_pos,
-                           "elements": els, "deployed": False})
+                           "trigger_radius": 900 if enc else 300, "elements": els, "deployed": False})
+    if route_from and route_to and not any(e["type"] == "encounter" for ph in out_phases for e in ph["elements"]):
+        d = math.dist(route_from[:2], route_to[:2])
+        if d > 1500:
+            mid = [round(route_from[0] + (route_to[0] - route_from[0]) * 0.45), round(route_from[1] + (route_to[1] - route_from[1]) * 0.45)]
+            out_phases.append({"name": "On the way", "trigger": f"players_near:{mid}", "trigger_pos": mid, "trigger_radius": 900,
+                               "elements": [{"type": "encounter", "kind": random.choice(ENCOUNTERS[:3]), "pos": mid,
+                                             "location": mid, "knowledge": ""}], "deployed": False})
+            warn.append("added an en-route encounter phase")
     # clear objectives need enemies in the same phase
     for ph in out_phases:
         for e in ph["elements"]:
@@ -180,7 +202,8 @@ class PhaseRunner:
                 o = objs.get(arg.strip().upper())
                 fire = bool(o) and o.get("state") == "captured"
             elif kind == "players_near" and ph.get("trigger_pos"):
-                fire = any(math.dist(p["pos"][:2], ph["trigger_pos"]) < 300 for p in self.world.players() if p.get("pos"))
+                fire = any(math.dist(p["pos"][:2], ph["trigger_pos"]) < float(ph.get("trigger_radius", 300))
+                           for p in self.world.players() if p.get("pos"))
             if fire:
                 out.append(ph)
         return out
@@ -211,6 +234,9 @@ class PhaseRunner:
                     know = (e.get("informant_knowledge") or "") + (f" Also true: {secrets}" if secrets else "")
                     self.tools.run("brief_npc", {"npc": new[0], "persona": e.get("informant_persona") or "local who saw things",
                                                  "knowledge": know.strip()}, "designer")
+            elif ty == "encounter":
+                know = e.get("knowledge") or ""
+                r = self.tools.run("encounter", {"kind": e["kind"], "location": e["pos"], "knowledge": know or secrets}, "designer")
             elif ty == "radio":
                 r = self.tools.run("radio", {"message": e["message"]}, "designer")
             else:

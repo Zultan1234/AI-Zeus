@@ -1,8 +1,19 @@
 #!/usr/bin/env python3
 """
-AI ZEUS V006
+AI ZEUS V007
 ============
-V5 (live-tested) + the V006 changes:
+V006 + the fixes from the first V006 playtest ("sometimes less is better"):
+  * verifier: stage names / ids checked, code checks are the authority -> no more duplicate medic
+  * no overloading: duplicate-request guard, consult grants only what was asked, friendly-force limit
+  * nearby_help: a friendly soldier already next to the player heals / repairs / covers him first
+  * any AI next to you hears direct chat (soldiers, pilots, crews, rarely enemies) and can act on it;
+    people near you sometimes speak first (rare)
+  * en-route encounters (checkpoints, broken-down cars, refugees, small patrols)
+  * the players' map markers are visible to the AI ("marker:<text>")
+  * quiet radio: short calls (word cap), minimum gap between unsolicited calls, silence in contact,
+    one voice, callsign pinned
+
+V006 notes:
   * console fix      - QuickEdit off + background printer: Comms no longer freezes until you alt-tab
   * task board       - every order/promise that takes time is a task with code-checked success criteria
   * verifier         - code measures tasks in the game (positions, landed, aboard, stages); HQ only
@@ -12,7 +23,7 @@ V5 (live-tested) + the V006 changes:
   * pacing governor  - hard limits on running tasks, force actions per window and hints
   * mission designer - one creative call -> layered operation in phases, deployed by code
   * human HQ         - a named officer with personality, mood and memory; pilots talk for themselves
-  * per-role temperature, feature switches in config.json, API key read from start_v006.bat only
+  * per-role temperature, feature switches in config.json, API key read from start_v007.bat only
 
 (V5 notes below still apply.)
 
@@ -64,7 +75,7 @@ from zeus6.officer import TaskOfficers  # noqa: E402
 from zeus6.taskboard import TaskBoard  # noqa: E402
 from zeus6.verifier import Verifier, normalise  # noqa: E402
 
-VERSION = "V006"
+VERSION = "V007"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -94,7 +105,8 @@ def sch(props, req=None):
     return {"type": "object", "properties": props, "required": req or []}
 
 
-LOC = {"type": "string", "description": "town name ('Telos'), 'player:<name>', 'players', 'HQ', 'grid:162172', 'objective:<id>' or '[x,y]'"}
+LOC = {"type": "string", "description": "town name ('Telos'), 'player:<name>', 'players', 'HQ', 'grid:162172', 'objective:<id>', "
+                                       "'site:S3', 'marker:<text of a player map marker>' or '[x,y]'"}
 SIDE = {"type": "string", "enum": ["east", "west", "independent"]}
 
 # ===================================================================== TOOLS
@@ -158,7 +170,9 @@ T = {
                     "input_schema": sch({"kind": {"type": "string", "enum": ["transport", "support", "reinforce", "move", "deploy", "custom"]},
                                          "goal": {"type": "string", "description": "what must be true when done, concretely"},
                                          "players": {"type": "array", "items": {"type": "string"}}, "location": LOC,
-                                         "deadline_min": {"type": "number"}, "details": {"type": "string"}}, ["kind", "goal"])},
+                                         "deadline_min": {"type": "number"}, "details": {"type": "string"},
+                                         "force_new": {"type": "boolean", "description": "only if a similar task exists and a SECOND one is really needed"}},
+                                        ["kind", "goal"])},
     "cancel_task": {"description": "Cancel a task on the board (state why).",
                     "input_schema": sch({"task_id": {"type": "string"}, "reason": {"type": "string"}}, ["task_id", "reason"])},
     "design_operation": {"description": "Create a whole layered operation fast: one design call writes 2-4 phases (objectives, defenders, "
@@ -174,8 +188,22 @@ T = {
     "answer_comms": {"description": "COMMAND's answer to HQ's question (after assigning a task if you approve a request).",
                      "input_schema": sch({"answer": {"type": "string"},
                                           "decision": {"type": "string", "enum": ["approved", "denied", "pending", "info"]}}, ["answer", "decision"])},
-    "radio": {"description": "HQ speaks on the side radio net (real side channel).",
-              "input_schema": sch({"message": {"type": "string"}, "side": SIDE,
+    "nearby_help": {"description": "The nearest FRIENDLY soldier already near the player walks over and helps: heal (patches him up) | "
+                                   "repair (fixes the damaged vehicle next to him) | cover (his team comes and guards him). Use this BEFORE "
+                                   "send_support. Answers NO_FRIENDLY_NEAR if nobody is within radius.",
+                    "input_schema": sch({"player": {"type": "string"}, "need": {"type": "string", "enum": ["heal", "repair", "cover"]},
+                                         "radius": {"type": "number"}, "reason": {"type": "string"}}, ["player", "need", "reason"])},
+    "encounter": {"description": "A small encounter on a road ahead of the players, out of their sight: civilian_checkpoint | "
+                                 "broken_vehicle | refugees | small_patrol. Civilians get what they know from 'knowledge' and can be "
+                                 "talked to on direct chat. Use sparingly (max one every ~8 min).",
+                  "input_schema": sch({"kind": {"type": "string", "enum": ["civilian_checkpoint", "broken_vehicle", "refugees", "small_patrol"]},
+                                       "location": LOC, "knowledge": {"type": "string"}, "reason": {"type": "string"}}, ["kind", "location"])},
+    "soldier_order": {"description": "The soldier the player is talking to does something on the spot: follow (the player) | hold | regroup.",
+                      "input_schema": sch({"npc": {"type": "string"}, "order": {"type": "string", "enum": ["follow", "hold", "regroup"]},
+                                           "player": {"type": "string"}}, ["npc", "order"])},
+    "radio": {"description": "HQ speaks on the side radio net (real side channel). Short radio style, max ~30 words. "
+                             "urgent=true only for things that cannot wait (TIME UP, casualty, immediate danger).",
+              "input_schema": sch({"message": {"type": "string"}, "side": SIDE, "urgent": {"type": "boolean"},
                                    "callsign": {"type": "string", "enum": ["HQ", "Base", "PAPA_BEAR", "AirBase"]}}, ["message"])},
     "gm_say": {"description": "Zeus/game-master text. display: hint (top-right box: narration, outcomes, gut feelings) | global (Zeus in chat) | title (centre).",
                "input_schema": sch({"message": {"type": "string"}, "display": {"type": "string", "enum": ["hint", "global", "title"]},
@@ -237,9 +265,12 @@ META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "rem
 OFFICER_ONLY = {"transport", "send_support", "move_group"}
 NOT_DIRECTOR = {"forward_to_zeus", "ask_director", "answer_comms", "set_criteria", "task_note"}
 CONSULT_TOOLS = ["answer_comms", "assign_task", "cancel_task", "find_vehicles", "find_site", "get_player_context", "tell_comms"]
+NOT_DIRECTOR = NOT_DIRECTOR | {"soldier_order"}
 DIRECTOR_TOOLS = [n for n in T if n not in NOT_DIRECTOR]          # full set (used by tests / when officers are off)
 ROLE_TOOLS = {
     "npc": ["npc_say", "civ_react", "gm_say", "hold"],
+    "soldier": ["npc_say", "soldier_order", "nearby_help", "hold"],
+    "chatter": ["npc_say", "hold"],
     "gm": ["gm_say", "npc_say", "civ_react", "animate", "attach_object", "reveal_intel", "radio", "forward_to_zeus", "hold"],
     "hq": ["radio", "forward_to_zeus", "hold"],
     "ambient": ["gm_say", "hold"],
@@ -261,6 +292,10 @@ def director_tools(cfg) -> list:
         if not f.get("spatial", True) and n == "find_site":
             continue
         if not f.get("comms_director_link", True) and n == "tell_comms":
+            continue
+        if not f.get("encounters", True) and n == "encounter":
+            continue
+        if not f.get("nearby_help", True) and n == "nearby_help":
             continue
         out.append(n)
     return out
@@ -300,8 +335,15 @@ ACTIVE ORDERS (from the operator or players) come first. Work on them until done
 Act in the SAME response with several tools; the observation block already has positions, places,
 forces and the TASK BOARD - don't waste cycles observing.
 
-LESS IS MORE: a human Zeus lets the players play. Don't add forces every cycle; a pacing governor will
-refuse you if you overdo it. hold is a good answer when nothing is due.
+LESS IS MORE (players' main feedback): a human Zeus lets the players play. Don't add forces every cycle,
+don't add friendlies nobody asked for, don't talk unless it matters. A pacing governor refuses you if you
+overdo it. hold is a good answer when nothing is due.
+
+MAP MARKERS: PLAYER MAP MARKERS shows what players drew on the map - use them ("marker:<text>") when they
+refer to "the marked hill" etc.
+ON THE WAY: when players travel a long way, ONE small encounter (encounter tool: civilian_checkpoint,
+broken_vehicle, refugees, small_patrol) on the road ahead makes the trip feel alive. Rare, small.
+HELP: a wounded player / broken vehicle -> nearby_help first (a friendly soldier already near him).
 
 LOCATIONS are words - never invent coordinates: "Telos" (any town in PLACES), "player:<name>",
 "players", "HQ", "grid:162172", "objective:<id>", "site:S3" (from find_site), with offset_m/offset_bearing.
@@ -318,14 +360,17 @@ a counter-attack after the objective falls) and deploys it in phases. Then run i
 or push, and when TIME UP arrives: radio a short debrief, cleanup_unseen, end_operation, complete_order.
 (Small extras by hand: place_units, set_objective, brief_npc.)
 
-TALKING: HQ (the radio officer) handles player conversation. Use tell_comms to brief HQ; use radio yourself only
-for important command announcements. gm_say = Zeus narration (hint box) or out-of-character (global), sparingly.
+TALKING: HQ (the radio officer, callsign Overlord) is the ONE voice the players hear. Brief HQ with tell_comms;
+radio yourself only for operation start/end or urgent=true events, max ~30 words. Don't radio what HQ or a pilot
+just said. Stay off the net while players are in contact. gm_say (hint/global) rarely, under 40 words.
 Skills: built-in tools first; library skills via use_skill; create_skill only for a genuinely new capability."""
 
 CONSULT_ADDON = """
 
 === YOU ARE BEING ASKED BY HQ (the radio officer) ON BEHALF OF A PLAYER ===
-Decide like a commander, fast:
+Decide like a commander, fast. GRANT ONLY WHAT WAS ASKED - never add assaults, overwatch, extra teams or
+support nobody asked for. If a task for this already exists (TASK BOARD), answer with its status
+(decision "info") instead of creating another. Wounded player -> the task should use nearby help first.
  - a request you approve (extraction, support, reinforcement, a task): assign_task FIRST, then
    answer_comms(decision="approved", answer = what was arranged; the board will give ETA/progress).
  - a request you refuse or can't do now: answer_comms(decision="denied", answer = the honest reason).
@@ -638,6 +683,51 @@ class Tools:
             self._attach(who, move_group=a["group"], move_to=dest, group=a["group"])
         return self._fmt(r, lambda r: f"group {a['group']} ({r.get('alive')} alive): {a['mode']}" + (f", {r.get('distance')} m to go" if dest else ""))
 
+    # ---------------------------------------------------------- V007: nearby help, encounters, soldiers
+    def t_nearby_help(self, a, who):
+        with self._lock:
+            self._sup += 1
+            hid = f"H{int(time.time()) % 10000}{self._sup}"
+        r = self._q(f"[{q(a['player'])}, {q(a['need'])}, {float(a.get('radius', 500))}, {q(hid)}] call AIZ7_fnc_nearbyHelp")
+        if isinstance(r, dict) and r.get("ok"):
+            with self.state._lock:
+                self.state.supports[hid] = {"name": f"{r['name']} ({r.get('role', 'soldier')})", "group": r["group"], "vehicle": r.get("unit"),
+                                            "stage": "tasked", "reached": ["tasked"], "eta": r.get("etaSec"), "to": a["player"],
+                                            "kind": f"nearby_{a['need']}", "t": time.time(), "nearby": True}
+            self._attach(who, support=hid, group=r["group"])
+            if self.task_of(who):
+                self.board.set_field(self.task_of(who), "plan", f"{r['name']} ({r.get('role')}) {r.get('dist')} m away is coming to {a['need']}")
+            self.memory.beat("nearby_help", f"{r['name']} -> {a['player']} ({a['need']})")
+        return self._fmt(r, lambda r: f"help {hid}: {r['name']} ({r.get('role')}, group {r['group']}) {r.get('dist')} m away is going to "
+                                      f"{a['need']} {a['player']}, ETA ~{max(1, round((r.get('etaSec') or 60) / 60))} min. Progress arrives as events.")
+
+    def t_encounter(self, a, who):
+        pos = self._loc(a["location"])
+        r = self._q(f"[{q(a['kind'])}, {dsl.sqf_value(list(pos[:2]))}, 'east'] call AIZ7_fnc_encounter".replace("'east'", '"east"'))
+        if isinstance(r, dict) and r.get("ok"):
+            know = a.get("knowledge") or ""
+            with self.state._lock:
+                for k, nm in r.get("npcs", []):
+                    self.state.npcs[k] = {"name": nm, "persona": f"civilian at a {a['kind'].replace('_', ' ')}",
+                                          "knowledge": know or "only everyday local life and what happened on this road"}
+            self.memory.beat("encounter", f"{a['kind']} at {r['pos']}")
+        return self._fmt(r, lambda r: f"{a['kind']} placed at {r['pos']} (out of sight)"
+                                      + (f"; people: {', '.join(f'{k}={n}' for k, n in r['npcs'])}" if r.get("npcs") else "")
+                                      + (f"; group {r['group']}" if r.get("group") else ""))
+
+    def t_soldier_order(self, a, who):
+        st = self._q(f'[["{a["npc"]}"]] call AIZ6_fnc_status')
+        info = ((st or {}).get("items") or {}).get(a["npc"], {}) if isinstance(st, dict) else {}
+        if not info.get("exists"):
+            return f"INVALID: no soldier {a['npc']}"
+        mode = {"follow": "follow", "hold": "hold", "regroup": "move"}[a["order"]]
+        dest = "[]"
+        if a["order"] == "regroup":
+            p = self.state.resolve(f"player:{a.get('player', '')}") or info.get("pos")
+            dest = dsl.sqf_value(list(p[:2])) if p else "[]"
+        r = self._q(f"[{q(a['npc'])}, {dest}, {q(mode)}, {q(a.get('player', ''))}] call AIZ6_fnc_moveGroup")
+        return self._fmt(r, lambda r: f"{a['npc']}'s team: {a['order']}")
+
     # ---------------------------------------------------------- V006: tasks
     def t_set_criteria(self, a, who):
         tid = self.task_of(who)
@@ -646,7 +736,10 @@ class Tools:
         crit = a.get("criteria") or []
         if isinstance(crit, str):
             crit = (parse_json_text('{"c": ' + crit + "}") or {}).get("c", [])
-        ok, errs = normalise(crit, self.state.resolve)
+        with self.state._lock:
+            known = {"transport": set(self.state.transports) | set(getattr(self.state, "transport_log", {})),
+                     "support": set(self.state.supports)}
+        ok, errs = normalise(crit, self.state.resolve, known)
         if ok:
             self.board.set_criteria(tid, ok)
         return f"{len(ok)} checks set" + (f"; rejected: {' | '.join(errs)}" if errs else "")
@@ -668,6 +761,14 @@ class Tools:
         if loc:
             self._loc(loc)                 # reject unknown places early
         by = "player via HQ" if who.startswith("consult") else ("operator/director" if who == "director" else who)
+        if self.feat("duplicate_guard") and not a.get("force_new"):
+            g = (a["goal"] + " " + a.get("details", "")).lower()
+            words = [w for w in ("medic", "heal", "engineer", "repair", "ammo", "extract", "pickup", "insert", "fireteam", "qrf",
+                                 "reinforce", "squad", "helicopter", "heli", "transport") if w in g]
+            dup = self.board.find_similar(a["kind"], players, words, float(self.cfg.get("duplicate_task_window_s", 300)))
+            if dup:
+                return (f"ALREADY: task {dup['id']} ({dup['kind']}: {dup['goal'][:90]}) is {dup['status']} - {dup['public']}. "
+                        f"Do NOT create another; give its status instead.")
         t = off.assign(a["kind"], a["goal"], players, loc, a.get("deadline_min"), by, a.get("details", ""))
         return (f"task {t['id']} assigned ({a['kind']}): an officer is planning and doing it now; the TASK BOARD will show "
                 f"verified progress. Only report what the board says.")
@@ -700,7 +801,9 @@ class Tools:
         self.ctx["trace"].record("designer", "design_operation", [], time.time() - t0, usage.get("input_tokens", 0),
                                  usage.get("output_tokens", 0), self.cfg.get("designer_model", "deepseek-flash"))
         try:
-            plan, warns = validate_plan(plan, self.state.resolve, budget)
+            start = self.state.resolve("players") or self.state.base
+            plan, warns = validate_plan(plan, self.state.resolve, budget,
+                                        route_from=start if self.feat("encounters") else None, route_to=area_pos)
         except PlanError as e:
             return f"FAILED: plan unusable ({e}) - set it up by hand"
         name = plan.get("name") or f"Operation {a['area']}"
@@ -790,15 +893,50 @@ class Tools:
                 and not who.startswith("officer:") and PROMISE_RE.search(a["message"]) and not self.board.promise_backed():
             return ("REFUSED: that message promises support/movement but NO task exists on the board. "
                     + ("ask_director first, or say you're checking." if who.startswith("chat") else "assign_task first."))
+        quiet = self._radio_quiet(a, who)
+        if quiet:
+            return quiet
         r = self._q(f"[{q(a['message'])}, {q(a.get('side', ''))}, {q(a.get('callsign', 'HQ'))}] call AIZ5_fnc_radio")
         cprint("hq", f"{'HQ' if who != 'pilot' else 'RADIO'}: {a['message']}")
+        if isinstance(r, dict) and r.get("ok") and who not in ("pilot",):
+            with self._lock:
+                self._last_radio = time.time()
+                if who.startswith("chat:hq") and self.ctx.get("replying"):
+                    self.ctx["replying"]["calls"] += 1
         self.memory.beat("radio", a["message"][:100])
         cm = self.ctx.get("comms_memory")
         if cm is not None and who != "pilot":
             cm.add(self.cfg.get("hq_persona", {}).get("callsign", "HQ"), a["message"])
         return self._fmt(r, lambda r: f"radio sent ({r.get('recipients')} on net)")
 
+    def _radio_quiet(self, a, who) -> Optional[str]:
+        """V007 quiet radio: word cap, no unsolicited chatter right after another call, silence in contact."""
+        if not self.feat("quiet_radio") or who in ("pilot",):
+            return None
+        words = len(a["message"].split())
+        cap = int(self.cfg.get("radio_max_words", 30)) * (2 if who == "designer" else 1)
+        if words > cap:
+            return f"REFUSED: {words} words - radio calls are max {cap} words. Say it shorter, radio style."
+        if a.get("urgent") or who == "designer":
+            return None
+        rep = self.ctx.get("replying") or {}
+        answering = who.startswith(("chat:hq", "chat:gm", "consult")) and rep and time.time() - rep.get("t", 0) < 90
+        if answering:
+            if rep.get("calls", 0) >= 2:
+                return "REFUSED: you already made 2 calls for this message - that's enough."
+            return None
+        last = getattr(self, "_last_radio", 0)
+        gap = float(self.cfg.get("radio_min_gap_s", 45))
+        if time.time() - last < gap:
+            return f"REFUSED: the net was used {int(time.time() - last)} s ago. Unsolicited calls need {int(gap)} s of quiet - hold."
+        near = (self.state.state or {}).get("nearestHostile")
+        if isinstance(near, (int, float)) and near < float(self.cfg.get("contact_quiet_m", 150)):
+            return "REFUSED: players are in contact - stay off the net unless they call you (or urgent=true)."
+        return None
+
     def t_gm_say(self, a, who):
+        if self.feat("quiet_radio") and len(a["message"].split()) > int(self.cfg.get("gm_max_words", 40)):
+            return f"REFUSED: {len(a['message'].split())} words - keep Zeus text under {self.cfg.get('gm_max_words', 40)} words."
         r = self._q(f"[{q(a['message'])}, {q(a.get('display', 'hint'))}, {q(a.get('player', ''))}] call AIZ5_fnc_gm")
         cprint("gm", f"Zeus[{a.get('display', 'hint')}]: {a['message']}")
         return self._fmt(r, lambda r: "shown")
@@ -1102,6 +1240,22 @@ class DirectorAgent(threading.Thread):
         board = self.ctx.get("board")
         if board is not None:
             parts.append(board.for_prompt("director"))
+        if self.cfg.get("features", {}).get("markers", True):
+            try:
+                ms = self.state.refresh_markers()
+            except Exception:
+                ms = []
+            if ms:
+                parts.append("PLAYER MAP MARKERS: " + "; ".join(
+                    f"'{m.get('text') or '(no text)'}' {m.get('type')} {m.get('color')} at {m.get('pos')}" for m in ms[:10]))
+        if self.cfg.get("features", {}).get("encounters", True) and center:
+            if not getattr(self, "_travel_ref", None):
+                self._travel_ref = center
+            moved = math.dist(center, self._travel_ref)
+            if moved > 1500:
+                parts.append(f"TRAVEL: players moved {moved / 1000:.1f} km since the last encounter check - a small encounter "
+                             f"ahead of them could fit (encounter tool), only if it suits the moment.")
+                self._travel_ref = center
         runner = self.ctx.get("phases")
         if runner is not None and runner.active():
             parts.append(runner.summary())
@@ -1202,14 +1356,21 @@ RADIO_CHANNELS = {"side", "group", "command", "vehicle", "unknown"}
 
 
 def route(channel: str, text: str, ctx_world: dict, hearing_m: float) -> tuple[str, Optional[dict]]:
-    """Decide who answers. Returns (role, npc). role: npc | gm | hq | nobody."""
+    """Decide who answers. Returns (role, npc). role: npc | soldier | gm | hq | nobody.
+    V007: on direct chat ANY person in earshot can answer - civilians, friendly soldiers, pilots and crews;
+    enemies only when captive or very close."""
     actions = ACTION_RE.findall(text)
     civs = [c for c in (ctx_world or {}).get("civilians", []) if c.get("dist", 999) <= hearing_m]
-    npc = civs[0] if civs else None
+    sold = [x for x in (ctx_world or {}).get("soldiers", []) or []
+            if x.get("dist", 999) <= hearing_m and (x.get("friendly") or x.get("captive") or x.get("dist", 999) <= 8)]
+    near = sorted(civs + sold, key=lambda c: c.get("dist", 999))
+    npc = near[0] if near else None
     if actions:
         return "gm", npc
     if channel == "direct":
-        return ("npc", npc) if npc else ("nobody", None)
+        if not npc:
+            return "nobody", None
+        return ("soldier" if "side" in npc else "npc"), npc
     if channel == "global":
         return "gm", npc
     return "hq", None
@@ -1264,12 +1425,20 @@ class ChatAgent(threading.Thread):
             lines.append("NOTES FROM COMMAND:\n" + cm.notes())
         return "\n".join(lines)
 
+    def context(self, who):
+        tools = self.ctx["tools"]
+        wctx = None
+        if self.cfg.get("features", {}).get("npc_any_ai", True):
+            wctx = tools.bridge.query(f"[{q(who)}] call AIZ7_fnc_context")
+        if not isinstance(wctx, dict) or not wctx.get("ok"):
+            wctx = tools.bridge.query(f"[{q(who)}] call AIZ5_fnc_context")
+        return wctx if isinstance(wctx, dict) and wctx.get("ok") else {}
+
     def handle(self, who, text, channel):
         tools = self.ctx["tools"]
-        wctx = tools.bridge.query(f"[{q(who)}] call AIZ5_fnc_context")
-        if not isinstance(wctx, dict) or not wctx.get("ok"):
-            wctx = {}
+        wctx = self.context(who)
         role, npc = route(channel, text, wctx, self.cfg["npc_hearing_m"])
+        self.ctx["replying"] = {"t": time.time(), "calls": 0, "who": who} if role in ("hq", "gm") else None
         cprint("chat", f"{who} [{channel}] -> {role}{' (' + npc['name'] + ')' if npc else ''}: {text}")
         if role == "nobody":
             tools.run("gm_say", {"message": "Nobody close enough hears you.", "display": "hint", "player": who})
@@ -1278,8 +1447,15 @@ class ChatAgent(threading.Thread):
         if cm is not None:
             cm.add(who, text)
         hist = cm.recent(8) if cm is not None else "\n".join(self.history[-6:])
-        world = json.dumps({k: wctx.get(k) for k in ("place", "pos", "heading", "indoors", "daytime", "enemies", "civilians", "vehicles", "objects", "inVehicle")}, default=str)
-        if role == "npc" or (role == "gm" and npc and channel == "direct"):
+        world = json.dumps({k: wctx.get(k) for k in ("place", "pos", "heading", "indoors", "daytime", "enemies", "civilians", "soldiers",
+                                                     "vehicles", "objects", "inVehicle")}, default=str)
+        if role == "soldier":
+            rel = ("You are on the player's side" + (", in his squad." if npc.get("inPlayerGroup") else ".")) if npc.get("friendly") \
+                else ("You are the player's ENEMY" + (" and his captive." if npc.get("captive") else "."))
+            system = zpersona.SOLDIER_SYS.format(name=npc.get("name", "a soldier"), role=npc.get("role", "soldier"),
+                                                 side=npc.get("side", "?"), relation=rel)
+            tool_names = role_tools("soldier", self.cfg) if npc.get("friendly") else ["npc_say", "hold"]
+        elif role == "npc" or (role == "gm" and npc and channel == "direct"):
             info = self.state.npcs.get(npc["npc"], {}) if npc else {}
             system = ROLE_SYS["npc"].format(npc_name=f"{npc['name']} (npc key {npc['npc']})" if npc else "a civilian",
                                             npc_persona=info.get("persona", "ordinary local"),
@@ -1295,9 +1471,11 @@ class ChatAgent(threading.Thread):
             tool_names = role_tools(role, self.cfg)
         user = (f"PLAYER {who} on {channel} chat: \"{text}\"\nWORLD around {who}: {world}\n{self.facts()}\n"
                 f"RECENT CHAT:\n{hist or '(none)'}\nAlways pass player=\"{who}\" where a tool takes a player"
-                + (f"; the civilian is npc {npc['npc']}" if npc else "") + ".")
+                + (f"; the person you play is npc {npc['npc']}" + (f" (group {npc.get('group')})" if npc.get("group") else "") if npc else "") + ".")
         run_llm(self.ctx, self.cfg, f"chat:{role}", self.cfg["chat_model"], system, user, tool_names, 3,
-                self.cfg["chat_max_tokens"], rounds=3 if role in ("hq", "gm") else 2, temperature=self.temp(role))
+                self.cfg["chat_max_tokens"], rounds=3 if role in ("hq", "gm") else 2,
+                temperature=self.temp("npc" if role == "soldier" else role))
+        self.ctx["replying"] = None
         self.history.append(f"{who} [{channel}]: {text}")
 
     def ambient(self):
@@ -1310,8 +1488,29 @@ class ChatAgent(threading.Thread):
                     f"PLAYER {p.get('name')}\nWORLD: {world}\n{self.facts()}\nUse player=\"{p.get('name')}\".",
                     ROLE_TOOLS["ambient"], 1, 600, rounds=1, temperature=self.temp("ambient"))
 
+    def chatter(self):
+        """V007: rarely, someone standing next to a player says something on their own."""
+        for p in self.state.players()[:4]:
+            wctx = self.context(p.get("name", ""))
+            if not wctx or wctx.get("inVehicle") or any((e[0] if isinstance(e, list) else 999) < 300 for e in wctx.get("enemies") or []):
+                continue
+            people = [c for c in (wctx.get("civilians") or []) + [x for x in wctx.get("soldiers") or [] if x.get("friendly")]
+                      if c.get("dist", 99) <= 20]
+            if not people:
+                continue
+            npc = random.choice(people)
+            world = json.dumps({k: wctx.get(k) for k in ("place", "daytime", "civilians", "soldiers")}, default=str)
+            run_llm(self.ctx, self.cfg, "chat:chatter", self.cfg["chat_model"], zpersona.AMBIENT_NPC_SYS,
+                    f"PERSON: {npc.get('name')} ({npc.get('role', 'civilian')}, npc key {npc['npc']}) near PLAYER {p.get('name')}\n"
+                    f"WORLD: {world}\n{self.facts()}\nUse npc=\"{npc['npc']}\", player=\"{p.get('name')}\".",
+                    ROLE_TOOLS["chatter"], 1, 500, rounds=1, temperature=self.temp("npc"))
+            return
+
     def voice(self, kind, payload):
         tools = self.ctx["tools"]
+        if kind == "npc":
+            tools.run("npc_say", {"npc": payload["npc"], "message": payload["text"], "player": payload.get("player", "")}, "pilot")
+            return
         if kind == "line":
             tools.run("radio", {"message": payload["text"][:380], "callsign": payload.get("identity", "AirBase"),
                                 **({"side": payload["side"]} if payload.get("side") else {})}, "pilot")
@@ -1324,11 +1523,14 @@ class ChatAgent(threading.Thread):
             user = (f"TASK UPDATE you should pass to {', '.join(t.get('players') or []) or 'the players'} on the radio NOW, in your own words "
                     f"(one radio call, honest, human): task {t['id']} '{t['goal']}' {what}. Measured: {detail or t.get('public')}.\n"
                     f"{self.facts()}\nRECENT CHAT:\n{self.ctx['comms_memory'].recent(6) if self.ctx.get('comms_memory') else ''}")
+            self.ctx["replying"] = {"t": time.time(), "calls": 1, "who": "task"}      # one call allowed, even in quiet time
             run_llm(self.ctx, self.cfg, "chat:hq", self.cfg["chat_model"], system, user, ["radio", "hold"], 1,
                     self.cfg["chat_max_tokens"], rounds=1, temperature=self.temp("hq"))
+            self.ctx["replying"] = None
 
     def run(self):
         next_ambient = time.time() + jitter_minutes(self.cfg["ambient_every_min"])
+        next_chatter = time.time() + jitter_minutes(self.cfg.get("npc_chatter_every_min", [8, 15]))
         while not self._stop.is_set():
             try:
                 item = self._q.get(timeout=1)
@@ -1340,6 +1542,12 @@ class ChatAgent(threading.Thread):
                     continue
                 who, text, ch = item
             except queue.Empty:
+                if self.cfg.get("features", {}).get("npc_initiative", True) and time.time() > next_chatter and self.state.ready():
+                    next_chatter = time.time() + jitter_minutes(self.cfg.get("npc_chatter_every_min", [8, 15]))
+                    try:
+                        self.chatter()
+                    except Exception as e:
+                        cprint("warn", f"chatter: {e}")
                 if self.cfg["ambient_hints"] and time.time() > next_ambient and self.state.ready() \
                         and (self.memory.operation or self.cfg["autonomous"]):
                     next_ambient = time.time() + jitter_minutes(self.cfg["ambient_every_min"])
@@ -1427,7 +1635,12 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
                 txt = f"support {d.get('task')}: {stage} {d.get('note', '')}".strip()
                 cprint("game", txt)
                 world.push_event({"text": txt})
-                if voices and sp and stage in ("enroute", "stuck", "arrived", "done", "failed"):
+                if voices and sp and sp.get("nearby"):
+                    if stage == "arrived" and sp.get("vehicle"):
+                        chat.push_voice("npc", {"npc": sp["vehicle"], "player": sp.get("to", ""),
+                                                "text": random.choice(["Hold still, I've got you.", "Let me take a look.", "On it. Stay down."])
+                                                if "heal" in sp.get("kind", "") else random.choice(["Give me a minute with this.", "Right, let's see."])})
+                elif voices and sp and stage in ("enroute", "stuck", "arrived", "done", "failed"):
                     line = zpersona.support_line(stage, sp.get("name", "Support team").split(" (")[0].capitalize(), sp.get("eta"), d.get("note", ""))
                     if line:
                         chat.push_voice("line", {"text": line, "identity": "Base"})
@@ -1526,8 +1739,8 @@ def _on_task_event(ctx, t, event, detail):
     chat, director = ctx.get("chat"), ctx.get("director")
     refs = t.get("refs") or {}
     voiced = refs.get("transport") or refs.get("support")         # pilots / support teams speak for themselves
-    if chat is not None and (event == "escalated" or (event == "done" and not voiced) or
-                             (event == "retry" and "player" in str(t.get("requested_by")))):
+    asked = "player" in str(t.get("requested_by"))
+    if chat is not None and (event == "escalated" or (event == "done" and not voiced and asked)):    # V007: fewer calls
         chat.push_voice("task", {"task": t, "event": event, "detail": detail})
     if director is not None:
         if event == "escalated":
@@ -1542,7 +1755,7 @@ def run_app(cfg):
     status = zconsole.install(rt, cfg.get("log_dir"))
     key, src = load_api_key(cfg)
     if not key:
-        print(f"No API key: put it in start_v006.bat (set \"{cfg['api_key_env']}=...\")")
+        print(f"No API key: put it in start_v007.bat (set \"{cfg['api_key_env']}=...\")")
         sys.exit(1)
     cprint("system", f"API key loaded from {src}")
     cprint("system", status)
@@ -1626,7 +1839,7 @@ def run_app(cfg):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="AI Zeus V006")
+    ap = argparse.ArgumentParser(description="AI Zeus V007")
     ap.add_argument("--check-config", action="store_true")
     ap.add_argument("--auto", action="store_true")
     a = ap.parse_args()

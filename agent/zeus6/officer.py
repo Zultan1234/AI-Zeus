@@ -34,11 +34,21 @@ define how success is measured.
    you, marked site S3", "Engineers in a repair truck coming from the east road").
 
 If this is a RETRY you get the verifier's measured report: change something real (another LZ, another
-staging road, another vehicle, a shorter route) - never repeat the identical action."""
+staging road, another vehicle, a shorter route) - never repeat the identical action.
+
+V007 - LESS IS MORE:
+- Do ONLY this task. Never add extra forces, overwatch, assaults or support nobody asked for.
+- Smallest thing that works first: a wounded player / damaged vehicle / player who wants cover ->
+  nearby_help (a friendly soldier already near him walks over and helps). send_support (a truck from
+  far away) ONLY if nearby_help answers NO_FRIENDLY_NEAR.
+- At most 2 world-changing actions per attempt.
+- Criteria stages: transport_stage = enroute_pickup | at_pickup | boarded | at_dropoff | complete;
+  support_stage = enroute | arrived | working | done. Use the EXACT ids the tools returned
+  (TR..., S..., H..., P..., V...). The code already checks "transport complete" / "support done" itself."""
 
 OFFICER_TOOLS = ["find_site", "find_vehicles", "get_player_context",
-                 "transport", "send_support", "move_group", "place_units", "set_objective", "zeus_action",
-                 "use_skill", "set_criteria", "task_note", "hold"]
+                 "nearby_help", "transport", "send_support", "move_group", "place_units", "set_objective",
+                 "zeus_action", "use_skill", "set_criteria", "task_note", "hold"]
 
 
 class TaskOfficers:
@@ -109,7 +119,7 @@ class TaskOfficers:
         temp = self.cfg.get("temperatures", {}).get("officer")
         try:
             self.ctx["run_llm"](self.ctx, self.cfg, f"officer:{tid}", self.cfg.get("officer_model", self.cfg["director_model"]),
-                                OFFICER_SYS, self.user_prompt(t, report), OFFICER_TOOLS, 6,
+                                OFFICER_SYS, self.user_prompt(t, report), OFFICER_TOOLS, 2,
                                 self.cfg.get("officer_max_tokens", 3000), rounds=5, must_act=True, temperature=temp)
         except Exception as e:
             self.log("warn", f"[{tid}] officer error: {e}")

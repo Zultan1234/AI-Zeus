@@ -1,0 +1,34 @@
+# Secrets - never commit
+keys.local.bat
+KEY.txt
+*.env
+secrets.env
+
+# Runtime data the agent creates
+__pycache__/
+*.pyc
+agent/logs/
+agent/shots/
+agent/memory/players/
+agent/*.db
+agent/*.db-wal
+agent/*.db-shm
+agent/zeus.pid
+agent/zeus_memory.json
+agent/comms_memory.json
+agent/zeus_tasks.json
+agent/op_record.json
+agent/zeus_trace.jsonl
+agent/orders_inbox.txt
+agent/operation_live.json
+agent/operation_owner_backup.json
+agent/wishlist.json
+agent/notes_*.md
+voice_agent/cache/
+voice_agent/logs/
+voice_agent/out/
+
+# Arma command files written while a mission runs
+mission/*/aizeus5/c_*.sqf
+mission/*/aizeus5/inbox.sqf
+mission/*/aizeus5/.inbox.sqf.tmp

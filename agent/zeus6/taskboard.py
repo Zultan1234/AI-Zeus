@@ -98,10 +98,34 @@ class TaskBoard:
         with self._lock:
             t = self._raw(tid)
             if t:
-                have = {json.dumps(c, sort_keys=True) for c in t["criteria"]}
+                have = {json.dumps({k: v for k, v in c.items() if k != "source"}, sort_keys=True) for c in t["criteria"]}
                 for c in criteria:
-                    if json.dumps(c, sort_keys=True) not in have:
+                    if json.dumps({k: v for k, v in c.items() if k != "source"}, sort_keys=True) not in have:
                         t["criteria"].append(c)
+                    elif c.get("source") == "default":       # same check written by the officer -> mark it as code-owned
+                        for o in t["criteria"]:
+                            if {k: v for k, v in o.items() if k != "source"} == {k: v for k, v in c.items() if k != "source"}:
+                                o["source"] = "default"
+
+    def find_similar(self, kind, players, words=(), window_s=300) -> dict | None:
+        """V007 duplicate guard: an open task of the same kind for the same players (or one finished in the
+        last few minutes) - HQ asked command twice for the same QRF in the V006 playtest."""
+        now = time.time()
+        players = {str(p).lower() for p in players or []}
+        for t in reversed(self.all()):
+            if t["kind"] != kind or t["status"] == "cancelled":
+                continue
+            recent = t["status"] in OPEN or (t["status"] == "done" and now - t["updated"] < window_s)
+            if not recent:
+                continue
+            tp = {str(p).lower() for p in t.get("players") or []}
+            if players and tp and not (players & tp):
+                continue
+            goal = (t.get("goal", "") + " " + t.get("details", "")).lower()
+            if words and not any(w in goal for w in words):
+                continue
+            return t
+        return None
 
     def attach(self, tid, **refs):
         with self._lock:

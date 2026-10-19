@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import zeus_v006 as z  # noqa: E402
+import zeus_v007 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus5.library import SkillLibrary  # noqa: E402
 from zeus5.seeds import seed_library  # noqa: E402
@@ -377,7 +377,7 @@ class TestSkillRules(unittest.TestCase):
 # ===================================================================== mission 004 SQF sanity
 class TestMissionFiles(unittest.TestCase):
     def test_sqf_balanced(self):
-        mdir = ROOT.parent / "mission"
+        mdir = ROOT.parent / "mission7"
         files = list(mdir.glob("*.sqf")) if mdir.exists() else []
         if not files:
             self.skipTest("mission files not next to the agent")
