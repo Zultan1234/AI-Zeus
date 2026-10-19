@@ -1,0 +1,1645 @@
+#!/usr/bin/env python3
+"""
+AI ZEUS V006
+============
+V5 (live-tested) + the V006 changes:
+  * console fix      - QuickEdit off + background printer: Comms no longer freezes until you alt-tab
+  * task board       - every order/promise that takes time is a task with code-checked success criteria
+  * verifier         - code measures tasks in the game (positions, landed, aboard, stages); HQ only
+                       reports what it measured ("engineers 900 m out, stuck" - not "behind you")
+  * task officers    - small ReAct loop per task: plan WHERE (LZ / staging finder) -> act -> verify -> fix
+  * Comms <-> Director - HQ asks command (ask_director) and gets a real decision; command briefs HQ
+  * pacing governor  - hard limits on running tasks, force actions per window and hints
+  * mission designer - one creative call -> layered operation in phases, deployed by code
+  * human HQ         - a named officer with personality, mood and memory; pilots talk for themselves
+  * per-role temperature, feature switches in config.json, API key read from start_v006.bat only
+
+(V5 notes below still apply.)
+
+VOICES (who answers whom - decided by code, not by the model)
+  direct channel  -> the civilian standing next to the player answers, in character
+                     (nobody within earshot -> a hint says so)
+  side/group/command/vehicle -> HQ on the real side radio (sideChat, no "[Side]" prefixes)
+  global          -> Zeus, the game master (out of character, light humour)
+  *asterisks*     -> an ACTION: Zeus adjudicates it against the real world (D&D style):
+                     *attach crate to car*, *search for intel*, *punch the resident* ...
+  top-right hints -> Zeus narration and occasional grounded "gut feeling" hints
+
+DIRECTOR  (orders, operations with a clock, placing forces exactly, transport)
+  locations are words: "Telos", "place:Telos", "player:mahdi", "HQ", "grid:162172", "objective:OBJ1"
+  place_units (garrison/defend/patrol/wander, civilians with names), set_objective (clear/reach/manual),
+  transport (helicopter/car pick-up -> drop-off -> return), skills (use/create), V2 actions.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import queue
+import random
+import re
+import sys
+import threading
+import time
+from pathlib import Path
+from typing import Optional
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+
+from zeus5 import dsl  # noqa: E402
+from zeus5 import runtime as rt  # noqa: E402
+from zeus5.library import open_library  # noqa: E402
+from zeus5.runtime import (Assembler, Bridge, DeepSeekClient, Memory, RptTail, WorldState, ZeusTrace,  # noqa: E402
+                           cprint, jitter_minutes, load_api_key, load_config, parse_json_text)
+from zeus5.seeds import seed_library  # noqa: E402
+from zeus5.skillsmith import SkillSmith, catalog_text, fill_and_check_params, signature  # noqa: E402
+from zeus6 import console as zconsole  # noqa: E402
+from zeus6 import persona as zpersona  # noqa: E402
+from zeus6.designer import DESIGNER_SYS, PhaseRunner, PlanError, validate_plan  # noqa: E402
+from zeus6.governor import Governor  # noqa: E402
+from zeus6.officer import TaskOfficers  # noqa: E402
+from zeus6.taskboard import TaskBoard  # noqa: E402
+from zeus6.verifier import Verifier, normalise  # noqa: E402
+
+VERSION = "V006"
+
+MEMORY_PATH = ROOT / "zeus_memory.json"
+TASKS_PATH = ROOT / "zeus_tasks.json"
+COMMS_PATH = ROOT / "comms_memory.json"
+PROMISE_RE = re.compile(r"\b(on (?:its|their|the|our) way|inbound|en ?route|eta\b|dispatched|rolling|spinning up|wheels up|"
+                        r"behind you|coming (?:to|for) (?:you|get)|sending (?:you )?(?:a|an|the|some)|will arrive|arriving|"
+                        r"be there in|is coming|are coming|heading (?:to|your way))", re.I)
+COMPASS = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+
+
+def compass(bearing) -> str:
+    return COMPASS[int(((float(bearing) % 360) + 22.5) // 45) % 8]
+HELI = {"west": "B_Heli_Transport_01_F", "east": "O_Heli_Light_02_unarmed_F", "independent": "I_Heli_Transport_02_F"}
+CAR = {"west": "B_MRAP_01_F", "east": "O_MRAP_02_F", "independent": "I_MRAP_03_F"}
+
+
+def q(v) -> str:
+    return dsl.sqf_str(str(v))
+
+
+def short(obj, n=160):
+    s = obj if isinstance(obj, str) else json.dumps(obj, default=str)
+    return s if len(s) <= n else s[:n - 3] + "..."
+
+
+def sch(props, req=None):
+    return {"type": "object", "properties": props, "required": req or []}
+
+
+LOC = {"type": "string", "description": "town name ('Telos'), 'player:<name>', 'players', 'HQ', 'grid:162172', 'objective:<id>' or '[x,y]'"}
+SIDE = {"type": "string", "enum": ["east", "west", "independent"]}
+
+# ===================================================================== TOOLS
+T = {
+    # ---- observation (budgeted)
+    "get_player_context": {"description": "What a player perceives: nearby enemies (with direction), civilians (npc keys), vehicles, objects, place.",
+                           "input_schema": sch({"player": {"type": "string"}})},
+    "find_vehicles": {"description": "Existing vehicles near a location (e.g. helicopters at HQ). Returns vehicle keys for transport.",
+                      "input_schema": sch({"kind": {"type": "string", "enum": ["helicopter", "car", "plane", "boat", "any"]},
+                                           "near": LOC, "radius": {"type": "number"}}, ["kind"])},
+    "find_spots": {"description": "Engine-scored terrain near the players (ambush, overwatch, lz, hide...).",
+                   "input_schema": sch({"purpose": {"type": "string", "enum": ["ambush", "overwatch", "sniper", "garrison", "urban", "lz", "flat", "vehicle", "retreat", "hide"]},
+                                        "min_dist": {"type": "number"}, "max_dist": {"type": "number"}, "count": {"type": "integer"}}, ["purpose"])},
+    # ---- world changes
+    "place_units": {"description": "Place a group EXACTLY at a location. composition: fireteam(4) squad(8) sentries(2) at_team(3) civilians(count). "
+                                   "posture: garrison (in buildings) | defend | patrol | hold | ambush | wander (civilians). "
+                                   "Hostile units are never placed where a player can see them. Civilians get names + npc keys.",
+                    "input_schema": sch({"side": {"type": "string", "enum": ["east", "west", "independent", "civilian"]},
+                                         "composition": {"type": "string", "enum": ["fireteam", "squad", "sentries", "at_team", "civilians"]},
+                                         "location": LOC, "posture": {"type": "string", "enum": ["garrison", "defend", "patrol", "hold", "ambush", "wander"]},
+                                         "radius": {"type": "number"}, "count": {"type": "integer"},
+                                         "offset_m": {"type": "number"}, "offset_bearing": {"type": "number"},
+                                         "reason": {"type": "string"}}, ["composition", "location", "reason"])},
+    "set_objective": {"description": "Create/update an objective (map area + task). kind: clear (done when enemies that were there are gone - "
+                                     "PLACE ENEMIES THERE), reach (done when a player arrives), manual (you set state). state: enemy|captured|lost.",
+                      "input_schema": sch({"id": {"type": "string"}, "name": {"type": "string"}, "location": LOC,
+                                           "radius": {"type": "number"}, "kind": {"type": "string", "enum": ["clear", "reach", "manual"]},
+                                           "state": {"type": "string", "enum": ["enemy", "captured", "lost"]}}, ["id", "name", "location"])},
+    "transport": {"description": "Move players with a vehicle: it drives/flies to pickup, waits for the passengers to board, goes to dropoff, "
+                                 "waits for them to leave, returns. vehicle: 'spawn_helicopter' | 'spawn_car' | 'nearest_helicopter' (near HQ) | a vehicle key from find_vehicles.",
+                  "input_schema": sch({"passengers": {"type": "array", "items": {"type": "string"}}, "pickup": LOC, "dropoff": LOC,
+                                       "vehicle": {"type": "string"}, "side": SIDE, "reason": {"type": "string"}}, ["pickup", "dropoff", "vehicle", "reason"])},
+    # ---- V006: planning WHERE, support that drives in, moving groups
+    "find_site": {"description": "Find good ground near a location (scored by the engine): lz = open flat helicopter landing zone "
+                                 "(no buildings/trees/enemies) | staging = road spot out of the players' sight for vehicles to start from | "
+                                 "rally = meeting point | overwatch = high ground | drop = small clear spot. Returns site ids usable as 'site:S1'.",
+                  "input_schema": sch({"purpose": {"type": "string", "enum": ["lz", "staging", "rally", "overwatch", "drop"]},
+                                       "near": LOC, "min_m": {"type": "number"}, "max_m": {"type": "number"},
+                                       "avoid_enemies_m": {"type": "number"}, "count": {"type": "integer"}}, ["purpose", "near"])},
+    "send_support": {"description": "A support team DRIVES in from a staging road out of sight: engineers (repair truck; to=a vehicle key "
+                                    "like 'V7' repairs it) | medic (treats players) | ammo (drops a crate) | infantry (fireteam reinforcement). "
+                                    "Progress arrives as events; it is a real convoy, not a teleport.",
+                     "input_schema": sch({"kind": {"type": "string", "enum": ["engineers", "medic", "ammo", "infantry"]},
+                                          "to": {"type": "string", "description": "where they go: location word or a vehicle key 'V7'"},
+                                          "side": SIDE, "staging": LOC, "reason": {"type": "string"}}, ["kind", "to", "reason"])},
+    "move_group": {"description": "Order an existing group (key like P3): move to a location, hold, or follow a player.",
+                   "input_schema": sch({"group": {"type": "string"}, "to": LOC, "mode": {"type": "string", "enum": ["move", "hold", "follow"]},
+                                        "player": {"type": "string"}, "reason": {"type": "string"}}, ["group", "mode", "reason"])},
+    "set_criteria": {"description": "TASK OFFICER: how code verifies your task is done. List of checks: "
+                                    "{type: transport_stage, transport, stage} | {type: support_stage, support, stage} | "
+                                    "{type: vehicle_at, vehicle, location, radius} | {type: vehicle_landed, vehicle} | "
+                                    "{type: players_aboard, vehicle, players?} | {type: group_at, group, location, radius} | "
+                                    "{type: group_alive, group, min} | {type: player_at, player, location, radius} | "
+                                    "{type: objective_state, objective, state}.",
+                     "input_schema": sch({"criteria": {"type": "array", "items": {"type": "object"}}}, ["criteria"])},
+    "task_note": {"description": "TASK OFFICER: one line for HQ with details players need (LZ location, which road, what vehicle).",
+                  "input_schema": sch({"note": {"type": "string"}}, ["note"])},
+    "assign_task": {"description": "Give a job that takes time in the game to a TASK OFFICER (it plans where/how, acts, and code verifies it): "
+                                   "transport (extraction/insertion) | support (engineers, medic, ammo) | reinforce | move (existing group) | "
+                                   "deploy (place forces with care) | custom. Only after this may anyone tell players it is happening.",
+                    "input_schema": sch({"kind": {"type": "string", "enum": ["transport", "support", "reinforce", "move", "deploy", "custom"]},
+                                         "goal": {"type": "string", "description": "what must be true when done, concretely"},
+                                         "players": {"type": "array", "items": {"type": "string"}}, "location": LOC,
+                                         "deadline_min": {"type": "number"}, "details": {"type": "string"}}, ["kind", "goal"])},
+    "cancel_task": {"description": "Cancel a task on the board (state why).",
+                    "input_schema": sch({"task_id": {"type": "string"}, "reason": {"type": "string"}}, ["task_id", "reason"])},
+    "design_operation": {"description": "Create a whole layered operation fast: one design call writes 2-4 phases (objectives, defenders, "
+                                        "patrols, civilians with an informant, briefing, counter-attacks/QRF later) and code deploys them "
+                                        "as their triggers fire. Also starts the operation clock.",
+                         "input_schema": sch({"area": LOC, "minutes": {"type": "number"}, "brief": {"type": "string"},
+                                              "difficulty": {"type": "string", "enum": ["easy", "normal", "hard"]}}, ["area", "brief"])},
+    "tell_comms": {"description": "Brief HQ (the radio officer) with something it should know or pass on when players ask.",
+                   "input_schema": sch({"note": {"type": "string"}}, ["note"])},
+    "ask_director": {"description": "HQ asks COMMAND (the Director) - for any request (extraction, support, reinforcements, new task) or "
+                                    "info you don't have. Returns command's real decision and any task created.",
+                     "input_schema": sch({"question": {"type": "string"}}, ["question"])},
+    "answer_comms": {"description": "COMMAND's answer to HQ's question (after assigning a task if you approve a request).",
+                     "input_schema": sch({"answer": {"type": "string"},
+                                          "decision": {"type": "string", "enum": ["approved", "denied", "pending", "info"]}}, ["answer", "decision"])},
+    "radio": {"description": "HQ speaks on the side radio net (real side channel).",
+              "input_schema": sch({"message": {"type": "string"}, "side": SIDE,
+                                   "callsign": {"type": "string", "enum": ["HQ", "Base", "PAPA_BEAR", "AirBase"]}}, ["message"])},
+    "gm_say": {"description": "Zeus/game-master text. display: hint (top-right box: narration, outcomes, gut feelings) | global (Zeus in chat) | title (centre).",
+               "input_schema": sch({"message": {"type": "string"}, "display": {"type": "string", "enum": ["hint", "global", "title"]},
+                                    "player": {"type": "string", "description": "one player, or empty for everyone"}}, ["message"])},
+    "npc_say": {"description": "A civilian (npc key, or nearest to the player) says something; only players within 30 m read it.",
+                "input_schema": sch({"npc": {"type": "string"}, "message": {"type": "string"}, "player": {"type": "string"}}, ["message"])},
+    "brief_npc": {"description": "Give a civilian a persona and what they know (used when players talk to them on direct chat).",
+                  "input_schema": sch({"npc": {"type": "string"}, "persona": {"type": "string"}, "knowledge": {"type": "string"}}, ["npc", "knowledge"])},
+    "civ_react": {"description": "A civilian reacts physically: flee | cower | surrender | calm | approach | follow (the player).",
+                  "input_schema": sch({"npc": {"type": "string"}, "reaction": {"type": "string", "enum": ["flee", "cower", "surrender", "calm", "approach", "follow"]},
+                                       "player": {"type": "string"}}, ["reaction"])},
+    "animate": {"description": "Make a player or npc perform: pushups | squats | surrender (e.g. a funny penalty).",
+                "input_schema": sch({"target_kind": {"type": "string", "enum": ["player", "npc"]}, "target": {"type": "string"},
+                                     "preset": {"type": "string", "enum": ["pushups", "squats", "surrender"]}, "reps": {"type": "integer"}},
+                                    ["target_kind", "target", "preset"])},
+    "attach_object": {"description": "Player tries to attach a nearby object to a nearby vehicle. The engine checks distance and weight "
+                                     "and answers ATTACHED / TOO_HEAVY / NO_OBJECT_NEARBY / NO_VEHICLE_NEARBY / WHICH_OBJECT.",
+                      "input_schema": sch({"player": {"type": "string"}, "object": {"type": "string"}, "vehicle": {"type": "string"}}, ["player"])},
+    "reveal_intel": {"description": "Put an intel marker on the map (e.g. after players found documents).",
+                     "input_schema": sch({"location": LOC, "label": {"type": "string"}}, ["location", "label"])},
+    "zeus_action": {"description": "V2 actions that find their own ground: ambush | overwatch | flank | reinforce | artillery (needs location) | smoke | flare | cleanup.",
+                    "input_schema": sch({"action": {"type": "string", "enum": ["ambush", "overwatch", "flank", "reinforce", "artillery", "smoke", "flare", "cleanup"]},
+                                         "side": SIDE, "size": {"type": "integer"}, "range": {"type": "number"}, "location": LOC,
+                                         "reason": {"type": "string"}}, ["action", "reason"])},
+    "tactical_action": {"description": "Squad behaviour on an existing V2 AI group index: bound | suppress | smoke | watch | dynamic_ambush | coord.",
+                        "input_schema": sch({"action": {"type": "string", "enum": ["bound", "suppress", "smoke", "watch", "dynamic_ambush", "coord"]},
+                                             "group_idx": {"type": "integer"}, "location": LOC, "reason": {"type": "string"}}, ["action", "reason"])},
+    "change_arsenal": {"description": "Change the loadout of AI-created people (not players).",
+                       "input_schema": sch({"target": {"type": "string", "enum": ["last_spawned", "nearest_spawned", "all_spawned", "named"]},
+                                            "target_name": {"type": "string"},
+                                            "role": {"type": "string", "enum": ["unarmed", "rifleman", "medic", "leader", "mg", "at", "marksman", "grenadier", "engineer", "crew", "pilot"]},
+                                            "side": SIDE, "reason": {"type": "string"}}, ["target", "role", "reason"])},
+    "cleanup_unseen": {"description": "Delete AI that Zeus placed and no player can see (end of an operation).",
+                       "input_schema": sch({"keep_within_m": {"type": "number"}})},
+    "use_skill": {"description": "Run a LIBRARY SKILL (listed in the system prompt). Position params accept location words.",
+                  "input_schema": sch({"skill": {"type": "string"}, "params": {"type": "object"}, "reason": {"type": "string"}}, ["skill", "params", "reason"])},
+    "create_skill": {"description": "ONLY if no tool or skill can do it: define ONE new atomic, general skill (one capability, specifics are parameters). "
+                                    "Never bundle ('X_and_Y'): call several tools instead. Then use_skill it.",
+                     "input_schema": sch({"name": {"type": "string"}, "purpose": {"type": "string"},
+                                          "parameters": {"type": "array", "items": sch({"name": {"type": "string"},
+                                                         "type": {"type": "string", "enum": ["number", "integer", "string", "bool", "position", "side", "list"]},
+                                                         "description": {"type": "string"}, "enum": {"type": "array"}, "default": {}}, ["name", "type"])},
+                                          "example_args": {"type": "object"}}, ["name", "purpose", "parameters", "example_args"])},
+    # ---- bookkeeping
+    "start_operation": {"description": "Start a timed operation (clock shown every cycle; you get a 3-minute warning and a TIME UP order).",
+                        "input_schema": sch({"name": {"type": "string"}, "area": LOC, "minutes": {"type": "number"}, "summary": {"type": "string"}}, ["name", "area", "summary"])},
+    "end_operation": {"description": "Close the active operation (after debriefing the players).",
+                      "input_schema": sch({"outcome": {"type": "string"}}, ["outcome"])},
+    "forward_to_zeus": {"description": "Pass a player's request (extraction, support, new task...) to the Director, who will actually do it.",
+                        "input_schema": sch({"request": {"type": "string"}}, ["request"])},
+    "remember": {"description": "Write a note for later cycles.", "input_schema": sch({"note": {"type": "string"}}, ["note"])},
+    "complete_order": {"description": "Mark an ACTIVE ORDER fulfilled (only when it really is).",
+                       "input_schema": sch({"order_id": {"type": "string"}, "summary": {"type": "string"}}, ["order_id", "summary"])},
+    "hold": {"description": "Do nothing now (state why).", "input_schema": sch({"reason": {"type": "string"}}, ["reason"])},
+}
+OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"}
+META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
+        "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms"} | OBSERVE
+OFFICER_ONLY = {"transport", "send_support", "move_group"}
+NOT_DIRECTOR = {"forward_to_zeus", "ask_director", "answer_comms", "set_criteria", "task_note"}
+CONSULT_TOOLS = ["answer_comms", "assign_task", "cancel_task", "find_vehicles", "find_site", "get_player_context", "tell_comms"]
+DIRECTOR_TOOLS = [n for n in T if n not in NOT_DIRECTOR]          # full set (used by tests / when officers are off)
+ROLE_TOOLS = {
+    "npc": ["npc_say", "civ_react", "gm_say", "hold"],
+    "gm": ["gm_say", "npc_say", "civ_react", "animate", "attach_object", "reveal_intel", "radio", "forward_to_zeus", "hold"],
+    "hq": ["radio", "forward_to_zeus", "hold"],
+    "ambient": ["gm_say", "hold"],
+}
+
+
+def director_tools(cfg) -> list:
+    f = cfg.get("features", {})
+    out = []
+    for n in T:
+        if n in NOT_DIRECTOR:
+            continue
+        if f.get("task_officers", True) and n in OFFICER_ONLY:
+            continue                       # time-taking jobs go through assign_task -> verified
+        if not f.get("task_officers", True) and n in ("assign_task", "cancel_task"):
+            continue
+        if not f.get("mission_designer", True) and n == "design_operation":
+            continue
+        if not f.get("spatial", True) and n == "find_site":
+            continue
+        if not f.get("comms_director_link", True) and n == "tell_comms":
+            continue
+        out.append(n)
+    return out
+
+
+def role_tools(role, cfg) -> list:
+    names = list(ROLE_TOOLS[role])
+    if cfg.get("features", {}).get("comms_director_link", True) and "forward_to_zeus" in names:
+        names[names.index("forward_to_zeus")] = "ask_director"
+    return names
+
+
+def tool_defs(names):
+    return [{"name": n, "description": T[n]["description"], "input_schema": T[n]["input_schema"]} for n in names]
+
+
+def check_args(tool: str, args: dict) -> Optional[str]:
+    t = T.get(tool)
+    if not t:
+        return f"unknown tool {tool}"
+    sc = t["input_schema"]
+    for r in sc.get("required", []):
+        if r not in args or args[r] in (None, ""):
+            return f"missing required argument '{r}'"
+    for k, v in args.items():
+        p = sc["properties"].get(k)
+        if p and "enum" in p and v not in p["enum"]:
+            return f"'{k}' must be one of {p['enum']}, got {v!r}"
+    return None
+
+
+# ===================================================================== PROMPTS
+DIRECTOR_SYS = """You are the DIRECTOR of a live Arma 3 session - the Zeus behind the curtain, and COMMAND for HQ.
+{persona}
+
+ACTIVE ORDERS (from the operator or players) come first. Work on them until done, then complete_order.
+Act in the SAME response with several tools; the observation block already has positions, places,
+forces and the TASK BOARD - don't waste cycles observing.
+
+LESS IS MORE: a human Zeus lets the players play. Don't add forces every cycle; a pacing governor will
+refuse you if you overdo it. hold is a good answer when nothing is due.
+
+LOCATIONS are words - never invent coordinates: "Telos" (any town in PLACES), "player:<name>",
+"players", "HQ", "grid:162172", "objective:<id>", "site:S3" (from find_site), with offset_m/offset_bearing.
+
+ANYTHING THAT TAKES TIME IN THE GAME (helicopter extraction/insertion, engineers/medics/ammo, reinforcements
+driving in, moving a group somewhere) -> assign_task. A task officer then picks WHERE (proper LZ / staging road),
+acts, and code verifies it. Nobody may tell players something is coming until a task exists, and HQ will only
+pass on what the verifier measured. If a task fails you get an ESCALATION: decide (new task, other means, or
+tell the players honestly via tell_comms / radio).
+
+OPERATIONS ("set up an operation in Telos, 15 minutes"): design_operation(area, minutes, brief, difficulty) -
+it builds a layered plan (objectives, garrison + sentries + patrols, an informant, briefing, later phases like
+a counter-attack after the objective falls) and deploys it in phases. Then run it: react to events, ease off
+or push, and when TIME UP arrives: radio a short debrief, cleanup_unseen, end_operation, complete_order.
+(Small extras by hand: place_units, set_objective, brief_npc.)
+
+TALKING: HQ (the radio officer) handles player conversation. Use tell_comms to brief HQ; use radio yourself only
+for important command announcements. gm_say = Zeus narration (hint box) or out-of-character (global), sparingly.
+Skills: built-in tools first; library skills via use_skill; create_skill only for a genuinely new capability."""
+
+CONSULT_ADDON = """
+
+=== YOU ARE BEING ASKED BY HQ (the radio officer) ON BEHALF OF A PLAYER ===
+Decide like a commander, fast:
+ - a request you approve (extraction, support, reinforcement, a task): assign_task FIRST, then
+   answer_comms(decision="approved", answer = what was arranged; the board will give ETA/progress).
+ - a request you refuse or can't do now: answer_comms(decision="denied", answer = the honest reason).
+ - a question: answer_comms(decision="info") using only facts you see.
+Always end with exactly one answer_comms."""
+
+ROLE_SYS = {
+    "hq": """You are HQ on the side radio net of an Arma 3 session. {hq_tone}
+Answer the player's radio call with ONE radio(...) message, short, using ONLY the facts given (orders,
+objectives, operation, TASKS). Never invent assets or claim something is on its way unless a TASK
+says so. If the player asks for something (extraction, support, a new task), call
+forward_to_zeus(request) AND radio that the request is received and being looked at.""",
+    "npc": """You play ONE civilian standing next to the player in Arma 3: {npc_name}. Persona: {npc_persona}
+What you know: {npc_knowledge}
+Answer in character with ONE npc_say (1-2 sentences, everyday speech, local flavour, no military jargon).
+Share knowledge only if it makes sense (trust, fear, bribes...). If the player threatens or hits you,
+react like a real person (civ_react: flee / cower / surrender) and say something fitting. You never
+know things that are not in your knowledge or obvious from the surroundings.""",
+    "gm": """You are the Zeus (game master) of this Arma 3 session, adjudicating a player's ACTION like a D&D
+game master. {persona}
+Use the facts in WORLD (what really is around the player). Rules:
+- Physical actions on objects/vehicles: attach_object for attaching/towing/loading; the engine decides
+  (TOO_HEAVY, nothing nearby...) - narrate its answer with gm_say (global, short and fun).
+- Searching (intel, loot, clues): decide a plausible outcome from the surroundings (being indoors, enemies
+  nearby, an objective here make finds likelier). Success: gm_say(display=hint) "Intel found: ..." and
+  optionally reveal_intel at a TRUE enemy location from WORLD. Failure: a small flavourful find
+  ("No intel, but you find an empty cigarette box").
+- Actions on civilians (*punch*, *grab*, *give water*): civ_react + npc_say for their reaction.
+- Rude or trolling players: a light, funny consequence (animate pushups/squats 1-3 reps) + one witty line.
+- Impossible actions: say why, briefly. Keep it fair and fun; never break the mission.
+- Requests that need the Director (spawn things, transport, missions): forward_to_zeus (or ask_director when
+  available) - never promise them yourself.""",
+    "ambient": """You give ONE short atmospheric 'gut feeling' hint to a player in Arma 3 (top-right hint box), or hold.
+Ground it in WORLD facts: if an unseen enemy is near, hint at it by direction ("Something moves in the
+brush to your right"); otherwise a mood line about the place/time ("Streets are busy, but something feels
+off.") - but never imply danger that is not there more than once in a while. Max 15 words. Often hold.""",
+}
+DIRECTOR_TOOLS_SET = set(DIRECTOR_TOOLS)
+
+
+# ===================================================================== TOOL EXECUTION
+class Tools:
+    """Executes tools for any agent. Validates arguments, refuses duplicates, returns game feedback."""
+
+    def __init__(self, ctx, cfg):
+        self.ctx, self.cfg = ctx, cfg
+        self.state: WorldState = ctx["state"]
+        self.bridge: Bridge = ctx["bridge"]
+        self.memory: Memory = ctx["memory"]
+        self._recent: dict = {}
+        self._lock = threading.Lock()
+        self._sid = 0
+        self._sup = 0
+
+    # ---------------------------------------------------------- V006 helpers
+    def feat(self, name) -> bool:
+        return bool(self.cfg.get("features", {}).get(name, True))
+
+    @property
+    def board(self):
+        return self.ctx.get("board")
+
+    @staticmethod
+    def task_of(who) -> Optional[str]:
+        return who.split(":", 1)[1] if isinstance(who, str) and who.startswith("officer:") else None
+
+    def _attach(self, who, **refs):
+        tid = self.task_of(who)
+        if tid and self.board is not None:
+            self.board.attach(tid, **refs)
+            self.board.log(tid, "OK " + ", ".join(f"{k}={v}" for k, v in refs.items() if v))
+
+    def _dup(self, name, args) -> Optional[str]:
+        key = hashlib.sha1((name + json.dumps({k: v for k, v in args.items() if k != "reason"}, sort_keys=True, default=str)).encode()).hexdigest()
+        now = time.time()
+        with self._lock:
+            for k, t in list(self._recent.items()):
+                if now - t > self.cfg["duplicate_window_s"]:
+                    self._recent.pop(k, None)
+            if key in self._recent:
+                return f"REFUSED: identical {name} already done {int(now - self._recent[key])} s ago."
+            self._recent[key] = now
+        return None
+
+    def _loc(self, v, a=None):
+        a = a or {}
+        p = self.state.resolve(v, float(a.get("offset_m") or 0), float(a.get("offset_bearing") or 0))
+        if p is None:
+            raise ValueError(f"unknown location {v!r} - use a town name from PLACES, 'player:<name>', 'HQ', 'grid:xxxyyy' or '[x,y]'")
+        return p
+
+    def _q(self, expr, spawn=False, timeout=None):
+        return self.bridge.query(expr, timeout=timeout, spawn=spawn)
+
+    @staticmethod
+    def _fmt(r, ok_text):
+        if isinstance(r, dict) and r.get("ok"):
+            return ok_text(r)
+        return f"FAILED: {short(r, 300)}"
+
+    def run(self, name, args, agent_name="director") -> str:
+        try:
+            bad = check_args(name, args)
+            if bad:
+                return f"INVALID ARGUMENTS: {bad}"
+            if name not in META:
+                dup = self._dup(name, args)
+                if dup:
+                    return dup
+            gov = self.ctx.get("governor")
+            if gov is not None:
+                refused = gov.check(name, args, agent_name, self.board, self.state)
+                if refused:
+                    return refused
+            out = getattr(self, "t_" + name)(args, agent_name)
+            if gov is not None and not str(out).startswith(("REFUSED", "INVALID", "FAILED", "tool error", "NOT", "UNKNOWN")):
+                gov.record(name, args, agent_name)
+            return out
+        except ValueError as e:
+            return f"INVALID: {e}"
+        except Exception as e:  # never let one tool kill an agent
+            return f"tool error: {type(e).__name__}: {e}"
+
+    # ---------------------------------------------------------- observation
+    def t_get_player_context(self, a, who):
+        r = self._q(f"[{q(a.get('player', ''))}] call AIZ5_fnc_context")
+        return json.dumps(r)[:3000]
+
+    def t_find_vehicles(self, a, who):
+        near = self._loc(a["near"]) if a.get("near") else self.state.ensure_base() or []
+        r = self._q(f"[{q(a['kind'])}, {dsl.sqf_value(list(near))}, {float(a.get('radius', 3000))}] call AIZ5_fnc_findVehicles")
+        return json.dumps(r)[:2500]
+
+    def t_find_spots(self, a, who):
+        r = self._q(f'[[],"{a["purpose"]}",{float(a.get("min_dist", 200))},{float(a.get("max_dist", 900))},-1,360,'
+                    f'{int(a.get("count", 3))},[]] call AIZEUS_fnc_findSpots', spawn=True, timeout=15)
+        return json.dumps(r)[:2500]
+
+    # ---------------------------------------------------------- forces
+    def t_place_units(self, a, who):
+        pos = self._loc(a["location"], a)
+        side = a.get("side") or ("civilian" if a["composition"] == "civilians" else "east")
+        posture = a.get("posture") or ("wander" if a["composition"] == "civilians" else "defend")
+        r = self._q(f"[{q(side)}, {q(a['composition'])}, {dsl.sqf_value(pos)}, {q(posture)}, {float(a.get('radius', 80))}, "
+                    f"{int(a.get('count', 0))}, true] call AIZ5_fnc_placeGroup")
+        if isinstance(r, dict) and r.get("ok"):
+            with self.state._lock:
+                self.state.placed[r["group"]] = {"side": side, "units": r["units"], "posture": posture, "pos": r["pos"],
+                                                 "where": a["location"]}
+                for k, nm in r.get("npcs", []):
+                    self.state.npcs.setdefault(k, {"name": nm, "persona": "local civilian", "knowledge": "only everyday local life"})
+            self.memory.beat("place_units", f"{r['units']} {side} {a['composition']} {posture} @ {a['location']}")
+            self._attach(who, group=r["group"])
+        return self._fmt(r, lambda r: f"placed group {r['group']}: {r['units']} units at {r['pos']} ({a['location']}), posture {posture}"
+                         + (f", {r['skippedVisible']} skipped (visible to players)" if r.get("skippedVisible") else "")
+                         + (f"; civilians: {', '.join(f'{k}={n}' for k, n in r['npcs'])}" if r.get("npcs") else ""))
+
+    def t_set_objective(self, a, who):
+        pos = self._loc(a["location"], a)
+        r = self._q(f"[{q(a['id'])}, {q(a['name'])}, {dsl.sqf_value(pos)}, {float(a.get('radius', 150))}, "
+                    f"{q(a.get('kind', 'clear'))}, {q(a.get('state', 'enemy'))}] call AIZ5_fnc_objective")
+        self.memory.beat("objective", f"{a['id']} '{a['name']}' {a.get('kind', 'clear')} @ {a['location']}")
+        return self._fmt(r, lambda r: f"objective {a['id']} '{a['name']}' at {pos} ({a['location']}), kind {r.get('kind')}, state {r.get('state')}")
+
+    def t_transport(self, a, who):
+        side = a.get("side") or "west"
+        pickup, drop = self._loc(a["pickup"]), self._loc(a["dropoff"])
+        v = str(a["vehicle"]).strip()
+        key, cls = "", ""
+        air = v in ("spawn_helicopter", "nearest_helicopter")
+        if v == "spawn_helicopter":
+            cls = HELI.get(side, HELI["west"])
+        elif v == "spawn_car":
+            cls = CAR.get(side, CAR["west"])
+        elif v == "nearest_helicopter":
+            base = self.state.ensure_base() or pickup
+            r = self._q(f"['helicopter', {dsl.sqf_value(list(base))}, 4000] call AIZ5_fnc_findVehicles")
+            vs = [x for x in (r.get("vehicles") if isinstance(r, dict) else []) or [] if x.get("side") in ("EMPTY", side.upper(), "WEST")]
+            if not vs:
+                return "FAILED: no helicopter found near HQ - use vehicle='spawn_helicopter'"
+            key = vs[0]["vehicle"]
+        else:
+            key = v
+            st = self._q(f'[["{key}"]] call AIZ6_fnc_status')
+            it = ((st or {}).get("items") or {}).get(key, {}) if isinstance(st, dict) else {}
+            air = it.get("kind") == "air"
+        # V006: a helicopter never lands on a player's head or in a town - pick real LZs (code, not the model)
+        notes = []
+        if air and self.feat("spatial"):
+            for which in ("pickup", "dropoff"):
+                word = str(a[which]).strip().lower()
+                if word.startswith("site:"):
+                    continue
+                ref = pickup if which == "pickup" else drop
+                lo, hi = (0, 350) if word in ("hq", "base") else (60, 450)
+                got = self._auto_site("lz", ref, lo, hi, 350)
+                if got:
+                    sid, rec = got
+                    if which == "pickup":
+                        pickup = rec["pos"]
+                    else:
+                        drop = rec["pos"]
+                    notes.append(f"{which} LZ = site:{sid} ({rec['label']})")
+                else:
+                    notes.append(f"WARNING: no clear LZ near the {which} - using the point given")
+        names = a.get("passengers") or [p.get("name") for p in self.state.players()]
+        tid = f"TR{int(time.time()) % 100000}"
+        ret = self.state.ensure_base() or []
+        r = self._q(f"[{q(key)}, {q(cls)}, {q(side)}, {dsl.sqf_value(pickup)}, {dsl.sqf_value(drop)}, "
+                    f"{dsl.sqf_value(names)}, {dsl.sqf_value(list(ret))}, {q(tid)}] call AIZ5_fnc_transport")
+        if isinstance(r, dict) and r.get("ok"):
+            pilots = self.cfg.get("pilots") or [{"callsign": "Hawk 2-1"}]
+            with self.state._lock:
+                cs = pilots[len(self.state.transports) % len(pilots)]["callsign"] if air else "Transport"
+                start = ret or pickup
+                eta = math.dist(start[:2], pickup[:2]) / (45.0 if air else 12.0) + (60 if v.startswith("spawn") else 20)
+                self.state.transports[tid] = {"vehicle": r["vehicle"], "name": r["name"], "stage": "tasked", "reached": ["tasked"],
+                                              "pickup": a["pickup"], "dropoff": a["dropoff"], "pickup_pos": pickup, "drop_pos": drop,
+                                              "passengers": names, "t": time.time(), "callsign": cs, "eta": eta, "air": air}
+            self.memory.beat("transport", f"{r['name']} {a['pickup']} -> {a['dropoff']} ({tid})")
+            self._attach(who, transport=tid, vehicle=r["vehicle"])
+            if self.task_of(who) and notes:
+                self.board.set_field(self.task_of(who), "plan", "; ".join(notes))
+        return self._fmt(r, lambda r: f"transport {tid}: {r['name']} ({r['vehicle']}) tasked {a['pickup']} -> {a['dropoff']} for {names}"
+                                      + (f". {'; '.join(notes)}" if notes else "") + ". Progress arrives as events.")
+
+    # ---------------------------------------------------------- V006: where / support / movement
+    def _register_site(self, purpose, rec, ref):
+        with self._lock:
+            self._sid += 1
+            sid = f"S{self._sid}"
+        b = float(rec.get("bearingFromCenter", 0))
+        label = (f"{rec.get('quality', 'good')} {purpose}, {rec.get('distFromCenter', '?')} m {compass(b)} of the reference point"
+                 f"{', on a road' if rec.get('onRoad') else ''}{', open ground' if not rec.get('buildingsNear') else ''}"
+                 f"{', hostiles within ' + str(rec.get('enemiesWithin')) if rec.get('enemiesWithin') else ', no hostiles near'}")
+        with self.state._lock:
+            self.state.sites[sid] = {**rec, "purpose": purpose, "ref": ref, "label": label, "pos": rec["pos"]}
+        return sid, {**rec, "label": label}
+
+    def _find_sites(self, purpose, pos, lo, hi, avoid, count=3):
+        r = self._q(f"[{q(purpose)}, {dsl.sqf_value(list(pos[:2]))}, {float(lo)}, {float(hi)}, {float(avoid)}, {int(count)}] "
+                    f"call AIZ6_fnc_findSite", spawn=True, timeout=25)
+        if not isinstance(r, dict) or not r.get("ok"):
+            return [], r
+        return [self._register_site(purpose, rec, pos) for rec in r.get("sites") or []], r
+
+    def _auto_site(self, purpose, pos, lo, hi, avoid):
+        found, _ = self._find_sites(purpose, pos, lo, hi, avoid, 1)
+        if not found and purpose == "lz":
+            found, _ = self._find_sites(purpose, pos, lo, hi * 2, avoid, 1)
+        return found[0] if found else None
+
+    def t_find_site(self, a, who):
+        pos = self._loc(a["near"])
+        dflt = {"lz": (60, 450, 350), "staging": (700, 1500, 400), "rally": (50, 400, 250), "overwatch": (200, 900, 300),
+                "drop": (20, 200, 250)}[a["purpose"]]
+        found, raw = self._find_sites(a["purpose"], pos, a.get("min_m", dflt[0]), a.get("max_m", dflt[1]),
+                                      a.get("avoid_enemies_m", dflt[2]), min(5, int(a.get("count", 3))))
+        if not found:
+            return f"NO_SITE: nothing suitable for {a['purpose']} near {a['near']} ({short(raw, 120)}) - widen max_m or pick another area"
+        return "; ".join(f"site:{sid} {rec['pos']} - {rec['label']}" for sid, rec in found)
+
+    def t_send_support(self, a, who):
+        kind, side = a["kind"], a.get("side") or "west"
+        to = str(a["to"]).strip()
+        target = ""
+        if re.fullmatch(r"[Vv]\d+", to):
+            target = to.upper()
+            st = self._q(f'[["{target}"]] call AIZ6_fnc_status')
+            it = ((st or {}).get("items") or {}).get(target, {}) if isinstance(st, dict) else {}
+            if not it.get("exists") or not it.get("pos"):
+                return f"INVALID: vehicle {target} not found"
+            dest = it["pos"]
+        else:
+            dest = self._loc(to)
+        note = ""
+        if a.get("staging"):
+            stage = self._loc(a["staging"])
+        else:
+            got = self._auto_site("staging", dest, 700, 1500, 400) or self._auto_site("staging", dest, 400, 2200, 300)
+            if not got:
+                return "FAILED: no road out of the players' sight to start from - try staging='HQ' or another location"
+            sid, rec = got
+            stage = rec["pos"]
+            note = f"staging site:{sid} ({rec['label']})"
+        with self._lock:
+            self._sup += 1
+            sup = f"S{int(time.time()) % 10000}{self._sup}"
+        r = self._q(f"[{q(kind)}, {q(side)}, {dsl.sqf_value(stage)}, {dsl.sqf_value(dest)}, {q(target)}, {q(sup)}] call AIZ6_fnc_support")
+        if isinstance(r, dict) and r.get("ok"):
+            with self.state._lock:
+                self.state.supports[sup] = {"name": f"{kind} team ({r['name']})", "group": r["group"], "vehicle": r["vehicle"],
+                                            "stage": "tasked", "reached": ["tasked"], "eta": r.get("etaSec"), "to": to,
+                                            "kind": kind, "t": time.time()}
+            self._attach(who, support=sup, group=r["group"], vehicle=r["vehicle"])
+            if self.task_of(who):
+                self.board.set_field(self.task_of(who), "plan", f"{kind} team in a {r['name']} driving in from {r.get('distance')} m away"
+                                                                 f" (ETA ~{max(1, round((r.get('etaSec') or 60) / 60))} min)")
+            self.memory.beat("support", f"{kind} -> {to} ({sup})")
+        return self._fmt(r, lambda r: f"support {sup}: {kind} team ({r['units']} men) in {r['name']} ({r['vehicle']}, group {r['group']}) "
+                                      f"from {stage}, {r.get('distance')} m away, ETA ~{max(1, round((r.get('etaSec') or 60) / 60))} min"
+                                      + (f"; {note}" if note else "") + ". Progress arrives as events.")
+
+    def t_move_group(self, a, who):
+        dest = self._loc(a["to"]) if a.get("to") else []
+        if a["mode"] == "move" and not dest:
+            return "INVALID: mode move needs 'to'"
+        r = self._q(f"[{q(a['group'])}, {dsl.sqf_value(dest)}, {q(a['mode'])}, {q(a.get('player', ''))}] call AIZ6_fnc_moveGroup")
+        if isinstance(r, dict) and r.get("ok") and dest:
+            self._attach(who, move_group=a["group"], move_to=dest, group=a["group"])
+        return self._fmt(r, lambda r: f"group {a['group']} ({r.get('alive')} alive): {a['mode']}" + (f", {r.get('distance')} m to go" if dest else ""))
+
+    # ---------------------------------------------------------- V006: tasks
+    def t_set_criteria(self, a, who):
+        tid = self.task_of(who)
+        if not tid or self.board is None:
+            return "INVALID: only a task officer sets criteria"
+        crit = a.get("criteria") or []
+        if isinstance(crit, str):
+            crit = (parse_json_text('{"c": ' + crit + "}") or {}).get("c", [])
+        ok, errs = normalise(crit, self.state.resolve)
+        if ok:
+            self.board.set_criteria(tid, ok)
+        return f"{len(ok)} checks set" + (f"; rejected: {' | '.join(errs)}" if errs else "")
+
+    def t_task_note(self, a, who):
+        tid = self.task_of(who)
+        if not tid or self.board is None:
+            return "INVALID: only a task officer writes task notes"
+        self.board.set_field(tid, "plan", a["note"][:300])
+        self.board.log(tid, "note: " + a["note"][:120])
+        return "noted for HQ"
+
+    def t_assign_task(self, a, who):
+        off = self.ctx.get("officers")
+        if off is None:
+            return "INVALID: task officers are switched off - act with tools directly"
+        players = a.get("players") or [p.get("name") for p in self.state.players()]
+        loc = a.get("location")
+        if loc:
+            self._loc(loc)                 # reject unknown places early
+        by = "player via HQ" if who.startswith("consult") else ("operator/director" if who == "director" else who)
+        t = off.assign(a["kind"], a["goal"], players, loc, a.get("deadline_min"), by, a.get("details", ""))
+        return (f"task {t['id']} assigned ({a['kind']}): an officer is planning and doing it now; the TASK BOARD will show "
+                f"verified progress. Only report what the board says.")
+
+    def t_cancel_task(self, a, who):
+        off = self.ctx.get("officers")
+        return off.cancel(a["task_id"], a.get("reason", "")) if off else "no task officers"
+
+    def t_design_operation(self, a, who):
+        runner = self.ctx.get("phases")
+        if runner is None:
+            return "INVALID: mission designer switched off - set up the operation with place_units/set_objective"
+        area_pos = self._loc(a["area"])
+        pls = self.state.players()
+        diff = a.get("difficulty") or "normal"
+        budget = {"easy": 16, "normal": 28, "hard": 44}.get(diff, 28) + 6 * max(0, len(pls) - 1)
+        near = self.state.places_near(area_pos, 8)
+        payload = {"area": a["area"], "area_pos": area_pos, "minutes": a.get("minutes") or 20, "brief": a["brief"],
+                   "difficulty": diff, "players": [{"name": p.get("name"), "pos": p.get("pos")} for p in pls],
+                   "enemy_unit_budget": budget,
+                   "nearby_places": [{"name": n, "type": ty, "distance_m": int(d), "bearing_from_area": int(b)} for d, n, ty, _, b in near],
+                   "hq": self.state.base}
+        t0 = time.time()
+        try:
+            plan, usage = self.ctx["client"].json_call(self.cfg.get("designer_model", self.cfg["director_model"]), DESIGNER_SYS, payload,
+                                                       self.cfg.get("designer_max_tokens", 6000),
+                                                       temperature=self.cfg.get("temperatures", {}).get("designer"))
+        except Exception as e:
+            return f"FAILED: designer call failed ({e}) - set it up by hand with place_units/set_objective"
+        self.ctx["trace"].record("designer", "design_operation", [], time.time() - t0, usage.get("input_tokens", 0),
+                                 usage.get("output_tokens", 0), self.cfg.get("designer_model", "deepseek-flash"))
+        try:
+            plan, warns = validate_plan(plan, self.state.resolve, budget)
+        except PlanError as e:
+            return f"FAILED: plan unusable ({e}) - set it up by hand"
+        name = plan.get("name") or f"Operation {a['area']}"
+        self.memory.start_operation(name, a["area"], float(a.get("minutes") or 0), plan.get("story") or a["brief"])
+        self.memory.operation["area_pos"] = area_pos
+        runner.load(plan)
+        cprint("op", f"OPERATION {name}: {len(plan['phases'])} phases, {plan['units']} enemy units planned")
+        first = runner.due()
+        results = []
+        for ph in first:
+            ph["deployed"] = True
+            results += runner.deploy(ph)
+        if plan.get("briefing"):
+            self.run("radio", {"message": plan["briefing"][:380]}, "designer")
+        return (f"operation '{name}' designed and phase 1 deployed ({len(results)} elements). Phases: "
+                + " | ".join(f"{ph['name']} [{ph['trigger']}]" for ph in plan["phases"])
+                + (f". Warnings: {'; '.join(warns[:4])}" if warns else "") + ". Later phases deploy automatically.")
+
+    # ---------------------------------------------------------- V006: Comms <-> Director
+    def t_tell_comms(self, a, who):
+        cm = self.ctx.get("comms_memory")
+        if cm is not None:
+            cm.note(a["note"])
+        return "HQ briefed"
+
+    def t_ask_director(self, a, who):
+        d = self.ctx.get("director")
+        if d is None or not hasattr(d, "consult"):
+            return self.t_forward_to_zeus({"request": a["question"]}, who)
+        return d.consult(a["question"], who)
+
+    def t_answer_comms(self, a, who):
+        self.ctx.setdefault("consult_answers", {})[who] = {"answer": a["answer"], "decision": a.get("decision", "info")}
+        return "answer delivered to HQ"
+
+    def t_zeus_action(self, a, who):
+        act, side = a["action"], a.get("side", "east")
+        size = max(1, min(12, int(a.get("size", 4))))
+        rng = float(a.get("range", 600))
+        xy = self._loc(a["location"]) if a.get("location") else None
+        sq = None
+        if act in ("ambush", "overwatch", "flank"):
+            sq = f'["{side}",{size},{rng},""] call AIZEUS_fnc_{act};'
+        elif act == "reinforce":
+            sq = f'["{side}",{size},true,""] call AIZEUS_fnc_reinforce;'
+        elif act == "artillery":
+            if not xy:
+                return "INVALID: artillery needs a location"
+            sq = f"[[{xy[0]},{xy[1]},0]] call AIZEUS_fnc_artillery;"
+        elif act == "smoke":
+            sq = f'[{dsl.sqf_value(xy + [0]) if xy else "(call AIZEUS_fnc_playersCenter)"},"green"] call AIZEUS_fnc_smoke;'
+        elif act == "flare":
+            sq = f'[{dsl.sqf_value(xy + [0]) if xy else "(call AIZEUS_fnc_playersCenter)"}] call AIZEUS_fnc_flare;'
+        elif act == "cleanup":
+            sq = "[1500] call AIZEUS_fnc_cleanup;"
+        self.memory.beat(act, a.get("reason", "")[:120])
+        return self._spawn_feedback(sq, act)
+
+    def t_tactical_action(self, a, who):
+        pos = dsl.sqf_value(self._loc(a["location"]) + [0]) if a.get("location") else "(call AIZEUS_fnc_playersCenter)"
+        return self._spawn_feedback(f'["{a["action"]}",{pos},{int(a.get("group_idx", -1))}] call AIZEUS_fnc_tacticalAction;', a["action"])
+
+    def t_change_arsenal(self, a, who):
+        return self._spawn_feedback(f'[{q(a["target"])},{q(a["role"])},{q(a.get("target_name", ""))},{q(a.get("side", ""))},""] call AIZEUS_fnc_changeArsenal;',
+                                    "arsenal")
+
+    def _spawn_feedback(self, sqf, label):
+        n = self.bridge.send(sqf, label, spawn=True)
+        r = self.bridge.wait(n, self.cfg["spawn_wait"], until="done")
+        lines = [ln for ln in r["lines"] if not ln.startswith(("AIZ5_", "AIZ3_"))]
+        errs = [ln for ln in lines if ln.startswith(("Error", "File ")) or ln.startswith("AIZEUS_ERROR")]
+        game = [ln.replace("AIZEUS_ACT ", "").replace("AIZEUS: ", "") for ln in lines if ln not in errs]
+        if errs:
+            return f"{label}: SCRIPT ERRORS: {' | '.join(errs[:3])}"
+        if not r["end"]:
+            return f"{label}: mission did not pick the command up (paused or not running?)"
+        return f"{label} {'done' if r['done'] else 'running'}" + (f": {' | '.join(game[:4])}" if game else "")
+
+    def t_cleanup_unseen(self, a, who):
+        r = self._q(f"[{float(a.get('keep_within_m', 150))}] call AIZ5_fnc_cleanupUnseen")
+        return self._fmt(r, lambda r: f"removed {r['removed']} unseen AI")
+
+    # ---------------------------------------------------------- voices & effects
+    def t_radio(self, a, who):
+        # V006 honest comms: no "inbound / on the way / behind you" unless a real task backs it
+        if self.feat("honest_comms") and self.board is not None and who not in ("designer", "pilot") \
+                and not who.startswith("officer:") and PROMISE_RE.search(a["message"]) and not self.board.promise_backed():
+            return ("REFUSED: that message promises support/movement but NO task exists on the board. "
+                    + ("ask_director first, or say you're checking." if who.startswith("chat") else "assign_task first."))
+        r = self._q(f"[{q(a['message'])}, {q(a.get('side', ''))}, {q(a.get('callsign', 'HQ'))}] call AIZ5_fnc_radio")
+        cprint("hq", f"{'HQ' if who != 'pilot' else 'RADIO'}: {a['message']}")
+        self.memory.beat("radio", a["message"][:100])
+        cm = self.ctx.get("comms_memory")
+        if cm is not None and who != "pilot":
+            cm.add(self.cfg.get("hq_persona", {}).get("callsign", "HQ"), a["message"])
+        return self._fmt(r, lambda r: f"radio sent ({r.get('recipients')} on net)")
+
+    def t_gm_say(self, a, who):
+        r = self._q(f"[{q(a['message'])}, {q(a.get('display', 'hint'))}, {q(a.get('player', ''))}] call AIZ5_fnc_gm")
+        cprint("gm", f"Zeus[{a.get('display', 'hint')}]: {a['message']}")
+        return self._fmt(r, lambda r: "shown")
+
+    def t_npc_say(self, a, who):
+        r = self._q(f"[{q(a.get('npc', ''))}, {q(a['message'])}, {q(a.get('player', ''))}] call AIZ5_fnc_npcSay")
+        cprint("npc", f"{(r or {}).get('name', a.get('npc', 'civilian')) if isinstance(r, dict) else 'civilian'}: {a['message']}")
+        return self._fmt(r, lambda r: f"{r['name']} ({r['npc']}) said it; heard by {r['heardBy']} player(s)")
+
+    def t_brief_npc(self, a, who):
+        with self.state._lock:
+            n = self.state.npcs.setdefault(a["npc"], {"name": a["npc"], "persona": "local civilian", "knowledge": ""})
+            n["knowledge"] = a["knowledge"]
+            if a.get("persona"):
+                n["persona"] = a["persona"]
+        return f"{a['npc']} briefed"
+
+    def t_civ_react(self, a, who):
+        r = self._q(f"[{q(a.get('npc', ''))}, {q(a['reaction'])}, {q(a.get('player', ''))}] call AIZ5_fnc_civReact")
+        return self._fmt(r, lambda r: f"{r['npc']} reacts: {r['reaction']}")
+
+    def t_animate(self, a, who):
+        r = self._q(f"[{q(a['target_kind'])}, {q(a['target'])}, {q(a['preset'])}, {int(a.get('reps', 1))}] call AIZ5_fnc_animate")
+        return self._fmt(r, lambda r: f"{a['target']} does {a['preset']}")
+
+    def t_attach_object(self, a, who):
+        r = self._q(f"[{q(a['player'])}, {q(a.get('object', ''))}, {q(a.get('vehicle', ''))}] call AIZ5_fnc_attach")
+        if isinstance(r, dict) and r.get("ok"):
+            return f"ATTACHED {r['object']} to {r['vehicle']} (mass {r['mass']})"
+        return f"{(r or {}).get('code', 'FAILED') if isinstance(r, dict) else 'FAILED'}: {short(r, 300)}"
+
+    def t_reveal_intel(self, a, who):
+        pos = self._loc(a["location"])
+        r = self._q(f"[{dsl.sqf_value(pos)}, {q(a['label'])}] call AIZ5_fnc_revealIntel")
+        return self._fmt(r, lambda r: f"intel marker {r['marker']} at {pos}")
+
+    # ---------------------------------------------------------- skills
+    def t_use_skill(self, a, who):
+        lib, smith = self.ctx["library"], self.ctx["smith"]
+        rec = lib.get(str(a["skill"]).strip())
+        if rec is None or rec["lifecycle"] == "deprecated":
+            return f"UNKNOWN SKILL '{a['skill']}'. Library: {', '.join(s['skill_id'] for s in lib.all_latest())}"
+        given = a.get("params") or {}
+        if isinstance(given, str):
+            given = parse_json_text(given) or {}
+        try:
+            args = fill_and_check_params(rec["contract"]["inputs"], given, self.state.resolve)
+        except ValueError as e:
+            return f"INVALID PARAMETERS for {signature(rec)}: {e}"
+        aid = "A" + time.strftime("%H%M%S") + hashlib.sha1(os.urandom(8)).hexdigest()[:4].upper()
+        res = self._run_skill(rec, args, aid)
+        if res.get("status") == "failed" and self._repairable(res.get("error")) and rec["origin"] in ("create_skill", "repair") \
+                and self.cfg["auto_repair_on_engine_failure"]:
+            new = smith.repair(rec, [f"{'/'.join(map(str, res['error'][:2]))}: {res['error'][2] if len(res['error']) > 2 else ''}"]
+                               + res.get("engine_errors", []), args, self.state.players())
+            if new:
+                rec = new
+                res = self._run_skill(rec, args, aid)
+        self.ctx["trace"].event(stage="use_skill", skill=rec["skill_id"], version=rec["version"], action=aid, args=args, result=res)
+        self.memory.beat("skill", f"{rec['skill_id']} -> {res.get('status')}")
+        if res.get("status") == "done":
+            gs = ", ".join(f"{g['key']}({g.get('alive')}u)" for g in res.get("groups", []) if g.get("exists"))
+            return f"{rec['skill_id']} done" + (f": groups {gs}" if gs else "")
+        e = res.get("error") or []
+        return f"{rec['skill_id']} {res.get('status')}: {'/'.join(map(str, e[:2]))} {e[2] if len(e) > 2 else ''}"[:400]
+
+    @staticmethod
+    def _repairable(err):
+        if not err:
+            return False
+        return err[0] in ("RUNTIME", "SYNTAX", "POSTCONDITION") or (len(err) > 1 and err[1] in (
+            "TARGET_IN_WATER", "SPAWN_IN_WATER", "BAD_POSITION", "MISSING_FIELD", "INDEX_OUT_OF_RANGE", "UNKNOWN_TEMPLATE"))
+
+    def _run_skill(self, rec, args, aid):
+        inputs = {i["name"]: i["type"] for i in rec["contract"]["inputs"]}
+        cmd = dsl.action_command(aid, rec["skill_id"], rec["version"], dsl.translate(rec["implementation"], inputs), args)
+        n = self.bridge.send(cmd, f"skill:{rec['skill_id']}", spawn=True)
+        cprint("skill", f"use_skill {rec['skill_id']} v{rec['version']} as {aid}")
+        end = self.bridge.wait_action(aid, self.cfg["skill_wait"])
+        eng = [ln for ln in self.bridge.wait(n, 0.3, "done")["lines"] if ln.startswith(("Error", "File "))]
+        if end is None:
+            return {"status": "unknown", "error": ["TIMEOUT_UNKNOWN", "NO_REPORT", "no report yet - check later, do not repeat"], "engine_errors": eng}
+        if end.get("event") == "reject":
+            return {"status": "rejected", "error": ["PRECONDITION", end.get("code"), str(end)]}
+        out = {"status": end.get("status"), "error": end.get("error") or [], "groups": end.get("groups", []), "engine_errors": eng}
+        if out["status"] == "done" and eng:
+            out["status"], out["error"] = "failed", ["RUNTIME", "ENGINE_ERROR", " | ".join(eng[:3])]
+        if out["status"] == "done" and rec["lifecycle"] != "verified_arma":
+            self.ctx["library"].set_lifecycle(rec["skill_id"], rec["version"], "verified_arma", {"kind": "engine_execution", "action_id": aid})
+        self.ctx["library"].record_attempt(aid, rec["skill_id"], rec["version"], "arma", out["status"], out["status"] == "done", out["error"])
+        return out
+
+    def t_create_skill(self, a, who):
+        r = self.ctx["smith"].create(a, self.state.players(), self.state.resolve)
+        self.ctx["trace"].event(stage="create_skill", request=a, result={k: v for k, v in r.items() if k != "history"})
+        if r.get("ok"):
+            self.ctx["refresh_catalog"]()
+            return f"CREATED {r['signature']}. Now call use_skill('{r['skill']}', params)."
+        return f"NOT CREATED ({r.get('reason')}): {r.get('message')}"
+
+    # ---------------------------------------------------------- bookkeeping
+    def t_start_operation(self, a, who):
+        area = self._loc(a["area"])
+        op = self.memory.start_operation(a["name"], a["area"], float(a.get("minutes") or 0), a["summary"])
+        op["area_pos"] = area
+        cprint("op", f"OPERATION {a['name']} started in {a['area']}" + (f" - {a.get('minutes')} min" if a.get("minutes") else ""))
+        return f"operation {a['name']} started at {area}" + (f", ends in {a['minutes']} min" if a.get("minutes") else "")
+
+    def t_end_operation(self, a, who):
+        op = self.memory.end_operation(a["outcome"])
+        if self.ctx.get("phases") is not None:
+            self.ctx["phases"].clear()
+        cprint("op", f"OPERATION ended: {a['outcome']}")
+        return "operation closed" if op else "no active operation"
+
+    def t_forward_to_zeus(self, a, who):
+        oid = self.ctx["director"].push_directive(a["request"], who="player request")
+        cprint("order", f"[{oid}] forwarded to director: {a['request']}")
+        return f"forwarded as order {oid}; the Director will act on it"
+
+    def t_remember(self, a, who):
+        self.memory.note(a["note"])
+        return "noted"
+
+    def t_complete_order(self, a, who):
+        return self.memory.complete_order(a["order_id"], a.get("summary", ""))
+
+    def t_hold(self, a, who):
+        return "holding"
+
+
+# ===================================================================== AGENT LOOP
+def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens, rounds=4, must_act=False, temperature=None):
+    """Generic tool loop. Observation tools are budgeted; acting tools are budgeted; if must_act and the
+    model did nothing, it gets one explicit nudge (V4 directive cycles often ended empty)."""
+    client, tools, trace = ctx["client"], ctx["tools"], ctx["trace"]
+    defs = tool_defs(tool_names)
+    msgs = [{"role": "user", "content": user}]
+    spent = observed = 0
+    acted = nudged = False
+    used, t0, tin, tout = [], time.time(), 0, 0
+    meta = {}
+    for _ in range(rounds + 1):
+        try:
+            resp = client.create(model, max_tokens, system, msgs, defs, temperature=temperature)
+        except Exception as e:
+            cprint("warn", f"[{agent}] API: {e}")
+            return
+        content = resp.get("content", [])
+        u = resp.get("usage", {})
+        tin += u.get("input_tokens", 0)
+        tout += u.get("output_tokens", 0)
+        meta = {"stop": resp.get("stop_reason"), "blocks": [b.get("type") for b in content]}
+        msgs.append({"role": "assistant", "content": content or [{"type": "text", "text": "(no output)"}]})
+        for b in content:
+            if b.get("type") == "text" and b.get("text", "").strip():
+                cprint("think", f"[{agent}] {b['text'].strip()[:240]}")
+        uses = [b for b in content if b.get("type") == "tool_use"]
+        if not uses:
+            if must_act and not acted and not nudged:
+                nudged = True
+                msgs.append({"role": "user", "content": "You have not used any acting tool. Act NOW with tools "
+                                                        "(several in one response). Do not observe further."})
+                continue
+            break
+        results = []
+        for tu in uses:
+            nm, inp = tu["name"], tu.get("input") or {}
+            used.append(nm)
+            if nm in OBSERVE:
+                observed += 1
+                if observed > cfg["observe_budget"]:
+                    out = "REFUSED: observation budget used. Act with what you know (locations accept town names)."
+                    results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out})
+                    continue
+            elif nm not in META:
+                if spent >= budget:
+                    results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": "REFUSED: action budget spent."})
+                    continue
+                spent += 1
+                acted = True
+                if ctx.get("current_order") and agent == "director":
+                    ctx["memory"].order_progress(ctx["current_order"], f"{nm}: {inp.get('reason') or inp.get('message') or inp.get('location') or ''}")
+            cprint(agent if agent in ("director",) else ("director" if agent.startswith(("officer", "consult")) else "chat"),
+                   f"{'' if agent in ('director',) else '[' + agent + '] '}tool: {nm} {short(inp)}")
+            out = tools.run(nm, inp, agent)
+            if nm not in OBSERVE:
+                bad = out.startswith(("REFUSED", "INVALID", "FAILED", "NOT", "UNKNOWN", "tool error", "TOO_HEAVY", "NO_", "WHICH"))
+                cprint("warn" if bad else "game", f"  -> {out[:300]}")
+            results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out[:5000]})
+        msgs.append({"role": "user", "content": results})
+        if all(u["name"] in ("hold", "remember", "complete_order", "end_operation") for u in uses):
+            break
+    if must_act and not acted:
+        cprint("warn", f"[{agent}] ended without acting (stop={meta.get('stop')}, blocks={meta.get('blocks')})")
+    trace.record(agent, "cycle", used, time.time() - t0, tin, tout, model, meta)
+
+
+# ===================================================================== DIRECTOR
+class DirectorAgent(threading.Thread):
+    def __init__(self, ctx, cfg):
+        super().__init__(daemon=True, name="director")
+        self.ctx, self.cfg = ctx, cfg
+        self.state: WorldState = ctx["state"]
+        self.memory: Memory = ctx["memory"]
+        self._q: queue.Queue = queue.Queue()
+        self._cycle = 0
+        self._stop = threading.Event()
+        self.busy = threading.Lock()       # V006: a director cycle and an HQ consult never run at the same time
+        self._consults = 0
+        self.refresh_catalog()
+
+    def stop(self):
+        self._stop.set()
+
+    def refresh_catalog(self):
+        self._catalog = catalog_text(self.ctx["library"])
+
+    def system(self):
+        return DIRECTOR_SYS.format(persona=self.cfg["persona"]) + "\n\nLIBRARY SKILLS (use_skill):\n" + self._catalog
+
+    def temp(self, role="director"):
+        return self.cfg.get("temperatures", {}).get(role)
+
+    def consult(self, question, who="chat:hq") -> str:
+        """HQ asks command. Runs one short Director decision and returns its answer (V006 Comms <-> Director)."""
+        self._consults += 1
+        name = f"consult:{self._consults}"
+        got = self.busy.acquire(timeout=float(self.cfg.get("consult_timeout_s", 45)))
+        if not got:
+            oid = self.push_directive(f"(request via HQ) {question}", "player request")
+            return f"COMMAND is busy right now; logged as order {oid}. Tell the player to stand by - nothing is arranged yet."
+        board = self.ctx.get("board")
+        before = {t["id"] for t in board.all()} if board is not None else set()
+        try:
+            cprint("director", f"HQ asks command: {question[:120]}")
+            run_llm(self.ctx, self.cfg, name, self.cfg["director_model"], self.system() + CONSULT_ADDON,
+                    self.obs(internal=f"HQ ASKS (for a player): {question}"), CONSULT_TOOLS, 3,
+                    self.cfg.get("consult_max_tokens", 2000), rounds=3, temperature=self.temp("consult"))
+        finally:
+            self.busy.release()
+        ans = self.ctx.get("consult_answers", {}).pop(name, None)
+        new = [t for t in board.all() if t["id"] not in before] if board is not None else []
+        tasks = "; ".join(f"task {t['id']} ({t['kind']}): {t['goal']}" for t in new)
+        if not ans:
+            return ("COMMAND gave no clear answer" + (f" but created {tasks}" if tasks else " and arranged NOTHING") +
+                    ". Tell the player to stand by; do not promise anything.")
+        return f"COMMAND {ans['decision'].upper()}: {ans['answer']}" + (f" [{tasks} - progress will be on the task board]" if tasks else "")
+
+    def push_directive(self, text, who="operator"):
+        oid = self.memory.add_order(text, who)
+        self._q.put(oid)
+        return oid
+
+    def push_internal(self, text):
+        self._q.put(("internal", text))
+
+    def obs(self, new_order=None, internal=None):
+        s = self.state.snapshot()
+        st, tens = s["state"], s.get("tension", {})
+        parts = [f"=== DIRECTOR CYCLE {self._cycle} ==="]
+        pls = st.get("players") or []
+        center = None
+        if pls:
+            center = [sum(p["pos"][0] for p in pls) / len(pls), sum(p["pos"][1] for p in pls) / len(pls)]
+        parts.append(f"PLAYERS: {st.get('playerCount', 0)} alive, {st.get('playersDown', 0)} down, hostiles alive {st.get('hostilesAlive', 0)} "
+                     f"(nearest {st.get('nearestHostile', '?')} m), tension {tens.get('score', 0)}/100")
+        for p in pls[:8]:
+            parts.append(f"  {p.get('name')} @ {p.get('pos')} grid {p.get('grid')} dmg {p.get('damage', 0):.0%} {p.get('vehicle') or 'on foot'}")
+        if center:
+            near = self.state.places_near(center, 7)
+            if near:
+                parts.append("PLACES (town: distance/bearing from players): " + "; ".join(f"{n} {int(d)} m @{int(b)}" for d, n, _, _, b in near))
+        base = self.state.base
+        if base:
+            parts.append(f"HQ (base) at {base}")
+        op = self.memory.operation
+        if op:
+            el = int(time.time() - op["started"])
+            clock = f"{el // 60}:{el % 60:02d}"
+            left = f", {max(0, int(op['deadline'] - time.time())) // 60} min left" if op.get("deadline") else ""
+            parts.append(f"OPERATION {op['name']} in {op['area']} - running {clock}{left}. Plan: {op['summary']}")
+        objs = self.state.objectives()
+        if objs:
+            parts.append("OBJECTIVES: " + " | ".join(
+                f"{o['id']} '{o['name']}' {o['state']} kind={o.get('kind', 'clear')} enemies inside {o.get('enemiesInside', '?')} "
+                f"(max seen {o.get('maxEnemiesSeen', '?')})" + (" <- EMPTY: place enemies there or it can never be cleared"
+                                                                if o.get('kind', 'clear') == 'clear' and o.get('maxEnemiesSeen', 0) == 0 and o['state'] == 'enemy' else "")
+                for o in objs))
+        with self.state._lock:
+            placed = dict(self.state.placed)
+            npcs = dict(self.state.npcs)
+            trs = dict(self.state.transports)
+        if placed:
+            parts.append("PLACED BY YOU: " + " | ".join(f"{k} {v['units']}x{v['side']} {v['posture']} @{v['where']}" for k, v in list(placed.items())[-8:]))
+        if npcs:
+            parts.append("CIVILIANS (npc keys): " + ", ".join(f"{k}={v['name']}{' (briefed)' if v.get('knowledge') and 'everyday' not in v['knowledge'] else ''}"
+                                                            for k, v in list(npcs.items())[-8:]))
+        if trs:
+            parts.append("ACTIVE TRANSPORT: " + " | ".join(f"{k} {v['name']} {v['pickup']}->{v['dropoff']} stage={v['stage']}" for k, v in trs.items()))
+        board = self.ctx.get("board")
+        if board is not None:
+            parts.append(board.for_prompt("director"))
+        runner = self.ctx.get("phases")
+        if runner is not None and runner.active():
+            parts.append(runner.summary())
+        grps = st.get("aiGroupList") or []
+        if grps:
+            parts.append("V2 AI GROUPS: " + " | ".join(f"[{i}]{g.get('units')}u {g.get('side')} @{g.get('pos')}" for i, g in enumerate(grps[:5])))
+        evs = self.state.events[-6:]
+        if evs:
+            parts.append("EVENTS: " + " | ".join(e.get("text", "") for e in evs))
+        orders = self.memory.open_orders()
+        if orders:
+            ol = []
+            for o in orders:
+                age = int((time.time() - o["ts"]) / 60)
+                tl = f" [time limit {o['time_limit_min']:g} min]" if o.get("time_limit_min") else ""
+                ol.append(f"[{o['id']}] \"{o['text']}\" (from {o['from']}, {age} min ago){tl}{' <- NEW' if o['id'] == new_order else ''}"
+                          + (f" progress: {'; '.join(o.get('log') or [])}" if o.get("log") else ""))
+            parts.append("ACTIVE ORDERS:\n  " + "\n  ".join(ol))
+        parts.append("MEMORY:\n" + self.memory.summary())
+        if internal:
+            parts.append(f"=== {internal} ===")
+        elif new_order:
+            parts.append(f"=== NEW ORDER {new_order}: act now, several tools in one response. ===")
+        elif orders:
+            parts.append("Open orders: do the next step if due, or complete_order if fulfilled. hold if nothing is due.")
+        return "\n".join(parts)
+
+    def _operation_clock(self):
+        op = self.memory.operation
+        if not op or not op.get("deadline"):
+            return None
+        left = op["deadline"] - time.time()
+        if left <= 0 and not op["time_up_sent"]:
+            op["time_up_sent"] = True
+            return (f"TIME UP for operation {op['name']}: wrap up NOW - radio a short debrief (what was achieved), "
+                    f"set unfinished objectives to lost or leave them, cleanup_unseen, end_operation, complete_order")
+        if left <= 180 and not op["warned"]:
+            op["warned"] = True
+            return f"OPERATION {op['name']}: about 3 minutes left - trigger the finale / final push now"
+        if op["time_up_sent"] and left < -240:
+            self.memory.end_operation("auto-closed after time up")
+            if self.ctx.get("phases") is not None:
+                self.ctx["phases"].clear()
+            self.ctx["tools"].run("cleanup_unseen", {"keep_within_m": 150})
+            cprint("op", "operation auto-closed (director did not close it)")
+        return None
+
+    def run(self):
+        last = time.time()
+        while not self._stop.is_set():
+            time.sleep(1)
+            runner = self.ctx.get("phases")
+            if runner is not None and runner.active() and self.state.ready():
+                try:
+                    runner.tick()
+                except Exception as e:
+                    cprint("warn", f"plan phase: {e}")
+            item = None
+            try:
+                item = self._q.get_nowait()
+            except queue.Empty:
+                pass
+            if not self.state.ready():
+                if item:
+                    self._q.put(item)
+                    time.sleep(2)
+                continue
+            clock = self._operation_clock()
+            if clock:
+                if item is None:
+                    item = ("internal", clock)
+                else:
+                    self._q.put(("internal", clock))
+            now = time.time()
+            follow = (bool(self.memory.open_orders()) or bool(self.memory.operation)) and now - last >= self.cfg["order_followup_s"]
+            routine = self.cfg["autonomous"] and now - last >= self.cfg["director_cycle"]
+            if not (item or follow or routine):
+                continue
+            last = now
+            self._cycle += 1
+            oid = item if isinstance(item, str) else None
+            internal = item[1] if isinstance(item, tuple) else None
+            orders = self.memory.open_orders()
+            self.ctx["current_order"] = oid or (orders[0]["id"] if orders else None)
+            trig = "order" if oid else ("clock" if internal else ("followup" if follow else "routine"))
+            cprint("director", f"cycle {self._cycle} [{trig}]" + (f" {internal[:80]}" if internal else ""))
+            budget = self.cfg["directive_actions"] if (oid or internal) else self.cfg["director_actions"]
+            with self.busy:
+                run_llm(self.ctx, self.cfg, "director", self.cfg["director_model"], self.system(),
+                        self.obs(oid, internal), director_tools(self.cfg), budget, self.cfg["director_max_tokens"],
+                        rounds=6 if (oid or internal) else 3, must_act=bool(oid or internal), temperature=self.temp())
+            self.ctx["current_order"] = None
+
+
+# ===================================================================== CHAT (router + roles)
+ACTION_RE = re.compile(r"\*([^*]{2,200})\*")
+RADIO_CHANNELS = {"side", "group", "command", "vehicle", "unknown"}
+
+
+def route(channel: str, text: str, ctx_world: dict, hearing_m: float) -> tuple[str, Optional[dict]]:
+    """Decide who answers. Returns (role, npc). role: npc | gm | hq | nobody."""
+    actions = ACTION_RE.findall(text)
+    civs = [c for c in (ctx_world or {}).get("civilians", []) if c.get("dist", 999) <= hearing_m]
+    npc = civs[0] if civs else None
+    if actions:
+        return "gm", npc
+    if channel == "direct":
+        return ("npc", npc) if npc else ("nobody", None)
+    if channel == "global":
+        return "gm", npc
+    return "hq", None
+
+
+class ChatAgent(threading.Thread):
+    def __init__(self, ctx, cfg):
+        super().__init__(daemon=True, name="chat")
+        self.ctx, self.cfg = ctx, cfg
+        self.state: WorldState = ctx["state"]
+        self.memory: Memory = ctx["memory"]
+        self._q: queue.Queue = queue.Queue()
+        self._stop = threading.Event()
+        self.history: list = []
+
+    def stop(self):
+        self._stop.set()
+
+    def push(self, who, text, channel):
+        self._q.put((who, text, channel))
+
+    def push_voice(self, kind, payload):
+        """V006: radio traffic that is not an answer to a chat line (pilots, support teams, task news)."""
+        self._q.put(("__voice__", kind, payload))
+
+    def temp(self, role):
+        return self.cfg.get("temperatures", {}).get(role)
+
+    def facts(self) -> str:
+        orders = self.memory.open_orders()
+        op = self.memory.operation
+        with self.state._lock:
+            trs = dict(self.state.transports)
+        objs = self.state.objectives()
+        lines = []
+        if op:
+            lines.append(f"OPERATION: {op['name']} in {op['area']} - {op['summary']}")
+        if objs:
+            lines.append("OBJECTIVES: " + "; ".join(f"{o['name']} ({o['state']}) at {o['pos']}" for o in objs))
+        board = self.ctx.get("board")
+        if board is not None:
+            lines.append(board.for_prompt("comms"))
+            plans = [f"[{t['id']}] {t['plan']}" for t in board.recent() if t.get("plan")]
+            if plans:
+                lines.append("TASK DETAILS FOR PLAYERS: " + " | ".join(plans[-4:]))
+        else:
+            lines.append("ACTIVE SUPPORT: " + ("; ".join(f"{v['name']} {v['pickup']}->{v['dropoff']}: {v['stage']}" for v in trs.values()) or "none"))
+        if orders:
+            lines.append("ORDERS BEING WORKED ON: " + "; ".join(o["text"][:80] for o in orders))
+        cm = self.ctx.get("comms_memory")
+        if cm is not None:
+            lines.append("NOTES FROM COMMAND:\n" + cm.notes())
+        return "\n".join(lines)
+
+    def handle(self, who, text, channel):
+        tools = self.ctx["tools"]
+        wctx = tools.bridge.query(f"[{q(who)}] call AIZ5_fnc_context")
+        if not isinstance(wctx, dict) or not wctx.get("ok"):
+            wctx = {}
+        role, npc = route(channel, text, wctx, self.cfg["npc_hearing_m"])
+        cprint("chat", f"{who} [{channel}] -> {role}{' (' + npc['name'] + ')' if npc else ''}: {text}")
+        if role == "nobody":
+            tools.run("gm_say", {"message": "Nobody close enough hears you.", "display": "hint", "player": who})
+            return
+        cm = self.ctx.get("comms_memory")
+        if cm is not None:
+            cm.add(who, text)
+        hist = cm.recent(8) if cm is not None else "\n".join(self.history[-6:])
+        world = json.dumps({k: wctx.get(k) for k in ("place", "pos", "heading", "indoors", "daytime", "enemies", "civilians", "vehicles", "objects", "inVehicle")}, default=str)
+        if role == "npc" or (role == "gm" and npc and channel == "direct"):
+            info = self.state.npcs.get(npc["npc"], {}) if npc else {}
+            system = ROLE_SYS["npc"].format(npc_name=f"{npc['name']} (npc key {npc['npc']})" if npc else "a civilian",
+                                            npc_persona=info.get("persona", "ordinary local"),
+                                            npc_knowledge=info.get("knowledge", "only everyday local life; you have seen what is around you"))
+            if role == "gm":
+                system += "\n\nThe player's message contains an ACTION in *asterisks*; also act as game master:\n" + ROLE_SYS["gm"].format(persona=self.cfg["persona"])
+            tool_names = sorted(set(ROLE_TOOLS["npc"]) | (set(role_tools("gm", self.cfg)) if role == "gm" else set()))
+        elif role == "hq":
+            system = zpersona.hq_system(self.cfg, zpersona.mood(self.state.state, self.memory.operation))
+            tool_names = role_tools("hq", self.cfg)
+        else:
+            system = ROLE_SYS[role].format(persona=self.cfg["persona"], hq_tone=self.cfg["hq_tone"])
+            tool_names = role_tools(role, self.cfg)
+        user = (f"PLAYER {who} on {channel} chat: \"{text}\"\nWORLD around {who}: {world}\n{self.facts()}\n"
+                f"RECENT CHAT:\n{hist or '(none)'}\nAlways pass player=\"{who}\" where a tool takes a player"
+                + (f"; the civilian is npc {npc['npc']}" if npc else "") + ".")
+        run_llm(self.ctx, self.cfg, f"chat:{role}", self.cfg["chat_model"], system, user, tool_names, 3,
+                self.cfg["chat_max_tokens"], rounds=3 if role in ("hq", "gm") else 2, temperature=self.temp(role))
+        self.history.append(f"{who} [{channel}]: {text}")
+
+    def ambient(self):
+        for p in self.state.players()[:4]:
+            wctx = self.ctx["tools"].bridge.query(f"[{q(p.get('name', ''))}] call AIZ5_fnc_context")
+            if not isinstance(wctx, dict) or not wctx.get("ok") or wctx.get("inVehicle"):
+                continue
+            world = json.dumps({k: wctx.get(k) for k in ("place", "indoors", "daytime", "enemies", "civilians")}, default=str)
+            run_llm(self.ctx, self.cfg, "chat:ambient", self.cfg["chat_model"], ROLE_SYS["ambient"],
+                    f"PLAYER {p.get('name')}\nWORLD: {world}\n{self.facts()}\nUse player=\"{p.get('name')}\".",
+                    ROLE_TOOLS["ambient"], 1, 600, rounds=1, temperature=self.temp("ambient"))
+
+    def voice(self, kind, payload):
+        tools = self.ctx["tools"]
+        if kind == "line":
+            tools.run("radio", {"message": payload["text"][:380], "callsign": payload.get("identity", "AirBase"),
+                                **({"side": payload["side"]} if payload.get("side") else {})}, "pilot")
+            return
+        if kind == "task":
+            t, event, detail = payload["task"], payload["event"], payload.get("detail", "")
+            system = zpersona.hq_system(self.cfg, zpersona.mood(self.state.state, self.memory.operation))
+            what = {"done": "is DONE (verified in game)", "retry": "hit a problem and is being re-planned",
+                    "escalated": "FAILED and could not be fixed"}.get(event, event)
+            user = (f"TASK UPDATE you should pass to {', '.join(t.get('players') or []) or 'the players'} on the radio NOW, in your own words "
+                    f"(one radio call, honest, human): task {t['id']} '{t['goal']}' {what}. Measured: {detail or t.get('public')}.\n"
+                    f"{self.facts()}\nRECENT CHAT:\n{self.ctx['comms_memory'].recent(6) if self.ctx.get('comms_memory') else ''}")
+            run_llm(self.ctx, self.cfg, "chat:hq", self.cfg["chat_model"], system, user, ["radio", "hold"], 1,
+                    self.cfg["chat_max_tokens"], rounds=1, temperature=self.temp("hq"))
+
+    def run(self):
+        next_ambient = time.time() + jitter_minutes(self.cfg["ambient_every_min"])
+        while not self._stop.is_set():
+            try:
+                item = self._q.get(timeout=1)
+                if item[0] == "__voice__":
+                    try:
+                        self.voice(item[1], item[2])
+                    except Exception as e:
+                        cprint("warn", f"voice: {type(e).__name__}: {e}")
+                    continue
+                who, text, ch = item
+            except queue.Empty:
+                if self.cfg["ambient_hints"] and time.time() > next_ambient and self.state.ready() \
+                        and (self.memory.operation or self.cfg["autonomous"]):
+                    next_ambient = time.time() + jitter_minutes(self.cfg["ambient_every_min"])
+                    try:
+                        self.ambient()
+                    except Exception as e:
+                        cprint("warn", f"ambient: {e}")
+                continue
+            try:
+                self.handle(who, text, ch)
+            except Exception as e:
+                cprint("warn", f"chat: {type(e).__name__}: {e}")
+
+
+# ===================================================================== DISPATCH
+CHUNKED = re.compile(r"^(AIZEUS_(?:WORLD|STATE|TERRAIN|ASSETS|TENSION))\s+(\d+)\s+(\d+)\s(.*)$")
+AIZ_CHUNK = re.compile(r"^(AIZ5_(?:RES|EVT)|AIZ3_(?:ACT|SNAP|EVT))\s+(\S+)\s+(\d+)\s+(\d+)\s(.*)$")
+MARK_RE = re.compile(r"^AIZ5_(BEGIN|END|DONE)\s+(\d+)")
+HB_RE = re.compile(r"^AIZ5_(?:HB|READY)\s+(\d+)")
+CHAT_RE = re.compile(r"^AIZEUS_CHAT\s+(.*?)\|(.*?)(?:\|(\d+))?$")
+SCRIPT_ERR = re.compile(r"^(Error in expression|Error position|Error (?!:)|File .*line \d+)")
+DIRECTIVE_PREFIX = re.compile(r"^\s*(?:@zeus|!zeus|zeus:)\s*", re.I)
+CHANNELS = {"0": "global", "1": "side", "2": "command", "3": "group", "4": "vehicle", "5": "direct"}
+
+
+def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, chat, last_chat: dict):
+    m = CHUNKED.match(line)
+    if m:
+        data = asm.feed(m.group(1), int(m.group(2)), int(m.group(3)), m.group(4))
+        if data is not None:
+            world.ingest(m.group(1), data)
+        return
+    m = AIZ_CHUNK.match(line)
+    if m:
+        tag, key = m.group(1), m.group(2)
+        data = asm.feed((tag, key), int(m.group(3)), int(m.group(4)), m.group(5))
+        if data is None:
+            return
+        if tag == "AIZ5_RES":
+            bridge.on_reply(key, data)
+        elif tag == "AIZ3_ACT":
+            bridge.on_action(key, data)
+        elif tag == "AIZ3_SNAP":
+            with world._lock:
+                world.skill_snap = data
+        elif tag == "AIZ3_EVT" and data.get("type") == "objective_state":
+            d = data.get("data", {})
+            txt = f"objective {d.get('name')}: {d.get('from') or 'new'} -> {d.get('to')}"
+            cprint("game", txt)
+            world.push_event({"text": txt})
+            if d.get("to") in ("captured", "lost") and director is not None and (director.memory.operation or director.memory.open_orders()):
+                director.push_internal(f"EVENT: {txt} - react (next step of the operation / new objective / finale)")
+        elif tag == "AIZ5_EVT":
+            d = data.get("data", {})
+            voices = chat is not None and hasattr(chat, "push_voice") and chat.cfg.get("features", {}).get("pilot_voice", True)
+            if data.get("type") == "transport":
+                stage = d.get("stage")
+                with world._lock:
+                    tr = world.transports.get(d.get("task"))
+                    if tr:
+                        tr["stage"], tr["note"] = stage, d.get("note", "")
+                        tr["reached"] = (tr.get("reached") or []) + [stage]
+                        if not hasattr(world, "transport_log"):
+                            world.transport_log = {}
+                        world.transport_log[d.get("task")] = tr
+                        if stage in ("returned",):
+                            world.transports.pop(d.get("task"), None)
+                txt = f"transport {d.get('task')}: {stage} {d.get('note', '')}".strip()
+                cprint("game", txt)
+                world.push_event({"text": txt})
+                if voices and tr and tr.get("air", True):
+                    line = zpersona.pilot_line(stage, tr.get("callsign", "Hawk 2-1"), tr.get("eta"), d.get("note", ""))
+                    if line:
+                        chat.push_voice("line", {"text": line, "identity": "AirBase"})
+                tasked = chat is not None and chat.ctx.get("board") is not None and chat.ctx.get("officers") is not None
+                if stage in ("failed",) and director is not None and not tasked:
+                    director.push_internal(f"EVENT: {txt} - inform the players and fix it")
+            elif data.get("type") == "support":
+                stage = d.get("stage")
+                with world._lock:
+                    sp = world.supports.get(d.get("task"))
+                    if sp:
+                        sp["stage"], sp["note"] = stage, d.get("note", "")
+                        sp["reached"] = (sp.get("reached") or []) + [stage]
+                txt = f"support {d.get('task')}: {stage} {d.get('note', '')}".strip()
+                cprint("game", txt)
+                world.push_event({"text": txt})
+                if voices and sp and stage in ("enroute", "stuck", "arrived", "done", "failed"):
+                    line = zpersona.support_line(stage, sp.get("name", "Support team").split(" (")[0].capitalize(), sp.get("eta"), d.get("note", ""))
+                    if line:
+                        chat.push_voice("line", {"text": line, "identity": "Base"})
+        return
+    m = MARK_RE.match(line)
+    if m:
+        bridge.on_marker(m.group(1), int(m.group(2)))
+        return
+    m = HB_RE.match(line)
+    if m:
+        bridge.resync(int(m.group(1)))
+        return
+    m = CHAT_RE.match(line)
+    if m:
+        who, what = m.group(1), m.group(2)
+        ch = CHANNELS.get(m.group(3) or "", "unknown")
+        if time.time() - last_chat.get((who, what), 0) < 3:
+            return
+        last_chat[(who, what)] = time.time()
+        if DIRECTIVE_PREFIX.match(what):
+            order = DIRECTIVE_PREFIX.sub("", what)
+            oid = director.push_directive(f"(in-game from {who}) {order}", who)
+            cprint("order", f"[{oid}] in-game order from {who}: {order}")
+        elif chat is not None:
+            chat.push(who, what, ch)
+        return
+    if SCRIPT_ERR.match(line) or line.startswith(("AIZEUS_ACT", "AIZEUS_ERROR", "AIZEUS: ")):
+        bridge.on_line(line)
+    if line.startswith("AIZEUS_ACT "):
+        cprint("game", line[11:])
+
+
+# ===================================================================== APP
+HELP = """
+  plain text -> ORDER for the Director (kept until done; "15 minutes" becomes the operation clock)
+  in game: '@zeus <order>' -> order.  direct chat -> nearby civilian.  side/group -> HQ.  global -> Zeus.
+  *action* in any chat -> Zeus adjudicates it.
+  /status /orders /op /tasks /plan /features /skills /auto /trace /quit
+"""
+
+
+def build(cfg, client):
+    world = WorldState()
+    bridge = Bridge(cfg["mission_dir"], cfg["query_timeout"])
+    world.query = lambda e: bridge.query(e, timeout=6)
+    memory = Memory(MEMORY_PATH, cfg["order_ttl_min"])
+    trace = ZeusTrace(Path(cfg["trace_path"]))
+    library = open_library(Path(cfg["db_path"]), Path(cfg["skills_dir"]))
+    seed_library(library)
+
+    def coder_json(system, payload, max_tokens):
+        t0 = time.time()
+        out, usage = client.json_call(cfg["coder_model"], system, payload, max_tokens,
+                                      temperature=cfg.get("temperatures", {}).get("skillsmith"))
+        trace.record("skillsmith", "create_skill", [], time.time() - t0, usage.get("input_tokens", 0), usage.get("output_tokens", 0), cfg["coder_model"])
+        return out
+
+    ctx = {"state": world, "bridge": bridge, "client": client, "memory": memory, "trace": trace, "library": library,
+           "run_llm": run_llm, "consult_answers": {}}
+    ctx["smith"] = SkillSmith(library, coder_json, cfg, log=cprint, trace=lambda r: trace.event(**r))
+    wire_v006(ctx, cfg)
+    ctx["tools"] = Tools(ctx, cfg)
+    director = DirectorAgent(ctx, cfg)
+    ctx["director"] = director
+    ctx["refresh_catalog"] = director.refresh_catalog
+    chat = ChatAgent(ctx, cfg)
+    ctx["chat"] = chat
+    if cfg["features"].get("mission_designer", True):
+        ctx["phases"] = PhaseRunner(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res))
+    return ctx
+
+
+def wire_v006(ctx, cfg, tasks_path=TASKS_PATH, comms_path=COMMS_PATH):
+    """Task board, officers, governor, comms memory - each behind its feature switch."""
+    f = cfg["features"]
+    ctx["comms_memory"] = zpersona.CommsMemory(comms_path)
+    if f.get("governor", True):
+        ctx["governor"] = Governor(cfg)
+    if f.get("task_board", True):
+        ctx["board"] = TaskBoard(tasks_path)
+        if f.get("task_officers", True):
+            ctx["officers"] = TaskOfficers(ctx, cfg, cprint)
+    ctx["on_task_event"] = lambda t, ev, detail: _on_task_event(ctx, t, ev, detail)
+    return ctx
+
+
+def _on_phase(ctx, ph, results):
+    ctx["memory"].beat("plan", f"phase '{ph['name']}' deployed ({len(results)} elements)")
+    if ph["trigger"] != "start" and ctx.get("director") is not None:
+        ctx["director"].push_internal(f"EVENT: mission plan phase '{ph['name']}' deployed ({ph['trigger']}): "
+                                      + "; ".join(r[:60] for r in results[:5]) + " - tell_comms what HQ should know, otherwise hold")
+
+
+def _on_task_event(ctx, t, event, detail):
+    """Task done / retry / escalated -> HQ tells the players the truth; Director decides on escalations."""
+    chat, director = ctx.get("chat"), ctx.get("director")
+    refs = t.get("refs") or {}
+    voiced = refs.get("transport") or refs.get("support")         # pilots / support teams speak for themselves
+    if chat is not None and (event == "escalated" or (event == "done" and not voiced) or
+                             (event == "retry" and "player" in str(t.get("requested_by")))):
+        chat.push_voice("task", {"task": t, "event": event, "detail": detail})
+    if director is not None:
+        if event == "escalated":
+            director.push_internal(f"ESCALATION: task {t['id']} '{t['goal']}' FAILED after {t['attempts']} attempts: {detail[:300]}. "
+                                   f"Decide now: a new task with a different approach, another means, or cancel - and tell_comms what HQ "
+                                   f"should tell the players.")
+        elif event == "done" and director.memory.open_orders():
+            director.push_internal(f"EVENT: task {t['id']} '{t['goal']}' VERIFIED DONE - complete_order if it fulfilled an order, else hold.")
+
+
+def run_app(cfg):
+    status = zconsole.install(rt, cfg.get("log_dir"))
+    key, src = load_api_key(cfg)
+    if not key:
+        print(f"No API key: put it in start_v006.bat (set \"{cfg['api_key_env']}=...\")")
+        sys.exit(1)
+    cprint("system", f"API key loaded from {src}")
+    cprint("system", status)
+    ctx = build(cfg, DeepSeekClient(key))
+    lines: queue.Queue = queue.Queue()
+    RptTail(cfg["rpt_dir"], lines).start()
+    director, chat, bridge, world = ctx["director"], ctx["chat"], ctx["bridge"], ctx["state"]
+    director.start()
+    chat.start()
+    if ctx.get("board") is not None and cfg["features"].get("verifier", True):
+        off = ctx.get("officers")
+        ver = Verifier(ctx["board"], world, lambda e: bridge.query(e, timeout=8), cfg,
+                       on_done=off.done if off else (lambda t, c: ctx["board"].set_status(t["id"], "done", public="complete (verified)")),
+                       on_problem=off.problem if off else (lambda t, r, c: ctx["board"].set_status(t["id"], "failed", public=f"FAILED: {r}")))
+        ver.start()
+        ctx["verifier"] = ver
+    console: queue.Queue = queue.Queue()
+    threading.Thread(target=lambda: [console.put(ln.strip()) for ln in sys.stdin], daemon=True).start()
+    asm, last_chat = Assembler(), {}
+    connected = False
+    on = [k for k, v in cfg["features"].items() if v]
+    cprint("system", f"AI Zeus {VERSION} | mission {cfg['mission_dir']} | skills {len(ctx['library'].all_latest())} | /help")
+    cprint("system", f"features on: {', '.join(on)}")
+    try:
+        while True:
+            try:
+                while True:
+                    dispatch(lines.get_nowait(), world, bridge, asm, director, chat, last_chat)
+            except queue.Empty:
+                pass
+            if not connected and bridge.alive():
+                connected = True
+                cprint("system", "mission connected (fast bridge alive)")
+                threading.Thread(target=lambda: (world.ensure_places(), world.ensure_base()), daemon=True).start()
+            try:
+                while True:
+                    text = console.get_nowait()
+                    if not text:
+                        continue
+                    if not text.startswith("/"):
+                        oid = director.push_directive(text)
+                        cprint("order", f"[{oid}] -> director: {text}")
+                        continue
+                    cmd = text[1:].split()[0].lower()
+                    if cmd in ("help", "?"):
+                        print(HELP)
+                    elif cmd == "status":
+                        ts = ctx["trace"].summary()
+                        cprint("system", f"bridge {'alive' if bridge.alive() else 'DOWN'} | players {world.state.get('playerCount', '?')} | "
+                                         f"cost ${ts['total_cost_usd']:.4f} ({ts['total_calls']} calls, {ts['elapsed_min']} min)")
+                    elif cmd == "orders":
+                        for o in ctx["memory"].open_orders():
+                            cprint("order", f"[{o['id']}] {o['text']} | {'; '.join(o.get('log') or []) or '-'}")
+                    elif cmd == "op":
+                        cprint("op", json.dumps(ctx["memory"].operation, default=str) if ctx["memory"].operation else "no operation")
+                    elif cmd == "tasks":
+                        b = ctx.get("board")
+                        cprint("order", b.for_prompt("director") if b else "task board off")
+                    elif cmd == "plan":
+                        r = ctx.get("phases")
+                        cprint("op", r.summary() if r and r.active() else "no mission plan")
+                    elif cmd == "features":
+                        cprint("system", json.dumps(cfg["features"]))
+                    elif cmd == "skills":
+                        print(catalog_text(ctx["library"]))
+                    elif cmd == "auto":
+                        cfg["autonomous"] = not cfg["autonomous"]
+                        cprint("system", f"autonomous {'ON' if cfg['autonomous'] else 'OFF'}")
+                    elif cmd == "trace":
+                        cprint("system", json.dumps(ctx["trace"].summary(), indent=2))
+                    elif cmd in ("quit", "exit"):
+                        raise KeyboardInterrupt
+            except queue.Empty:
+                pass
+            time.sleep(0.05)
+    except KeyboardInterrupt:
+        ts = ctx["trace"].summary()
+        cprint("system", f"stopped. cost ${ts['total_cost_usd']:.4f}")
+        if rt.PRINTER is not None:
+            rt.PRINTER.drain()
+
+
+def main():
+    ap = argparse.ArgumentParser(description="AI Zeus V006")
+    ap.add_argument("--check-config", action="store_true")
+    ap.add_argument("--auto", action="store_true")
+    a = ap.parse_args()
+    cfg = load_config()
+    if a.auto:
+        cfg["autonomous"] = True
+    if a.check_config:
+        key, src = load_api_key(cfg)
+        print(json.dumps({k: cfg[k] for k in ("mission_dir", "rpt_dir", "director_model", "chat_model", "features", "temperatures")}, indent=2))
+        print("mission folder exists:", Path(cfg["mission_dir"]).exists(), "| API key:", "found via " + src if key else "NOT FOUND")
+        return
+    run_app(cfg)
+
+
+if __name__ == "__main__":
+    main()

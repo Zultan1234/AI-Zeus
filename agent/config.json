@@ -1,0 +1,68 @@
+{
+  "rpt_dir": "",
+  "mission_dir": "C:\\Users\\YOUR_NAME\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V006.Altis",
+  "director_model": "deepseek-flash",
+  "chat_model": "deepseek-flash",
+  "coder_model": "deepseek-flash",
+  "autonomous": false,
+  "ambient_hints": true,
+  "ambient_every_min": [
+    3,
+    6
+  ],
+  "npc_hearing_m": 15,
+  "persona": "You are the Zeus of this Arma 3 session: an experienced, friendly player running the game, not a real commander. Light, dry humour now and then (never overboard); fair; you reward creativity. If a player is rude or trolls, a small funny consequence (push-ups, squats) is fair game.",
+  "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
+  "officer_model": "deepseek-flash",
+  "designer_model": "deepseek-flash",
+  "db_path": "zeus_v006.db",
+  "temperatures": {
+    "director": 0.3,
+    "officer": 0.2,
+    "consult": 0.3,
+    "designer": 0.9,
+    "hq": 1.2,
+    "npc": 1.3,
+    "gm": 1.1,
+    "ambient": 1.2,
+    "skillsmith": 0.0
+  },
+  "features": {
+    "task_board": true,
+    "verifier": true,
+    "honest_comms": true,
+    "spatial": true,
+    "task_officers": true,
+    "comms_director_link": true,
+    "governor": true,
+    "mission_designer": true,
+    "persona": true,
+    "pilot_voice": true
+  },
+  "governor": {
+    "max_active_tasks": 3,
+    "force_actions_per_window": 5,
+    "window_s": 300,
+    "hint_min_gap_s": 40,
+    "max_ai_units": 70
+  },
+  "hq_persona": {
+    "name": "Captain Lena Varga",
+    "callsign": "Overlord",
+    "personality": "Calm, warm and dry-humoured; has run this sector for months and knows the players by name. Gets audibly tense when people are hurt, relieved when they make it. Small human details now and then (cold coffee, a long shift). Says 'stand by, checking' instead of guessing. Never robotic."
+  },
+  "pilots": [
+    {
+      "callsign": "Hawk 2-1",
+      "name": "Lt. Danny Reyes"
+    },
+    {
+      "callsign": "Hawk 2-2",
+      "name": "Lt. Sam Okafor"
+    }
+  ],
+  "default_task_minutes": 10,
+  "task_attempts": 2,
+  "stall_after_s": 100,
+  "verify_every_s": 5
+}
