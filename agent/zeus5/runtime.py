@@ -35,8 +35,15 @@ DEFAULT_CONFIG = {
     "skill_repair_attempts": 2, "auto_repair_on_engine_failure": True,
     "max_units_per_action": 16, "duplicate_window_s": 90, "order_ttl_min": 45,
     "api_key_env": "DEEPSEEK_API_KEY",
-    # V006: the key lives ONLY in this agent folder (start_v007.bat) - no external files
-    "api_key_fallback_files": ["start_v007.bat"],
+    # V006: the key lives ONLY in this agent folder (start_v008.bat) - no external files
+    "api_key_fallback_files": ["start_v008.bat"],
+    "start_bat": "start_v008.bat",
+    # ---- V008
+    "models": {"default": {"provider": "deepseek", "model": "deepseek-flash", "thinking": False},
+               "director": {"thinking": True}, "designer": {"thinking": True}},
+    "admins": [],
+    "world_db": "world_v008.db", "keep_world": False, "livesync_every_s": 10,
+    "comms_ctx_max_tokens": 3000, "batch_window_s": 2.5, "obs_max_chars": 7000,
     # ---- V006
     "officer_model": "deepseek-flash", "designer_model": "deepseek-flash",
     "officer_max_tokens": 3000, "designer_max_tokens": 6000, "consult_max_tokens": 2000,
@@ -47,7 +54,9 @@ DEFAULT_CONFIG = {
                  "mission_designer": True, "persona": True, "pilot_voice": True,
                  # V007
                  "quiet_radio": True, "duplicate_guard": True, "nearby_help": True, "npc_any_ai": True,
-                 "npc_initiative": True, "encounters": True, "markers": True},
+                 "npc_initiative": True, "encounters": True, "markers": True,
+                 # V008
+                 "registry": True, "comms_context": True, "comms_batching": True},
     "verify_every_s": 5, "stall_after_s": 100, "task_attempts": 2, "default_task_minutes": 10,
     "consult_timeout_s": 45,
     "governor": {"max_active_tasks": 3, "force_actions_per_window": 5, "window_s": 300,
@@ -75,11 +84,11 @@ def load_config(path: Path | None = None) -> dict:
         local = os.environ.get("LOCALAPPDATA", "")
         if local:
             cfg["rpt_dir"] = str(Path(local) / "Arma 3")
-    for k in ("features", "temperatures", "governor", "hq_persona"):
+    for k in ("features", "temperatures", "governor", "hq_persona", "models"):
         merged = dict(DEFAULT_CONFIG[k])
         merged.update(cfg.get(k) or {})
         cfg[k] = merged
-    for k in ("trace_path", "db_path", "skills_dir", "log_dir"):
+    for k in ("trace_path", "db_path", "skills_dir", "log_dir", "world_db"):
         if not os.path.isabs(cfg[k]):
             cfg[k] = str(ROOT / cfg[k])
     return cfg
@@ -128,6 +137,9 @@ def cprint(role: str, msg: str) -> None:
     col, rst = COLORS.get(role, ""), COLORS["RESET"]
     text = redact(str(msg))
     if PRINTER is not None:
+        if role == "hb":                      # heartbeat: log file only
+            PRINTER.put(None, f"{ts} [HB      ] {text}")
+            return
         PRINTER.put(f"{col}{ts} [{role.upper():<8}]{rst} {text}", f"{ts} [{role.upper():<8}] {text}")
         return
     with _print_lock:
@@ -137,7 +149,8 @@ def cprint(role: str, msg: str) -> None:
             print(f"{ts} [{role.upper():<8}] {text.encode('ascii', 'replace').decode()}", flush=True)
 
 
-MODEL_PRICE = {"deepseek-flash": (0.30, 1.20), "deepseek-v4-pro": (1.32, 3.96), "deepseek-v4-flash": (0.30, 1.20)}
+# USD per 1M tokens: (input cache-miss, output, input cache-hit). DeepSeek peak prices; off-peak is half.
+MODEL_PRICE = {"deepseek-flash": (0.30, 1.20, 0.006), "deepseek-v4-pro": (1.32, 3.96, 0.044), "deepseek-v4-flash": (0.30, 1.20, 0.006)}
 
 
 class ZeusTrace:
@@ -154,15 +167,16 @@ class ZeusTrace:
             with open(self._path, "a", encoding="utf-8") as f:
                 f.write(redact(json.dumps(rec, default=str)) + "\n")
 
-    def record(self, agent, trigger, tools, latency, tok_in, tok_out, model, meta=None):
-        pi, po = MODEL_PRICE.get(model, MODEL_PRICE["deepseek-v4-pro"])
-        cost = (tok_in * pi + tok_out * po) / 1_000_000
+    def record(self, agent, trigger, tools, latency, tok_in, tok_out, model, meta=None, cached=0):
+        pi, po, pc = MODEL_PRICE.get(model, MODEL_PRICE["deepseek-flash"])
+        cached = min(cached or 0, tok_in)
+        cost = ((tok_in - cached) * pi + cached * pc + tok_out * po) / 1_000_000
         with self._lock:
             self._cost[agent] = self._cost.get(agent, 0.0) + cost
             self._calls[agent] = self._calls.get(agent, 0) + 1
         self._write({"ts": time.strftime("%H:%M:%S"), "agent": agent, "trigger": trigger, "tools": tools,
                      "latency_s": round(latency, 2), "tok_in": tok_in, "tok_out": tok_out,
-                     "cost_usd": round(cost, 5), "model": model, "meta": meta})
+                     "cached": cached, "cost_usd": round(cost, 5), "model": model, "meta": meta})
 
     def event(self, **rec):
         self._write({"ts": time.strftime("%H:%M:%S"), **rec})

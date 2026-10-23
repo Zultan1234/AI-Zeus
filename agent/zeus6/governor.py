@@ -13,13 +13,14 @@ from __future__ import annotations
 import threading
 import time
 
-FORCE_TOOLS = {"place_units", "zeus_action", "transport", "send_support", "use_skill", "tactical_action", "encounter"}
+FORCE_TOOLS = {"place_units", "zeus_action", "transport", "send_support", "use_skill", "tactical_action", "encounter",
+               "spawn_units", "spawn_vehicle"}
 FRIENDLY_SIDES = ("west", "independent")
 
 
 def is_friendly_spawn(tool, args):
     """V007: new friendly forces (the V006 playtest kept adding friendlies after one QRF)."""
-    return tool == "send_support" or (tool == "place_units" and args.get("side") in FRIENDLY_SIDES)
+    return tool == "send_support" or (tool in ("place_units", "spawn_units") and args.get("side") in FRIENDLY_SIDES)
 
 
 class Governor:

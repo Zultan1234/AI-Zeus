@@ -1,27 +1,24 @@
-# AI Zeus V007
+# AI Zeus V008
 
-*Built and played 20 October 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 23 October, played 24 October 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- Less is more: quiet radio (30 words max, 45 s between unsolicited calls, silence during contact).
-- Duplicate guard: the same request gets the existing task's status instead of a second task.
-- Nearby help: the closest friendly medic or engineer walks over instead of a truck from far away.
-- Anyone within earshot answers direct chat: civilians, friendly soldiers, pilots.
-- Encounters on the road (civilian checkpoint, broken-down car, refugees, a small patrol).
-- The players' own map markers can be used as locations.
+- World registry (SQLite): every squad, vehicle and character with a description and a state set by the game; agents may only mention what's in it.
+- General tools: spawn_vehicle, spawn_units, set_properties, delete_object, teleport, find_class.
+- Console and admin orders are "god mode": carried out literally.
+- A model router per role; comms batching (2.5 s); a compressed comms context.
+- Harsher Zeus with smite; Zeus texts like a human ("u", "wym").
 
 ## What the playtest found
 
-- Played 20 Oct, 61 min.
-- Arma's automatic radio callouts ("Contact!") reached HQ as if a player had said them.
-- Replies were slow and the context kept growing.
-- The Little Bird helicopter took 8 tasks to set up.
-- The AI described things that didn't exist ("refugees by the well").
+- Played 24 Oct, 62 min, 135 model calls, $0.25. Rated 6/10.
+- The enemy layout was good; locations and immersion were weak.
+- A "commander base" was put in the middle of a field.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v007.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v008.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

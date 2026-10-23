@@ -1,0 +1,16 @@
+@echo off
+title AI Zeus V008
+cd /d "%~dp0"
+rem ==== API keys: kept ONLY in this file. Leave a line as it is if you do not use that service. ====
+rem Main key (DeepSeek) - required
+set "DEEPSEEK_API_KEY="
+rem Optional: OpenRouter key - for roles you set to "provider": "openrouter" in config.json
+set "OPENROUTER_API_KEY="
+rem Optional: a separate key for code generation (skill builder), e.g. Claude.
+rem   CODER_PROVIDER = anthropic ^| openrouter ^| deepseek     CODER_MODEL = the model name of that provider
+set "CODER_API_KEY="
+set "CODER_PROVIDER=anthropic"
+set "CODER_MODEL="
+rem ==== start (above-normal priority so Windows does not slow the agent while Arma has focus) ====
+start "" /b /wait /abovenormal python zeus_v008.py %*
+pause

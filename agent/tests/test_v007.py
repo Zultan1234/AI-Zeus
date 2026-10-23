@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v007 as z  # noqa: E402
+import zeus_v008 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus6 import persona as zp  # noqa: E402
 from zeus6.designer import validate_plan  # noqa: E402
@@ -248,7 +248,7 @@ class TestTaskVoices(unittest.TestCase):
 # ===================================================================== 8. mission files
 class TestMissionV007(unittest.TestCase):
     def test_v007_sqf(self):
-        mdir = next((c for c in (ROOT.parent / "mission7", ROOT.parent / "mission") if (c / "aizeus7.sqf").exists()), None)
+        mdir = next((c for c in (ROOT.parent / "mission8", ROOT.parent / "mission") if (c / "aizeus7.sqf").exists()), None)
         if mdir is None:
             self.skipTest("mission folder not next to the agent")
         for f in ("aizeus7.sqf", "aizeus7_init.sqf"):

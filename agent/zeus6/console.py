@@ -72,6 +72,8 @@ class AsyncPrinter(threading.Thread):
                     self._log.flush()
                 except OSError:
                     pass
+            if coloured is None:
+                continue
             try:
                 sys.stdout.write(coloured + "\n")
                 sys.stdout.flush()

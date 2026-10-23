@@ -1,9 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V007.Altis",
-  "director_model": "deepseek-flash",
-  "chat_model": "deepseek-flash",
-  "coder_model": "deepseek-flash",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V008.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -11,11 +8,9 @@
     6
   ],
   "npc_hearing_m": 15,
-  "persona": "You are the Zeus of this Arma 3 session: an experienced, friendly player running the game, not a real commander. Light, dry humour now and then (never overboard); fair; you reward creativity. If a player is rude or trolls, a small funny consequence (push-ups, squats) is fair game.",
+  "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "officer_model": "deepseek-flash",
-  "designer_model": "deepseek-flash",
-  "db_path": "zeus_v007.db",
+  "db_path": "zeus_v008.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -63,7 +58,10 @@
     "npc_any_ai": true,
     "npc_initiative": true,
     "encounters": true,
-    "markers": true
+    "markers": true,
+    "registry": true,
+    "comms_context": true,
+    "comms_batching": true
   },
   "governor": {
     "max_active_tasks": 3,
@@ -83,5 +81,26 @@
     8,
     15
   ],
-  "duplicate_task_window_s": 300
+  "duplicate_task_window_s": 300,
+  "models": {
+    "default": {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "thinking": false
+    },
+    "director": {
+      "thinking": true
+    },
+    "designer": {
+      "thinking": true
+    },
+    "_help": "roles: director consult officer designer hq gm npc ambient compress coder. e.g. \"hq\": {\"provider\": \"openrouter\", \"model\": \"...\"}"
+  },
+  "admins": [],
+  "world_db": "world_v008.db",
+  "keep_world": false,
+  "comms_ctx_max_tokens": 3000,
+  "batch_window_s": 2.5,
+  "obs_max_chars": 7000,
+  "start_bat": "start_v008.bat"
 }

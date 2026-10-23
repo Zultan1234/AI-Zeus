@@ -42,12 +42,15 @@ V007 - LESS IS MORE:
   nearby_help (a friendly soldier already near him walks over and helps). send_support (a truck from
   far away) ONLY if nearby_help answers NO_FRIENDLY_NEAR.
 - At most 2 world-changing actions per attempt.
+- Simple things are ONE general tool, not a task: an empty vehicle for players -> spawn_vehicle(crew none);
+  refuel/repair/rearm -> set_properties.
 - Criteria stages: transport_stage = enroute_pickup | at_pickup | boarded | at_dropoff | complete;
   support_stage = enroute | arrived | working | done. Use the EXACT ids the tools returned
   (TR..., S..., H..., P..., V...). The code already checks "transport complete" / "support done" itself."""
 
 OFFICER_TOOLS = ["find_site", "find_vehicles", "get_player_context",
                  "nearby_help", "transport", "send_support", "move_group", "place_units", "set_objective",
+                 "spawn_vehicle", "spawn_units", "set_properties", "find_class",
                  "zeus_action", "use_skill", "set_criteria", "task_note", "hold"]
 
 
@@ -118,7 +121,7 @@ class TaskOfficers:
         self.log("director", f"[{tid}] officer attempt {t['attempts']}/{t['max_attempts']}" + (f" after: {report[:100]}" if report else ""))
         temp = self.cfg.get("temperatures", {}).get("officer")
         try:
-            self.ctx["run_llm"](self.ctx, self.cfg, f"officer:{tid}", self.cfg.get("officer_model", self.cfg["director_model"]),
+            self.ctx["run_llm"](self.ctx, self.cfg, f"officer:{tid}", "role:officer",
                                 OFFICER_SYS, self.user_prompt(t, report), OFFICER_TOOLS, 2,
                                 self.cfg.get("officer_max_tokens", 3000), rounds=5, must_act=True, temperature=temp)
         except Exception as e:

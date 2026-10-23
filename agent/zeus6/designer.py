@@ -38,13 +38,17 @@ units within the budget given; never place enemies on top of the players.
 ELEMENT TYPES (inside phases[].elements):
  {"type":"objective","id":"OBJ1","name":"Telos church","location":"Telos","radius":150,"kind":"clear|reach"}
  {"type":"force","side":"east","composition":"fireteam|squad|sentries|at_team","location":"Telos",
-  "posture":"garrison|defend|patrol|hold|ambush","radius":80,"offset_m":0,"offset_bearing":0}
- {"type":"civilians","location":"Telos","count":4,"informant_persona":"nervous baker","informant_knowledge":"true facts"}
+  "posture":"garrison|defend|patrol|hold|ambush","radius":80,"offset_m":0,"offset_bearing":0,
+  "description":"who they are and why they're here, one line"}
+ {"type":"civilians","location":"Telos","count":4,"informant_name":"Marek","informant_persona":"nervous baker","informant_knowledge":"true facts"}
  {"type":"radio","message":"briefing or update on the side net"}
  {"type":"hint","message":"short atmospheric line for the top-right box"}
  {"type":"encounter","kind":"civilian_checkpoint|broken_vehicle|refugees|small_patrol","location":"<town on the way>",
   "knowledge":"what the people there know or want (true facts / a rumour / a request for help)"}
 A clear objective MUST have enemy forces placed at the same location in the same phase.
+NO INVENTED DETAILS: the briefing, story and knowledge may only mention people, places and things that are
+elements of this plan or towns in NEARBY PLACES (V007: "refugees by the well" - there was no well). A named
+informant must be a civilians element with that informant_name.
 
 ON THE WAY: a human Zeus makes the trip interesting. Add ONE phase with trigger "players_near:<a town on the
 route between the players and the objective>" holding one encounter (people with something to say, or a
@@ -224,6 +228,7 @@ class PhaseRunner:
             elif ty == "force":
                 r = self.tools.run("place_units", {"side": e["side"], "composition": e["composition"], "location": e["pos"],
                                                    "posture": e["posture"], "radius": float(e.get("radius") or 80),
+                                                   "description": e.get("description") or f"{e['composition']} - {ph['name']}",
                                                    "reason": f"plan {ph['name']}"}, "designer")
             elif ty == "civilians":
                 before = set(self.world.npcs)
@@ -233,7 +238,8 @@ class PhaseRunner:
                 if new and (e.get("informant_knowledge") or secrets):
                     know = (e.get("informant_knowledge") or "") + (f" Also true: {secrets}" if secrets else "")
                     self.tools.run("brief_npc", {"npc": new[0], "persona": e.get("informant_persona") or "local who saw things",
-                                                 "knowledge": know.strip()}, "designer")
+                                                 "knowledge": know.strip(), "role": "informant",
+                                                 **({"name": e["informant_name"]} if e.get("informant_name") else {})}, "designer")
             elif ty == "encounter":
                 know = e.get("knowledge") or ""
                 r = self.tools.run("encounter", {"kind": e["kind"], "location": e["pos"], "knowledge": know or secrets}, "designer")

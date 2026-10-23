@@ -1,0 +1,99 @@
+{
+  "skill_id": "make_player_zeus",
+  "version": 1,
+  "name": "make_player_zeus",
+  "lifecycle": "verified_arma",
+  "description": "Give one player the Game Master role by creating a curator module in sideLogic and running assignCurator on that player.",
+  "contract": {
+    "purpose": "Give one player the Game Master role by creating a curator module in sideLogic and running assignCurator on that player.",
+    "inputs": [
+      {
+        "description": "exact player name",
+        "name": "player_name",
+        "type": "string"
+      }
+    ],
+    "capabilities": [
+      "zeus_register"
+    ],
+    "family": "forces",
+    "enforced_constraints": [],
+    "postconditions": [],
+    "verification": [
+      {
+        "check": "output_present",
+        "key": "curators"
+      }
+    ],
+    "worst_case": {
+      "units": 0,
+      "vehicles": 0
+    }
+  },
+  "implementation": {
+    "dsl_version": "1",
+    "steps": [
+      {
+        "op": "call",
+        "id": "register_zeus",
+        "primitive": "zeus_register",
+        "args": {},
+        "out": "zeus"
+      },
+      {
+        "op": "output",
+        "key": "curators",
+        "expr": "zeus.curators"
+      },
+      {
+        "op": "output",
+        "key": "registered",
+        "expr": "zeus.registered"
+      }
+    ]
+  },
+  "sqf_body": "params [\"_in\"];\nprivate _i_player_name = [_in, \"player_name\"] call AIZ3_fnc_get;\nprivate _v_zeus = [\"register_zeus\"] call AIZ3_fnc_pZeusRegister;\n[\"curators\", ([_v_zeus, \"curators\"] call AIZ3_fnc_get)] call AIZ3_fnc_out;\n[\"registered\", ([_v_zeus, \"registered\"] call AIZ3_fnc_get)] call AIZ3_fnc_out;",
+  "primitive_api_version": "3.0.0",
+  "dependencies": [
+    "zeus_register"
+  ],
+  "compatibility": {
+    "maps": "any",
+    "mods": "none"
+  },
+  "validation_evidence": [
+    {
+      "kind": "offline_validation",
+      "ts": 1792792116.2997425,
+      "history": [
+        {
+          "attempt": 1,
+          "errors": []
+        }
+      ]
+    },
+    {
+      "kind": "engine_execution",
+      "action_id": "A004838207C",
+      "ts": 1792792118.9316041,
+      "lifecycle_to": "verified_arma"
+    }
+  ],
+  "parent_version": null,
+  "origin": "create_skill",
+  "created_at": 1792792116.299778,
+  "updated_at": 1792792118.9316707,
+  "execution_history": {
+    "total": 0,
+    "technical_success": 0,
+    "technical_failure": 0,
+    "by_backend": {}
+  },
+  "mission_outcomes": {
+    "pending": 0,
+    "evaluated": 0,
+    "verdicts": {},
+    "mean_score": null
+  },
+  "known_failures": []
+}

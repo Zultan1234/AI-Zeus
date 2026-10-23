@@ -1,41 +1,58 @@
-# AI Zeus V007
+# AI Zeus V008
 
-An AI game master for Arma 3. V007 is V006 plus the fixes from the first V006 playtest
-("sometimes less is better"). It pairs with the mission **AI_ZEUS_TEST_ALTIS_V007**.
+An AI game master for Arma 3. V008 is V007 plus the notes from the V007 playtest, and the "world registry"
+design. It pairs with the mission **AI_ZEUS_TEST_ALTIS_V008**.
 
 ## How to run
 
-1. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V007** on Altis.
-2. Double-click **start_v007.bat**. The DeepSeek key lives only in this file.
-3. Wait for `mission connected`, then type an order, e.g. `Set up an operation on the hill I marked, 20 minutes.`
+1. Put your key(s) in **start_v008.bat** (only `DEEPSEEK_API_KEY` is required).
+2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V008** on Altis.
+3. Double-click **start_v008.bat**, wait for `mission connected`, then type orders in the console.
+   Console orders are **god mode**: carried out literally, never blocked by the pacing limits.
 
-`run_tests.bat` runs the offline tests. The console text is also saved to `logs\console_<date>.log`.
+`run_tests.bat` runs the offline tests. The console text and a heartbeat line every 30 s go to `logs\console_<date>.log`.
 
-## What changed from V006 (playtest notes)
+## API keys and models (start_v008.bat + config.json "models")
 
-| Playtest note | V007 |
+| Key | Used for |
 |---|---|
-| A second medic was sent | The task officer had written checks that could never pass (stage "staging", id "medic"), so the deadline ran out and it retried. Stage names and ids are now checked when written, and the code's own checks (support "done", transport "complete") decide. A finished job is never redone. |
-| HQ kept sending friendlies | Duplicate guard: the same kind of request for the same player gets the existing task's status instead of a new task. Command grants only what was asked. The governor allows at most 2 new friendly elements per 10 min and now also counts command's actions. Officers get at most 2 actions per attempt. |
-| A truck-borne medic for one wounded player | **nearby_help**: the nearest friendly soldier (a medic or engineer preferred) walks over and heals, repairs or covers. A truck from far away is only sent if nobody is near. |
-| Friendly infantry didn't hear direct chat | Anyone within earshot answers on direct chat in character: civilians, friendly soldiers, pilots, crews (enemies only when captive or very close). Friendly soldiers can follow, hold, regroup or patch you up on the spot. People near you also sometimes speak first (rarely, never in a fight). |
-| No events on the way | **encounter**: a civilian checkpoint, a broken-down car, refugees or a small patrol on the road ahead, out of sight. Operations add one "On the way" phase on long trips. At most one every 8 min. |
-| The AI couldn't see map markers | Your map markers are shown to the Director and usable as locations: `marker:the hill`, `marker:enemy`. |
-| HQ talked too much and too excitedly | Radio calls are capped at 30 words, in short radio style (copy, wilco, ETA 3 mikes). Unsolicited calls need 45 s of quiet, and the net stays silent while you're in contact. Max 2 calls per answer. HQ is the one voice (Overlord, callsign pinned), with lower temperature (0.9) and fewer task announcements. |
+| `DEEPSEEK_API_KEY` | everything by default (`deepseek-flash`) |
+| `OPENROUTER_API_KEY` | any role you set to `"provider": "openrouter"` in config.json |
+| `CODER_API_KEY` + `CODER_PROVIDER` + `CODER_MODEL` | the skill builder (e.g. Claude: provider `anthropic`) |
+
+If an optional key is missing, that role uses the main DeepSeek key.
+Thinking mode is on only for the Director and the mission designer. Comms, officers, characters and
+compression use the fast mode, for replies in a few seconds. The roles are director, consult, officer,
+designer, hq, gm, npc, ambient, compress and coder; for example `"hq": {"provider": "openrouter", "model": "..."}`.
+
+## What changed from V007 (playtest notes)
+
+| Note | V008 |
+|---|---|
+| Arma callouts ("Injured", "Contact - …", "2 - Regroup") reached HQ | Filtered in the mission (sentenceType, AI senders) and again in Python |
+| Comms only worked with the console in front | Above-normal priority, Windows power throttling off, a heartbeat in the log to confirm |
+| Slow comms | Fast models without thinking; HQ and Zeus answer in a few seconds |
+| Too many tokens / memory grows | The Director's view is capped (`obs_max_chars`), memory capped, dead units dropped |
+| Several keys, OpenRouter, a coder key | A model router per role (above) |
+| The Little Bird took 8 tasks | General tools: `spawn_vehicle` (any vehicle by name, empty or crewed), `spawn_units`, `set_properties` (refuel/repair/rearm/lock/...), `delete_object`, `teleport`, `find_class` |
+| Hallucinations, dead things "alive", "refugees by the well" | **World registry** (SQLite): every squad, vehicle and character with a description, what they know and a state set by the game. Agents may only mention what's in it, and `lookup` checks claims |
+| "Marek" shown as "Nikos" in game | `brief_npc` renames the unit in game to the registry name |
+| Comms touched tasks and made duplicates | Comms only talks and reads the registry; anything that changes the world goes through `ask_director` |
+| Several players at once | Messages are batched (2.5 s); one reply covers everyone |
+| Comms memory | A separate comms context; a light model compresses it once it reaches ~3k tokens, then it refills |
+| More lenient (the mortar truck) | Operator/admin orders are god mode; fun requests lean yes |
+| Harsher Zeus, kill/teleport/lightning | Harsher persona; `smite` (warning / wound / lightning / kill). Kill and lightning on players only under an operator or admin order (`"admins": ["yourname"]` lets you order it in game with `@zeus`) |
+| Texting like a human | Zeus in global chat types lowercase with "u", "wym", "ngl", "lol" |
+| React to the environment | The mission reports deaths and destroyed vehicles; player deaths and civilians shot by players reach the Director |
 
 ## Settings (config.json)
 
-- `features`: V006 switches plus `quiet_radio`, `duplicate_guard`, `nearby_help`, `npc_any_ai`, `npc_initiative`, `encounters`, `markers`.
-- `radio_max_words` (30), `radio_min_gap_s` (45), `contact_quiet_m` (150), `gm_max_words` (40).
-- `npc_chatter_every_min` ([8, 15]): how often someone nearby may speak first.
-- `governor.friendly_per_window` / `friendly_window_s`, `governor.encounter_min_gap_s`.
-- `duplicate_task_window_s` (300): how long a finished task still counts as "already done".
-
-## Console commands
-`/status /orders /op /tasks /plan /features /skills /auto /trace /quit`
+`models`, `admins`, `features` (new: `registry`, `comms_context`, `comms_batching`), `comms_ctx_max_tokens` (3000),
+`batch_window_s` (2.5), `obs_max_chars` (7000), `world_db` / `keep_world` (the registry resets each start unless
+`keep_world` is true), plus everything from V007.
 
 ## Files
-- `zeus_v007.py`: agents, tools, app
-- `zeus5\`: runtime (bridge, world incl. markers, memory, model client)
-- `zeus6\`: console, task board, verifier, governor, officers, designer, persona (V007 changes inside)
-- Mission: `aizeus7.sqf` (nearby help, soldiers' context, encounters, markers) plus `aizeus7_init.sqf`, on top of the V006 files
+- `zeus_v008.py`: agents, tools and app
+- `zeus8\`: `models.py` (router), `registry.py` (SQLite world), `livesync.py`, `comms.py` (comms context), `voices.py`
+- `zeus6\`, `zeus5\`: task board, verifier, governor, officers, designer, persona; runtime
+- Mission: `aizeus8.sqf` (general tools, smite, rename, kill events), `aizeus8_init.sqf`, `initPlayerLocal.sqf` (callout filter)
