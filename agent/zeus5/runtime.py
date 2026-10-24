@@ -32,23 +32,32 @@ DEFAULT_CONFIG = {
                 "creativity. If a player is rude or trolls, a small funny consequence (push-ups, squats) is fair game."),
     "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
     "trace_path": "zeus_trace.jsonl", "db_path": "zeus_v5.db", "skills_dir": "skills",
-    "skill_repair_attempts": 2, "auto_repair_on_engine_failure": True,
+    "skill_repair_attempts": 1, "auto_repair_on_engine_failure": True,
     "max_units_per_action": 16, "duplicate_window_s": 90, "order_ttl_min": 45,
     "api_key_env": "DEEPSEEK_API_KEY",
-    # V006: the key lives ONLY in this agent folder (start_v008.bat) - no external files
-    "api_key_fallback_files": ["start_v008.bat"],
-    "start_bat": "start_v008.bat",
+    # V006: the key lives ONLY in this agent folder (start_v009.bat) - no external files
+    "api_key_fallback_files": ["start_v009.bat"],
+    "start_bat": "start_v009.bat",
     # ---- V008
     "models": {"default": {"provider": "deepseek", "model": "deepseek-flash", "thinking": False},
-               "director": {"thinking": True}, "designer": {"thinking": True}},
+               "director": {"thinking": True}, "designer": {"thinking": True},
+               "director_fast": {"thinking": False}, "ambience": {"thinking": False}},
+    # ---- V009
+    "map_culture": {"altis": "christian", "stratis": "christian", "malden": "christian", "tanoa": "christian",
+                    "enoch": "christian", "takistan": "muslim", "zargabad": "muslim", "kunduz": "muslim",
+                    "lythium": "muslim", "fallujah": "muslim", "default": "none"},
+    "ambience": {"max_calls_per_30min": 4, "area_cooldown_s": 600, "max_objects": 160, "survey_radius": 250,
+                 "max_tokens": 700, "culture_min_gap_s": 1200},
+    "order_cost_soft_usd": 0.02, "order_cost_hard_usd": 0.045, "skill_fail_limit": 1,
+    "idle_recheck_s": 180, "followup_rounds": 2, "wishlist_path": "wishlist.json",
     "admins": [],
-    "world_db": "world_v008.db", "keep_world": False, "livesync_every_s": 10,
+    "world_db": "world_v009.db", "keep_world": False, "livesync_every_s": 10,
     "comms_ctx_max_tokens": 3000, "batch_window_s": 2.5, "obs_max_chars": 7000,
     # ---- V006
     "officer_model": "deepseek-flash", "designer_model": "deepseek-flash",
     "officer_max_tokens": 3000, "designer_max_tokens": 6000, "consult_max_tokens": 2000,
     "temperatures": {"director": 0.3, "officer": 0.2, "consult": 0.3, "designer": 0.9, "hq": 0.9,
-                     "npc": 1.3, "gm": 1.1, "ambient": 1.2, "skillsmith": 0.0},
+                     "npc": 1.3, "gm": 1.1, "ambient": 1.2, "skillsmith": 0.0, "ambience": 0.8},
     "features": {"task_board": True, "verifier": True, "honest_comms": True, "spatial": True,
                  "task_officers": True, "comms_director_link": True, "governor": True,
                  "mission_designer": True, "persona": True, "pilot_voice": True,
@@ -56,7 +65,9 @@ DEFAULT_CONFIG = {
                  "quiet_radio": True, "duplicate_guard": True, "nearby_help": True, "npc_any_ai": True,
                  "npc_initiative": True, "encounters": True, "markers": True,
                  # V008
-                 "registry": True, "comms_context": True, "comms_batching": True},
+                 "registry": True, "comms_context": True, "comms_batching": True,
+                 # V009
+                 "ambience": True, "buildings": True, "cost_rules": True, "skip_idle": True, "thinking_on_demand": True},
     "verify_every_s": 5, "stall_after_s": 100, "task_attempts": 2, "default_task_minutes": 10,
     "consult_timeout_s": 45,
     "governor": {"max_active_tasks": 3, "force_actions_per_window": 5, "window_s": 300,
@@ -84,11 +95,11 @@ def load_config(path: Path | None = None) -> dict:
         local = os.environ.get("LOCALAPPDATA", "")
         if local:
             cfg["rpt_dir"] = str(Path(local) / "Arma 3")
-    for k in ("features", "temperatures", "governor", "hq_persona", "models"):
+    for k in ("features", "temperatures", "governor", "hq_persona", "models", "map_culture", "ambience"):
         merged = dict(DEFAULT_CONFIG[k])
         merged.update(cfg.get(k) or {})
         cfg[k] = merged
-    for k in ("trace_path", "db_path", "skills_dir", "log_dir", "world_db"):
+    for k in ("trace_path", "db_path", "skills_dir", "log_dir", "world_db", "wishlist_path"):
         if not os.path.isabs(cfg[k]):
             cfg[k] = str(ROOT / cfg[k])
     return cfg
@@ -537,6 +548,9 @@ class WorldState:
                 if str(o.get("id", "")).lower() == oid or oid in str(o.get("name", "")).lower():
                     return [float(o["pos"][0]), float(o["pos"][1])]
             return None
+        an = (getattr(self, "anchors", None) or {}).get(re.sub(r"^(building|inside|road|open):", "", low).strip().upper())
+        if an and an.get("pos"):                          # V009: building keys / road ids from find_building / surveys
+            return [float(an["pos"][0]), float(an["pos"][1])]
         name = low[6:].strip() if low.startswith("place:") else low
         self.ensure_places()
         with self._lock:

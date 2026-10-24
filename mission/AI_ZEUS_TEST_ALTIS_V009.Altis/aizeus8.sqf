@@ -217,7 +217,9 @@ AIZ8_fnc_delete = {
     if (isNull _o) exitWith { createHashMapFromArray [["ok", false], ["code", "TARGET_NOT_FOUND"]] };
     if (_o isEqualType grpNull) exitWith { private _n = count units _o; { deleteVehicle _x } forEach (units _o); createHashMapFromArray [["ok", true], ["removed", _n]] };
     if (isPlayer _o) exitWith { createHashMapFromArray [["ok", false], ["code", "CANNOT_DELETE_PLAYER"]] };
-    private _n = 1 + count ((crew _o) select { !isPlayer _x });
+    private _extra = _o getVariable ["AIZ9_objs", []];            // V009: compositions / intel tables go with their main object
+    { deleteVehicle _x } forEach _extra;
+    private _n = 1 + (count _extra) + count ((crew _o) select { !isPlayer _x });
     { if (!isPlayer _x) then { deleteVehicle _x } } forEach (crew _o);
     deleteVehicle _o;
     createHashMapFromArray [["ok", true], ["removed", _n]]

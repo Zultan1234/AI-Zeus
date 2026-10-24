@@ -206,7 +206,7 @@ class Registry:
             hit = any(m in (name or "").lower() or m == (e["key"] or "").lower() for m in ment)
             if d > radius and not hit and e["kind"] not in ("objective",):
                 continue
-            rows.append((0 if hit else 1, d, e, c, name))
+            rows.append((0 if hit else (2 if e["kind"] in ("ambience", "building") else 1), d, e, c, name))
         rows.sort(key=lambda r: (r[0], r[1]))
         out = []
         for _, d, e, c, name in rows[:limit]:
@@ -221,6 +221,14 @@ class Registry:
                         f" | {(e['description'] or e['purpose'] or '')[:120]}")
             out.append(line)
         return "\n".join(out) or "(nothing placed near the players)"
+
+    def near(self, pos, radius=350, kinds=None, limit=8) -> list:
+        """V009: live entities near a position (for the ambience officer)."""
+        with self._lock:
+            ents = [dict(r) for r in self.con.execute("SELECT * FROM entities WHERE state NOT IN ('dead','destroyed','deleted','gone')").fetchall()]
+        out = [(math.dist(pos[:2], (e["x"], e["y"])), e) for e in ents
+               if e["x"] is not None and (not kinds or e["kind"] in kinds)]
+        return [e for d, e in sorted(out, key=lambda t: t[0]) if d <= radius][:limit]
 
     def recent_events(self, n=8, important_only=False) -> str:
         with self._lock:

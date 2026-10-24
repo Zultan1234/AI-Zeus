@@ -1,7 +1,22 @@
 #!/usr/bin/env python3
 """
-AI ZEUS V007
+AI ZEUS V009
 ============
+V008 + the V008 playtest notes (6/10: good enemy layout, weak locations / immersion):
+  * buildings first: find_building, garrison_building (commander/barracks INSIDE real buildings), hostages in rooms,
+    intel items on tables - bases are refused in open fields (code check)
+  * ambience officer: the Director says WHAT ("occupied town, level 2"), a fast officer picks WHERE from a real
+    survey (roads, buildings), code builds templates (checkpoint, burning tyres, command post, market...), sets
+    animations, radio chatter; prayer call / church bells only on fitting maps at fitting times
+  * space-bar moments: free hostages (they then follow you into vehicles), take intel (marker + event), hold actions
+  * default skill library: pylons, time/weather, stamina, heal/revive/respawn, give Zeus, arsenal box, civilian
+    get-in/follow, sounds/music - so the skill builder isn't asked for them
+  * resource rules: an order that costs too much is replaced by the nearest cheap equivalent (and logged in the
+    wishlist); create_skill stops after one failure per order; skill-name matcher fixed
+  * signal-to-token: thinking only for new orders / escalations, quiet follow-ups skipped when nothing changed,
+    follow-ups get 2 rounds
+
+(V007 notes below still apply.)
 V006 + the fixes from the first V006 playtest ("sometimes less is better"):
   * verifier: stage names / ids checked, code checks are the authority -> no more duplicate medic
   * no overloading: duplicate-request guard, consult grants only what was asked, friendly-force limit
@@ -79,8 +94,12 @@ from zeus8.comms import CommsContext  # noqa: E402
 from zeus8.livesync import LiveSync  # noqa: E402
 from zeus8.models import Router, load_keys  # noqa: E402
 from zeus8.registry import Registry  # noqa: E402
+from zeus9 import voices as v9  # noqa: E402
+from zeus9.ambience import AmbienceOfficer  # noqa: E402
+from zeus9.budget import OrderCost, Wishlist, fingerprint  # noqa: E402
+from zeus9.tools9 import META9, OBSERVE9, T9, Tools9  # noqa: E402
 
-VERSION = "V008"
+VERSION = "V009"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -326,17 +345,19 @@ T = {
                        "input_schema": sch({"order_id": {"type": "string"}, "summary": {"type": "string"}}, ["order_id", "summary"])},
     "hold": {"description": "Do nothing now (state why).", "input_schema": sch({"reason": {"type": "string"}}, ["reason"])},
 }
-OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"}
+T.update(T9)                                            # V009 tools
+OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"} | OBSERVE9
 META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
-        "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE
+        "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9
 OFFICER_ONLY = {"transport", "send_support", "move_group"}
 NOT_DIRECTOR = {"forward_to_zeus", "ask_director", "answer_comms", "set_criteria", "task_note"}
 CONSULT_TOOLS = ["answer_comms", "assign_task", "cancel_task", "find_vehicles", "find_site", "get_player_context", "tell_comms", "lookup",
-                 "find_class", "spawn_vehicle", "set_properties", "teleport"]
+                 "find_class", "spawn_vehicle", "set_properties", "teleport",
+                 "set_environment", "arsenal_box", "set_pylons", "civilian_order", "player_state"]
 NOT_DIRECTOR = NOT_DIRECTOR | {"soldier_order"}
 DIRECTOR_TOOLS = [n for n in T if n not in NOT_DIRECTOR]          # full set (used by tests / when officers are off)
 ROLE_TOOLS = {
-    "npc": ["npc_say", "civ_react", "gm_say", "hold"],
+    "npc": ["npc_say", "civ_react", "civilian_order", "gm_say", "hold"],
     "soldier": ["npc_say", "soldier_order", "nearby_help", "hold"],
     "chatter": ["npc_say", "hold"],
     "gm": ["gm_say", "npc_say", "civ_react", "animate", "attach_object", "reveal_intel", "forward_to_zeus", "lookup", "hold"],
@@ -365,6 +386,8 @@ def director_tools(cfg) -> list:
         if not f.get("encounters", True) and n == "encounter":
             continue
         if not f.get("nearby_help", True) and n == "nearby_help":
+            continue
+        if not f.get("ambience", True) and n == "ambience":
             continue
         out.append(n)
     return out
@@ -481,7 +504,7 @@ DIRECTOR_TOOLS_SET = set(DIRECTOR_TOOLS)
 
 
 # ===================================================================== TOOL EXECUTION
-class Tools:
+class Tools(Tools9):
     """Executes tools for any agent. Validates arguments, refuses duplicates, returns game feedback."""
 
     def __init__(self, ctx, cfg):
@@ -1035,7 +1058,7 @@ class Tools:
                    "hq": self.state.base}
         t0 = time.time()
         try:
-            plan, usage = self.ctx["client"].json_call("role:designer", DESIGNER_SYS, payload,
+            plan, usage = self.ctx["client"].json_call("role:designer", DESIGNER_SYS + (v9.DESIGNER_V9 if self.feat("buildings") else ""), payload,
                                                        self.cfg.get("designer_max_tokens", 6000),
                                                        temperature=self.cfg.get("temperatures", {}).get("designer"))
         except Exception as e:
@@ -1177,12 +1200,17 @@ class Tools:
         return None
 
     def t_gm_say(self, a, who):
+        last = getattr(self, "_last_gm", (0, ""))
+        if time.time() - last[0] < 60 and last[1][:40].lower() == a["message"][:40].lower():
+            return "REFUSED: you just said that (same text within 60 s)."
         if who == "chat:zeus" and not a.get("display"):
             a = dict(a, display="global")
         if self.feat("quiet_radio") and len(a["message"].split()) > int(self.cfg.get("gm_max_words", 40)):
             return f"REFUSED: {len(a['message'].split())} words - keep Zeus text under {self.cfg.get('gm_max_words', 40)} words."
         r = self._q(f"[{q(a['message'])}, {q(a.get('display', 'hint'))}, {q(a.get('player', ''))}] call AIZ5_fnc_gm")
         cprint("gm", f"Zeus[{a.get('display', 'hint')}]: {a['message']}")
+        if isinstance(r, dict) and r.get("ok"):
+            self._last_gm = (time.time(), a["message"])
         return self._fmt(r, lambda r: "shown")
 
     def t_npc_say(self, a, who):
@@ -1283,11 +1311,22 @@ class Tools:
         return out
 
     def t_create_skill(self, a, who):
+        oc, oid = self.ctx.get("order_cost"), self.ctx.get("current_order")
+        limit = int(self.cfg.get("skill_fail_limit", 1))
+        if oc is not None and oid and self.feat("cost_rules") and oc.skill_fails(oid) >= limit:
+            return (f"REFUSED (resources): a skill for order {oid} already failed - don't try again. Use the nearest "
+                    f"existing tool as a substitute, tell the player in one line what you did instead, complete_order.")
         r = self.ctx["smith"].create(a, self.state.players(), self.state.resolve)
         self.ctx["trace"].event(stage="create_skill", request=a, result={k: v for k, v in r.items() if k != "history"})
         if r.get("ok"):
             self.ctx["refresh_catalog"]()
             return f"CREATED {r['signature']}. Now call use_skill('{r['skill']}', params)."
+        if r.get("reason") != "BUILTIN_EXISTS":
+            if oc is not None and oid:
+                oc.skill_failed(oid)
+            wl = self.ctx.get("wishlist")
+            if wl is not None:
+                wl.add(f"{a.get('name')}: {a.get('purpose', '')}", f"{r.get('reason')}: {str(r.get('message'))[:200]}")
         return f"NOT CREATED ({r.get('reason')}): {r.get('message')}"
 
     # ---------------------------------------------------------- bookkeeping
@@ -1411,7 +1450,7 @@ class DirectorAgent(threading.Thread):
         self._catalog = catalog_text(self.ctx["library"])
 
     def system(self):
-        return (DIRECTOR_SYS.format(persona=self.cfg["persona"]) + v8.DIRECTOR_V8
+        return (DIRECTOR_SYS.format(persona=self.cfg["persona"]) + v8.DIRECTOR_V8 + v9.DIRECTOR_V9
                 + "\n\nLIBRARY SKILLS (use_skill):\n" + self._catalog)
 
     def temp(self, role="director"):
@@ -1527,13 +1566,19 @@ class DirectorAgent(threading.Thread):
         if evs:
             parts.append("EVENTS: " + " | ".join(e.get("text", "") for e in evs))
         orders = self.memory.open_orders()
+        oc = self.ctx.get("order_cost") if self.cfg.get("features", {}).get("cost_rules", True) else None
+        over = []
         if orders:
             ol = []
             for o in orders:
                 age = int((time.time() - o["ts"]) / 60)
                 tl = f" [time limit {o['time_limit_min']:g} min]" if o.get("time_limit_min") else ""
+                ob = oc is not None and oc.level(o["id"]) != "ok"
+                if ob:
+                    over.append(o["id"])
                 ol.append(f"[{o['id']}] \"{o['text']}\" (from {o['from']}, {age} min ago){tl}{' <- NEW' if o['id'] == new_order else ''}"
-                          + (f" progress: {'; '.join(o.get('log') or [])}" if o.get("log") else ""))
+                          + (" [OVER BUDGET]" if ob else "")
+                          + (f" progress: {'; '.join((o.get('log') or [])[-4:])}" if o.get("log") else ""))
             parts.append("ACTIVE ORDERS:\n  " + "\n  ".join(ol))
         parts.append("MEMORY:\n" + self.memory.summary())
         tail = ""
@@ -1545,7 +1590,57 @@ class DirectorAgent(threading.Thread):
                     if god else f"=== NEW ORDER {new_order}: act now, several tools in one response. ===")
         elif orders:
             tail = "Open orders: do the next step if due, or complete_order if fulfilled. hold if nothing is due."
+        if over:
+            tail += (f"\nOVER BUDGET: {', '.join(over)} used too many resources. Do the nearest cheap equivalent NOW with an "
+                     f"existing tool (no create_skill), tell the player in one line, complete_order.")
         return cap_text(parts, tail, int(self.cfg.get("obs_max_chars", 7000)))
+
+    # ------------------------------------------------------------ V009 signal-to-token
+    def _fingerprint(self):
+        """What a follow-up cycle could react to. Same as last time -> nothing to decide."""
+        st = self.state.state or {}
+        board = self.ctx.get("board")
+        reg = self.ctx.get("registry")
+        runner = self.ctx.get("phases")
+        op = self.memory.operation or {}
+        left = int(max(0, op.get("deadline", 0) - time.time()) // 180) if op.get("deadline") else None
+        return fingerprint([(o["id"], len(o.get("log") or [])) for o in self.memory.open_orders()],
+                           [(t["id"], t.get("status"), t.get("public")) for t in board.all()] if board is not None else [],
+                           reg.counts().get("events") if reg is not None else 0,
+                           [(o.get("id"), o.get("state")) for o in self.state.objectives()],
+                           runner.summary() if runner is not None and runner.active() else "",
+                           st.get("playerCount"), st.get("playersDown"), len(self.state.events), left, op.get("name"))
+
+    def _idle(self, now) -> bool:
+        if not self.cfg.get("features", {}).get("skip_idle", True):
+            return False
+        fp = self._fingerprint()
+        if fp == getattr(self, "_last_fp", None) and now - getattr(self, "_last_real", 0) < float(self.cfg.get("idle_recheck_s", 180)):
+            self._skipped = getattr(self, "_skipped", 0) + 1
+            if self._skipped % 5 == 1:
+                cprint("hb", f"director: nothing changed - follow-up skipped ({self._skipped} so far)")
+            return True
+        self._last_real = now
+        return False
+
+    def _drop_expensive(self) -> bool:
+        """An order past the hard budget is closed with an honest line instead of burning more calls."""
+        oc = self.ctx.get("order_cost")
+        if oc is None or not self.cfg.get("features", {}).get("cost_rules", True):
+            return False
+        for o in self.memory.open_orders():
+            if oc.level(o["id"]) == "hard":
+                why = f"too expensive (${oc.cost(o['id']):.3f} spent) - replaced/dropped"
+                self.memory.complete_order(o["id"], f"DROPPED: {why}")
+                wl = self.ctx.get("wishlist")
+                if wl is not None:
+                    wl.add(o["text"], why, o.get("from", ""))
+                cm = self.ctx.get("comms_memory")
+                if cm is not None:
+                    cm.note(f"Order '{o['text'][:80]}' could not be done properly (too complex right now) - if asked, say so honestly.")
+                cprint("warn", f"order {o['id']} dropped: {why} (added to wishlist.json)")
+                return True
+        return False
 
     def _mentions(self):
         """Names players mentioned recently (so the registry view includes them even if far away)."""
@@ -1605,21 +1700,35 @@ class DirectorAgent(threading.Thread):
             if not (item or follow or routine):
                 continue
             last = now
+            if not item and self._drop_expensive():
+                continue
+            if not item and self._idle(now):
+                continue
             self._cycle += 1
             oid = item if isinstance(item, str) else None
             internal = item[1] if isinstance(item, tuple) else None
             orders = self.memory.open_orders()
             self.ctx["current_order"] = oid or (orders[0]["id"] if orders else None)
+            # V009: what a cycle costs is charged to an order only while no operation is running (an operation order
+            # stays open for its whole clock - running it is not "too expensive")
+            running = bool(self.memory.operation) or (self.ctx.get("phases") is not None and self.ctx["phases"].active())
+            self.ctx["cost_order"] = oid if oid else (self.ctx["current_order"] if not running else None)
             trig = "order" if oid else ("clock" if internal else ("followup" if follow else "routine"))
             cprint("director", f"cycle {self._cycle} [{trig}]" + (f" {internal[:80]}" if internal else ""))
             budget = self.cfg["directive_actions"] if (oid or internal) else self.cfg["director_actions"]
             order = next((o for o in self.memory.open_orders() if o["id"] == oid), None) if oid else None
             self.ctx["god_mode"] = bool(order and (order["from"] == "operator" or order["from"] in (self.cfg.get("admins") or [])))
+            urgent = bool(oid or internal)
+            think = urgent or not self.cfg.get("features", {}).get("thinking_on_demand", True)
             with self.busy:
-                run_llm(self.ctx, self.cfg, "director", "role:director", self.system(),
+                run_llm(self.ctx, self.cfg, "director", "role:director" if think else "role:director_fast", self.system(),
                         self.obs(oid, internal), director_tools(self.cfg), budget, self.cfg["director_max_tokens"],
-                        rounds=6 if (oid or internal) else 3, must_act=bool(oid or internal), temperature=self.temp())
+                        rounds=6 if urgent else int(self.cfg.get("followup_rounds", 2)), must_act=urgent,
+                        temperature=self.temp())
+            self._last_fp = self._fingerprint()
+            self._last_real = time.time()
             self.ctx["current_order"] = None
+            self.ctx["cost_order"] = None
             self.ctx["god_mode"] = False
 
 
@@ -2015,6 +2124,28 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
                 if director is not None and (d.get("player") or (d.get("civilian") and d.get("byPlayer"))):
                     director.push_internal(f"EVENT: {txt}" + (" - a player killed a civilian: consequences?" if d.get("civilian") else
                                                               " - a player died: react (HQ/Zeus line, medevac, or let it be)"))
+            elif data.get("type") in ("hostage_freed", "intel_found", "action_done"):      # V009 space-bar moments
+                reg = chat.ctx.get("registry") if chat is not None else None
+                ty = data.get("type")
+                if ty == "hostage_freed":
+                    txt = f"hostage {d.get('name')} freed by {d.get('by')} - now follows him (civilian_order can put them in a vehicle)"
+                    if reg is not None and d.get("key"):
+                        reg.set_state(d["key"], "freed", pos=d.get("pos"), source="game")
+                elif ty == "intel_found":
+                    txt = f"intel '{d.get('title')}' taken by {d.get('by')}: {str(d.get('text'))[:120]}" + (" (map marker added)" if d.get("revealPos") else "")
+                    if reg is not None and d.get("key"):
+                        reg.set_state(d["key"], "taken", source="game")
+                else:
+                    txt = f"{d.get('by')} did '{d.get('title')}' ({d.get('kind')}) on {d.get('key')}"
+                if reg is not None:
+                    reg.event(ty, txt, d.get("key", ""), "game", important=True)
+                world.push_event({"text": txt})
+                cprint("game", txt)
+                cm = chat.ctx.get("comms_memory") if chat is not None else None
+                if cm is not None:
+                    cm.note(txt)
+                if director is not None:
+                    director.push_internal(f"EVENT: {txt} - react briefly (HQ line / next step of the operation), or hold")
             elif data.get("type") == "support":
                 stage = d.get("stage")
                 with world._lock:
@@ -2049,7 +2180,7 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
         if m.group(3) is None:
             return                         # V2's server-side copy of the same line (no channel) - the V008 hook covers it
         names = [str(p.get("name", "")).lower() for p in world.players()]
-        if is_callout(what) or (names and who.lower() not in names):
+        if not who.strip() or is_callout(what) or (names and who.lower() not in names):
             cprint("hb", f"chat ignored ({'callout' if is_callout(what) else 'not a player'}): {who}: {what[:80]}")
             return                         # Arma's automatic radio protocol / AI units talking, not a player
         ch = CHANNELS.get(m.group(3) or "", "unknown")
@@ -2074,7 +2205,7 @@ HELP = """
   plain text -> ORDER for the Director (kept until done; "15 minutes" becomes the operation clock)
   in game: '@zeus <order>' -> order.  direct chat -> nearby civilian.  side/group -> HQ.  global -> Zeus.
   *action* in any chat -> Zeus adjudicates it.
-  /status /orders /op /tasks /plan /features /skills /auto /trace /quit
+  /status /orders /op /tasks /plan /features /skills /wishlist /ambience /auto /trace /quit
 """
 
 
@@ -2096,7 +2227,9 @@ def build(cfg, client):
         return out
 
     ctx = {"state": world, "bridge": bridge, "client": client, "memory": memory, "trace": trace, "library": library,
-           "run_llm": run_llm, "consult_answers": {}}
+           "run_llm": run_llm, "consult_answers": {}, "anchors": {}}
+    world.anchors = ctx["anchors"]                          # V009: building keys / road ids resolve as locations
+    wire_v009(ctx, cfg)
     ctx["smith"] = SkillSmith(library, coder_json, cfg, log=cprint, trace=lambda r: trace.event(**r))
     wire_v006(ctx, cfg)
     ctx["tools"] = Tools(ctx, cfg)
@@ -2107,6 +2240,25 @@ def build(cfg, client):
     ctx["chat"] = chat
     if cfg["features"].get("mission_designer", True):
         ctx["phases"] = PhaseRunner(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res))
+    if cfg["features"].get("ambience", True):
+        ctx["ambience"] = AmbienceOfficer(ctx, cfg, cprint)
+    return ctx
+
+
+def wire_v009(ctx, cfg):
+    """Order cost (every model call is charged to the order being worked on) + wishlist."""
+    ctx["order_cost"] = OrderCost(cfg.get("order_cost_soft_usd", 0.02), cfg.get("order_cost_hard_usd", 0.045))
+    ctx["wishlist"] = Wishlist(Path(cfg.get("wishlist_path") or (ROOT / "wishlist.json")))
+    trace = ctx["trace"]
+    orig = trace.record
+
+    def record(agent, trigger, tools, latency, tok_in, tok_out, model, meta=None, cached=0):
+        orig(agent, trigger, tools, latency, tok_in, tok_out, model, meta, cached=cached)
+        pi, po, pc = rt.MODEL_PRICE.get(model, rt.MODEL_PRICE["deepseek-flash"])
+        c = min(cached or 0, tok_in or 0)
+        if str(agent) in ("director", "skillsmith"):
+            ctx["order_cost"].add(ctx.get("cost_order"), (((tok_in or 0) - c) * pi + c * pc + (tok_out or 0) * po) / 1_000_000)
+    trace.record = record
     return ctx
 
 
@@ -2198,16 +2350,88 @@ def heartbeat(ctx, every=30):
                             + (f" | registry {reg.counts()}" if reg is not None else ""))
         except Exception:
             pass
+        try:
+            amb = ctx.get("ambience")
+            if amb is not None and ctx["state"].ready():
+                amb.tick()                                  # V009: prayer call / bells at fitting game times
+        except Exception as e:
+            rt.cprint("warn", f"ambience tick: {e}")
+
+
+INBOX_PATH = ROOT / "orders_inbox.txt"
+PID_PATH = ROOT / "zeus.pid"
+
+
+def inbox_reader(console, every=0.5):
+    """V009 background mode: anything written to orders_inbox.txt (by zeus_console.bat, order.bat or stop_v009.bat)
+    is handled exactly like a line typed in the console. Typing happens in ANOTHER window/process, so the agent
+    itself never waits on a console."""
+    try:
+        INBOX_PATH.write_text("", encoding="utf-8")         # old, unsent orders from a previous run are dropped
+    except OSError:
+        pass
+    while True:
+        time.sleep(every)
+        try:
+            if not INBOX_PATH.exists() or INBOX_PATH.stat().st_size == 0:
+                continue
+            tmp = INBOX_PATH.with_suffix(".reading")
+            os.replace(INBOX_PATH, tmp)                      # atomic hand-over: new lines go to a fresh file
+            text = tmp.read_text(encoding="utf-8", errors="replace")
+            tmp.unlink()
+            for ln in text.splitlines():
+                ln = ln.strip().strip('"')
+                if ln:
+                    console.put(ln)
+        except OSError:
+            pass
+
+
+def _pid_alive(pid: int) -> bool:
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except OSError:
+            return False
+    try:
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        h = k32.OpenProcess(0x1000, False, pid)              # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        k32.GetExitCodeProcess(h, ctypes.byref(code))
+        k32.CloseHandle(h)
+        return code.value == 259                             # STILL_ACTIVE
+    except Exception:
+        return False
+
+
+def write_pid() -> str:
+    """Writes zeus.pid; warns if another agent is already running (two agents = double replies)."""
+    note = ""
+    try:
+        old = int(PID_PATH.read_text().strip())
+        if old != os.getpid() and _pid_alive(old):
+            note = (f"ANOTHER AI Zeus seems to be running (pid {old}) - stop it (stop_v009.bat) or players get double replies")
+    except (OSError, ValueError):
+        pass
+    try:
+        PID_PATH.write_text(str(os.getpid()))
+    except OSError:
+        pass
+    return note
 
 
 def run_app(cfg):
     status = zconsole.install(rt, cfg.get("log_dir"))
-    keys = load_keys(ROOT, cfg.get("start_bat", "start_v008.bat"), rt._SECRETS)
+    keys = load_keys(ROOT, cfg.get("start_bat", "start_v009.bat"), rt._SECRETS)
     router = Router(cfg, keys, rt._SECRETS, cprint)
     if not keys.get("DEEPSEEK_API_KEY") and not keys.get("OPENROUTER_API_KEY"):
-        print("No API key: put it in start_v008.bat  (set \"DEEPSEEK_API_KEY=...\")")
+        print("No API key: put it in start_v009.bat  (set \"DEEPSEEK_API_KEY=...\")")
         sys.exit(1)
-    cprint("system", "keys: " + ", ".join(k for k in keys if k.endswith("_KEY")) + " (from start_v008.bat / environment)")
+    cprint("system", "keys: " + ", ".join(k for k in keys if k.endswith("_KEY")) + " (from start_v009.bat / environment)")
     for ln in router.describe():
         cprint("system", f"model {ln}")
     cprint("system", status)
@@ -2230,7 +2454,12 @@ def run_app(cfg):
         ver.start()
         ctx["verifier"] = ver
     console: queue.Queue = queue.Queue()
-    threading.Thread(target=lambda: [console.put(ln.strip()) for ln in sys.stdin], daemon=True).start()
+    if sys.stdin is not None and not cfg.get("background"):
+        threading.Thread(target=lambda: [console.put(ln.strip()) for ln in sys.stdin], daemon=True).start()
+    threading.Thread(target=inbox_reader, args=(console,), daemon=True).start()     # V009: orders from zeus_console.bat
+    pid_note = write_pid()
+    if pid_note:
+        cprint("warn", pid_note)
     asm, last_chat = Assembler(), {}
     connected = False
     on = [k for k, v in cfg["features"].items() if v]
@@ -2281,6 +2510,12 @@ def run_app(cfg):
                     elif cmd == "auto":
                         cfg["autonomous"] = not cfg["autonomous"]
                         cprint("system", f"autonomous {'ON' if cfg['autonomous'] else 'OFF'}")
+                    elif cmd == "wishlist":
+                        wl = ctx.get("wishlist")
+                        cprint("system", "things the AI could not do (wishlist.json):\n" + (wl.text() if wl else "off"))
+                    elif cmd == "ambience":
+                        amb = ctx.get("ambience")
+                        cprint("system", json.dumps({"placed": amb.placed, "scheduled": amb.scheduled}, default=str) if amb else "off")
                     elif cmd == "trace":
                         cprint("system", json.dumps(ctx["trace"].summary(), indent=2))
                     elif cmd in ("quit", "exit"):
@@ -2291,21 +2526,28 @@ def run_app(cfg):
     except KeyboardInterrupt:
         ts = ctx["trace"].summary()
         cprint("system", f"stopped. cost ${ts['total_cost_usd']:.4f}")
+        try:
+            PID_PATH.unlink()
+        except OSError:
+            pass
         if rt.PRINTER is not None:
             rt.PRINTER.drain()
 
 
 def main():
-    ap = argparse.ArgumentParser(description="AI Zeus V007")
+    ap = argparse.ArgumentParser(description="AI Zeus V009")
     ap.add_argument("--check-config", action="store_true")
     ap.add_argument("--auto", action="store_true")
+    ap.add_argument("--background", action="store_true", help="no console window: orders via zeus_console.bat / in-game @zeus")
     a = ap.parse_args()
     cfg = load_config()
     if a.auto:
         cfg["autonomous"] = True
+    if a.background:
+        cfg["background"] = True
     if a.check_config:
-        keys = load_keys(ROOT, cfg.get("start_bat", "start_v008.bat"))
-        key, src = (keys.get("DEEPSEEK_API_KEY"), "start_v008.bat / environment") if keys else (None, "")
+        keys = load_keys(ROOT, cfg.get("start_bat", "start_v009.bat"))
+        key, src = (keys.get("DEEPSEEK_API_KEY"), "start_v009.bat / environment") if keys else (None, "")
         for ln in Router(cfg, keys).describe():
             print("model", ln)
         print(json.dumps({k: cfg[k] for k in ("mission_dir", "rpt_dir", "features", "temperatures")}, indent=2))
@@ -2315,4 +2557,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:                       # background mode has no window: keep the reason in logs/crash.log
+        import traceback
+        (ROOT / "logs").mkdir(exist_ok=True)
+        with open(ROOT / "logs" / "crash.log", "a", encoding="utf-8") as fh:
+            fh.write(time.strftime("%Y-%m-%d %H:%M:%S ") + traceback.format_exc() + "\n")
+        raise

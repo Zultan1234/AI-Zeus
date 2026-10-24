@@ -1,24 +1,24 @@
-# AI Zeus V008
+# AI Zeus V009
 
-*Built 23 October, played 24 October 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 24 October 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- World registry (SQLite): every squad, vehicle and character with a description and a state set by the game; agents may only mention what's in it.
-- General tools: spawn_vehicle, spawn_units, set_properties, delete_object, teleport, find_class.
-- Console and admin orders are "god mode": carried out literally.
-- A model router per role; comms batching (2.5 s); a compressed comms context.
-- Harsher Zeus with smite; Zeus texts like a human ("u", "wym").
+- Buildings first: find_building and garrison_building; bases are refused in open fields.
+- Ambience officer: decorates an area within limits.
+- Hostages with hold-space to free them; intel on tables; space-bar actions.
+- More built-in tools (pylons, time and weather, heal/revive, arsenal box, civilian orders).
+- Cost rules: an expensive order is told "over budget" or dropped to a wishlist; thinking only for new orders.
+- Background mode with a separate console window.
 
 ## What the playtest found
 
-- Played 24 Oct, 62 min, 135 model calls, $0.25. Rated 6/10.
-- The enemy layout was good; locations and immersion were weak.
-- A "commander base" was put in the middle of a field.
+- Short connection tests only.
+- Replies still arrived only after alt-tabbing out of Arma.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v008.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v009.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

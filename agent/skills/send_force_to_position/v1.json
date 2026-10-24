@@ -2,7 +2,7 @@
   "skill_id": "send_force_to_position",
   "version": 1,
   "name": "send_force_to_position",
-  "lifecycle": "verified_arma",
+  "lifecycle": "validated_offline",
   "description": "Spawn 1-2 hidden AI groups out of player sight at a distance band and bearing from a target, and send them to it (attack, move, guard). Use for reinforcements, counterattacks, QRF.",
   "contract": {
     "purpose": "Spawn 1-2 hidden AI groups out of player sight at a distance band and bearing from a target, and send them to it (attack, move, guard). Use for reinforcements, counterattacks, QRF.",
@@ -173,25 +173,17 @@
   "validation_evidence": [
     {
       "kind": "seed_validation"
-    },
-    {
-      "kind": "engine_execution",
-      "action_id": "A011020B5A3",
-      "ts": 1792447824.2401867,
-      "lifecycle_to": "verified_arma"
     }
   ],
   "parent_version": null,
   "origin": "seed",
-  "created_at": 1792361194.0648065,
-  "updated_at": 1792447824.2402654,
+  "created_at": 1792870750.5605254,
+  "updated_at": 1792870750.5605254,
   "execution_history": {
-    "total": 1,
+    "total": 0,
     "technical_success": 0,
-    "technical_failure": 1,
-    "by_backend": {
-      "arma": 1
-    }
+    "technical_failure": 0,
+    "by_backend": {}
   },
   "mission_outcomes": {
     "pending": 0,

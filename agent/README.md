@@ -1,58 +1,61 @@
-# AI Zeus V008
+# AI Zeus V009
 
-An AI game master for Arma 3. V008 is V007 plus the notes from the V007 playtest, and the "world registry"
-design. It pairs with the mission **AI_ZEUS_TEST_ALTIS_V008**.
+An AI game master for Arma 3. V009 is V008 plus the notes from the V008 playtest (6/10: the enemy layout was
+good, but locations and immersion were weak). It pairs with the mission **AI_ZEUS_TEST_ALTIS_V009**.
 
 ## How to run
 
-1. Put your key(s) in **start_v008.bat** (only `DEEPSEEK_API_KEY` is required).
-2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V008** on Altis.
-3. Double-click **start_v008.bat**, wait for `mission connected`, then type orders in the console.
+1. Put your key(s) in **start_v009.bat** (only `DEEPSEEK_API_KEY` is required).
+2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V009** on Altis.
+3. Double-click **start_v009.bat**, wait for `mission connected`, then type orders in the console.
    Console orders are **god mode**: carried out literally, never blocked by the pacing limits.
 
-`run_tests.bat` runs the offline tests. The console text and a heartbeat line every 30 s go to `logs\console_<date>.log`.
+**Background mode (nothing to keep in front, no alt-tab):** double-click **start_v009_background.bat** instead.
+The AI runs with no window and keeps answering chat while you play. Open **zeus_console.bat** to type orders:
+it opens a live log window, and what you type is passed on through `orders_inbox.txt`. It's a separate program,
+so clicking it or leaving it can never freeze the AI. **stop_v009.bat** shuts it down. If it ever doesn't start,
+see `logs\crash.log`. Only one AI Zeus should run at a time; it warns if it finds another.
 
-## API keys and models (start_v008.bat + config.json "models")
+`run_tests.bat` runs the offline tests (123). New console commands: `/wishlist` (what the AI couldn't do)
+and `/ambience` (what the ambience officer placed).
 
-| Key | Used for |
+## What changed from V008 (playtest notes)
+
+| Note | V009 |
 |---|---|
-| `DEEPSEEK_API_KEY` | everything by default (`deepseek-flash`) |
-| `OPENROUTER_API_KEY` | any role you set to `"provider": "openrouter"` in config.json |
-| `CODER_API_KEY` + `CODER_PROVIDER` + `CODER_MODEL` | the skill builder (e.g. Claude: provider `anthropic`) |
-
-If an optional key is missing, that role uses the main DeepSeek key.
-Thinking mode is on only for the Director and the mission designer. Comms, officers, characters and
-compression use the fast mode, for replies in a few seconds. The roles are director, consult, officer,
-designer, hq, gm, npc, ambient, compress and coder; for example `"hq": {"provider": "openrouter", "model": "..."}`.
-
-## What changed from V007 (playtest notes)
-
-| Note | V008 |
-|---|---|
-| Arma callouts ("Injured", "Contact - …", "2 - Regroup") reached HQ | Filtered in the mission (sentenceType, AI senders) and again in Python |
-| Comms only worked with the console in front | Above-normal priority, Windows power throttling off, a heartbeat in the log to confirm |
-| Slow comms | Fast models without thinking; HQ and Zeus answer in a few seconds |
-| Too many tokens / memory grows | The Director's view is capped (`obs_max_chars`), memory capped, dead units dropped |
-| Several keys, OpenRouter, a coder key | A model router per role (above) |
-| The Little Bird took 8 tasks | General tools: `spawn_vehicle` (any vehicle by name, empty or crewed), `spawn_units`, `set_properties` (refuel/repair/rearm/lock/...), `delete_object`, `teleport`, `find_class` |
-| Hallucinations, dead things "alive", "refugees by the well" | **World registry** (SQLite): every squad, vehicle and character with a description, what they know and a state set by the game. Agents may only mention what's in it, and `lookup` checks claims |
-| "Marek" shown as "Nikos" in game | `brief_npc` renames the unit in game to the registry name |
-| Comms touched tasks and made duplicates | Comms only talks and reads the registry; anything that changes the world goes through `ask_director` |
-| Several players at once | Messages are batched (2.5 s); one reply covers everyone |
-| Comms memory | A separate comms context; a light model compresses it once it reaches ~3k tokens, then it refills |
-| More lenient (the mortar truck) | Operator/admin orders are god mode; fun requests lean yes |
-| Harsher Zeus, kill/teleport/lightning | Harsher persona; `smite` (warning / wound / lightning / kill). Kill and lightning on players only under an operator or admin order (`"admins": ["yourname"]` lets you order it in game with `@zeus`) |
-| Texting like a human | Zeus in global chat types lowercase with "u", "wym", "ngl", "lol" |
-| React to the environment | The mission reports deaths and destroyed vehicles; player deaths and civilians shot by players reach the Director |
+| "Commander base" in the middle of a field | **Buildings first.** `find_building` (military, barracks, tower, house, church, mosque, industrial, office), `garrison_building` puts a group *inside* one building. Bases and checkpoints are refused in open fields (checked by code). The mission designer has a `stronghold` element |
+| Immersion, decorations | **Ambience officer.** The Director says *what* ("occupied town, level 2"). The officer surveys the real area and picks *where*. Code builds templates: FOB, command post, checkpoint, barricade, burning tyres, burning wreck, campfire, camp, market, trash, supply dump, sandbag nest, medical point. It also adds guard/sit/briefing animations and radio chatter |
+| Don't overdo it | Limits per level (1-3), at most 4 calls per 30 min, a 10-minute cooldown per area, a cap of 160 objects, one item per anchor, no repeats nearby. Without a model answer it falls back to a small default |
+| Mosque sounds, not everywhere and not all the time | `prayer_call` only on maps set as muslim in `map_culture` (Altis is christian: church bells instead). Played only near prayer times, once per time, only if a player is within 2.5 km. You supply the .ogg (see the mission's `sounds\README.txt`) |
+| Hostages, intel, space-bar actions | `hostage_situation` puts the hostage in the room farthest from the players, with guards. **Hold space to free** them; they then join your group and get into vehicles with you (the V008 Maria problem). `place_intel` puts an item on a table: **hold space to take** it, which gives a hint, a map marker and an event. `hold_action` works on anything (search a body, use a radio, disarm) |
+| Bigger default skill library | Built-in tools: `set_pylons`, `set_environment` (time/night/weather), `player_state` (heal, revive, respawn, stamina off/on, give/take Zeus), `arsenal_box`, `civilian_order` (get in/out, follow, join), `sound` (music, chatter, alarm), `ambient_anim` |
+| Skill builder refused pylons/curator/clock (BUILTIN_EXISTS) | It now matches on the skill **name** only and points to the right new tool. Coder told never to use send_message. It gets 2 attempts instead of 3 |
+| Replace tasks that take too many resources | Each order is charged what its Director and skill-builder calls cost. Over **$0.02**: "OVER BUDGET - do the nearest cheap equivalent". Over **$0.045**: the order is closed honestly, HQ is told, and it goes to `wishlist.json`. Only **one** failed create_skill per order. Running operations are not charged |
+| Optimise: same cost, more useful output | **Thinking only for new orders and escalations.** Quiet follow-ups use `director_fast` (no thinking) and 2 rounds. A follow-up is **skipped** when nothing changed (orders, tasks, events, objectives, players), with a re-check every 3 min. Fixed: a duplicate `gm_say` |
 
 ## Settings (config.json)
 
-`models`, `admins`, `features` (new: `registry`, `comms_context`, `comms_batching`), `comms_ctx_max_tokens` (3000),
-`batch_window_s` (2.5), `obs_max_chars` (7000), `world_db` / `keep_world` (the registry resets each start unless
-`keep_world` is true), plus everything from V007.
+New in V009:
+
+- `map_culture`: world name, then muslim, christian or none.
+- `ambience`: limits.
+- `order_cost_soft_usd` (0.02) and `order_cost_hard_usd` (0.045).
+- `skill_fail_limit` (1).
+- `idle_recheck_s` (180).
+- `followup_rounds` (2).
+- New `models` roles: `director_fast` and `ambience`.
+- New `features`: `ambience`, `buildings`, `cost_rules`, `skip_idle`, `thinking_on_demand`. Each can be switched off.
 
 ## Files
-- `zeus_v008.py`: agents, tools and app
-- `zeus8\`: `models.py` (router), `registry.py` (SQLite world), `livesync.py`, `comms.py` (comms context), `voices.py`
-- `zeus6\`, `zeus5\`: task board, verifier, governor, officers, designer, persona; runtime
-- Mission: `aizeus8.sqf` (general tools, smite, rename, kill events), `aizeus8_init.sqf`, `initPlayerLocal.sqf` (callout filter)
+
+- `zeus_v009.py`: agents, tools and app.
+- `zeus9\`:
+  - `tools9.py`: buildings, hostages, intel, hold actions, compositions, default library.
+  - `ambience.py`: the officer and the culture-sound timing.
+  - `budget.py`: order cost, wishlist, idle fingerprint.
+  - `voices.py`: prompts.
+- `zeus8\`, `zeus6\`, `zeus5\`: registry, router, task board, verifier, governor, designer, runtime.
+- Mission:
+  - `aizeus9.sqf` and `aizeus9_init.sqf`.
+  - `sounds\README.txt`.
+  - `aizeus8.sqf`: `delete_object` also removes composition parts.

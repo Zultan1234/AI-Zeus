@@ -1,6 +1,6 @@
 """V008 model router: which provider / model / key / thinking-mode each AI role uses.
 
-Keys come from start_v008.bat (or the environment):
+Keys come from start_v009.bat (or the environment):
   DEEPSEEK_API_KEY    main key (required unless every role uses another provider)
   OPENROUTER_API_KEY  optional - roles with "provider": "openrouter" use it
   CODER_API_KEY       optional - the skill builder (SkillSmith) uses it; with CODER_PROVIDER

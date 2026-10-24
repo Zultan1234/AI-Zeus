@@ -20,6 +20,7 @@ COMPOSITIONS = ["fireteam", "squad", "sentries", "at_team", "engineers", "medics
 ENCOUNTERS = ["civilian_checkpoint", "broken_vehicle", "refugees", "small_patrol"]
 POSTURES = ["garrison", "defend", "patrol", "hold", "ambush"]
 UNITS = {"fireteam": 4, "squad": 8, "sentries": 2, "at_team": 3, "engineers": 3, "medics": 2}
+BUILDING_TYPES = ["military", "barracks", "tower", "house", "compound", "church", "mosque", "industrial", "office", "any"]
 LIMITS = {"phases": 4, "elements": 18, "units": 48, "forces_per_phase": 5}
 
 DESIGNER_SYS = """You design a short, layered Arma 3 operation for a live game master. Real military feel,
@@ -68,6 +69,7 @@ def validate_plan(plan: dict, resolve, budget_units=None, route_from=None, route
     budget = budget_units or LIMITS["units"]
     out_phases = []
     obj_ids = set()
+    extras = {}
     for i, ph in enumerate(plan["phases"][:LIMITS["phases"]]):
         trig = str(ph.get("trigger") or ("start" if i == 0 else "after_minutes:5")).strip()
         if i == 0:
@@ -94,7 +96,7 @@ def validate_plan(plan: dict, resolve, budget_units=None, route_from=None, route
                 break
             ty = el.get("type")
             e = dict(el)
-            if ty in ("objective", "force", "civilians", "encounter"):
+            if ty in ("objective", "force", "civilians", "encounter", "stronghold", "hostage", "intel", "ambience"):
                 p = resolve(e.get("location"), float(e.get("offset_m") or 0), float(e.get("offset_bearing") or 0)) \
                     if e.get("location") else None
                 if p is None:
@@ -124,6 +126,37 @@ def validate_plan(plan: dict, resolve, budget_units=None, route_from=None, route
             elif ty == "encounter":
                 if e.get("kind") not in ENCOUNTERS:
                     e["kind"] = random.choice(ENCOUNTERS[:3])
+            elif ty == "stronghold":                                       # V009: garrison inside a real building
+                e["side"] = e.get("side") if e.get("side") in ("east", "west", "independent") else "east"
+                e["count"] = max(2, min(8, int(e.get("count") or 4)))
+                if e.get("building") not in BUILDING_TYPES:
+                    e["building"] = "any"
+                if forces >= LIMITS["forces_per_phase"] or units + e["count"] > budget:
+                    warn.append(f"stronghold at {e['location']} dropped (unit budget {budget})")
+                    continue
+                forces += 1
+                units += e["count"]
+            elif ty == "hostage":
+                if extras.get("hostage", 0) >= 1:
+                    warn.append("second hostage dropped")
+                    continue
+                e["guards"] = max(0, min(4, int(e.get("guards") if e.get("guards") is not None else 2)))
+                if units + e["guards"] > budget:
+                    e["guards"] = 0
+                units += e["guards"]
+                extras["hostage"] = 1
+            elif ty == "intel":
+                if extras.get("intel", 0) >= 2 or not str(e.get("text") or "").strip():
+                    warn.append("intel dropped (max 2, needs text)")
+                    continue
+                if e.get("reveals"):
+                    e["reveal_pos"] = resolve(e["reveals"])
+                extras["intel"] = extras.get("intel", 0) + 1
+            elif ty == "ambience":
+                if any(x["type"] == "ambience" for x in els):
+                    continue
+                e["level"] = max(1, min(2, int(e.get("level") or 1)))
+                e["intent"] = str(e.get("intent") or "lived-in")[:80]
             elif ty in ("radio", "hint"):
                 if not str(e.get("message") or "").strip():
                     continue
@@ -147,7 +180,7 @@ def validate_plan(plan: dict, resolve, budget_units=None, route_from=None, route
     for ph in out_phases:
         for e in ph["elements"]:
             if e.get("type") == "objective" and e["kind"] == "clear":
-                has = any(f.get("type") == "force" and f.get("side") != "west" and math.dist(f["pos"], e["pos"]) < float(e.get("radius") or 150) + 100
+                has = any(f.get("type") in ("force", "stronghold") and f.get("side") != "west" and math.dist(f["pos"], e["pos"]) < float(e.get("radius") or 150) + 100
                           for f in ph["elements"])
                 if not has:
                     warn.append(f"{e['id']} had no defenders -> kind reach")
@@ -243,6 +276,22 @@ class PhaseRunner:
             elif ty == "encounter":
                 know = e.get("knowledge") or ""
                 r = self.tools.run("encounter", {"kind": e["kind"], "location": e["pos"], "knowledge": know or secrets}, "designer")
+            elif ty == "stronghold":
+                r = self.tools.run("garrison_building", {"building": e["pos"], "building_type": e["building"], "side": e["side"],
+                                                         "what": e.get("what") or "squad", "count": e["count"],
+                                                         "description": e.get("description") or f"{e['side']} stronghold - {ph['name']}",
+                                                         "reason": f"plan {ph['name']}"}, "designer")
+            elif ty == "hostage":
+                r = self.tools.run("hostage_situation", {"building": e["pos"], "building_type": e.get("building") or "house",
+                                                         "hostage": e.get("hostage") or "civilian", "name": e.get("name") or "",
+                                                         "persona": e.get("persona") or "", "knowledge": e.get("knowledge") or secrets,
+                                                         "guards": e["guards"]}, "designer")
+            elif ty == "intel":
+                r = self.tools.run("place_intel", {"location": e["pos"], "item": e.get("item") or "documents", "text": e["text"],
+                                                   "title": e.get("title") or "", **({"reveals": e["reveal_pos"]} if e.get("reveal_pos") else {})},
+                                   "designer")
+            elif ty == "ambience":
+                r = self.tools.run("ambience", {"area": e["pos"], "intent": e["intent"], "level": e["level"]}, "designer")
             elif ty == "radio":
                 r = self.tools.run("radio", {"message": e["message"]}, "designer")
             else:

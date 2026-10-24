@@ -1,5 +1,5 @@
 @echo off
-title AI Zeus V008
+title AI Zeus V009
 cd /d "%~dp0"
 rem ==== API keys: kept ONLY in this file. Leave a line as it is if you do not use that service. ====
 rem Main key (DeepSeek) - required
@@ -12,5 +12,5 @@ set "CODER_API_KEY="
 set "CODER_PROVIDER=anthropic"
 set "CODER_MODEL="
 rem ==== start (above-normal priority so Windows does not slow the agent while Arma has focus) ====
-start "" /b /wait /abovenormal python zeus_v008.py %*
+start "" /b /wait /abovenormal python zeus_v009.py %*
 pause

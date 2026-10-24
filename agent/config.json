@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V008.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V009.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v008.db",
+  "db_path": "zeus_v009.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -39,7 +39,8 @@
     "npc": 1.3,
     "gm": 1.1,
     "ambient": 1.2,
-    "skillsmith": 0.0
+    "skillsmith": 0.0,
+    "ambience": 0.8
   },
   "features": {
     "task_board": true,
@@ -61,7 +62,12 @@
     "markers": true,
     "registry": true,
     "comms_context": true,
-    "comms_batching": true
+    "comms_batching": true,
+    "ambience": true,
+    "buildings": true,
+    "cost_rules": true,
+    "skip_idle": true,
+    "thinking_on_demand": true
   },
   "governor": {
     "max_active_tasks": 3,
@@ -94,13 +100,46 @@
     "designer": {
       "thinking": true
     },
-    "_help": "roles: director consult officer designer hq gm npc ambient compress coder. e.g. \"hq\": {\"provider\": \"openrouter\", \"model\": \"...\"}"
+    "_help": "roles: director (orders/escalations, thinking) director_fast (quiet follow-ups) consult officer designer ambience hq gm npc compress coder. e.g. \"hq\": {\"provider\": \"openrouter\", \"model\": \"...\"}",
+    "director_fast": {
+      "thinking": false
+    },
+    "ambience": {
+      "thinking": false
+    }
   },
   "admins": [],
-  "world_db": "world_v008.db",
+  "world_db": "world_v009.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v008.bat"
+  "start_bat": "start_v009.bat",
+  "map_culture": {
+    "altis": "christian",
+    "stratis": "christian",
+    "malden": "christian",
+    "tanoa": "christian",
+    "enoch": "christian",
+    "takistan": "muslim",
+    "zargabad": "muslim",
+    "kunduz": "muslim",
+    "lythium": "muslim",
+    "fallujah": "muslim",
+    "default": "none"
+  },
+  "ambience": {
+    "max_calls_per_30min": 4,
+    "area_cooldown_s": 600,
+    "max_objects": 160,
+    "survey_radius": 250,
+    "max_tokens": 700,
+    "culture_min_gap_s": 1200
+  },
+  "order_cost_soft_usd": 0.02,
+  "order_cost_hard_usd": 0.045,
+  "skill_fail_limit": 1,
+  "idle_recheck_s": 180,
+  "followup_rounds": 2,
+  "wishlist_path": "wishlist.json"
 }

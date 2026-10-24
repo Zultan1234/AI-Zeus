@@ -36,6 +36,22 @@ FAMILY = {
 }
 # Families (or ideas) that built-in tools already cover - creating a skill for them is refused.
 BUILTIN_COVERAGE = [
+    # V009 default library (checked first; matched on the skill NAME only - V008 matched the purpose text and sent
+    # pylons to change_arsenal, curator to attach_object and the clock to radio)
+    (r"\b(pylon|pylons|hardpoint|hardpoints|loadout pylons)\b", "set_pylons", "set_pylons(vehicle, loadout)"),
+    (r"\b(time|clock|night|daytime|date|weather|rain|fog|overcast)\b", "set_environment",
+     "set_environment(hour, minute, overcast, rain, fog)"),
+    (r"\b(stamina|fatigue|heal|revive|respawn|curator|zeus)\b", "player_state", "player_state(player, action)"),
+    (r"\b(arsenal|supply box|ammo box|crate)\b", "arsenal_box", "arsenal_box(location, kind)"),
+    (r"\b(hostage|hostages|captive|prisoner)\b", "hostage_situation", "hostage_situation(building, hostage, name, guards)"),
+    (r"\b(intel|documents|laptop)\b", "place_intel", "place_intel(location, item, text, reveals)"),
+    (r"\b(barracks|garrison building)\b", "garrison_building / find_building", "garrison_building(building, side, what, count)"),
+    (r"\b(ambience|ambient|decor|decorate|decoration|props|tyres|tires|checkpoint|roadblock)\b",
+     "ambience / place_composition", "ambience(area, intent, level) or place_composition(template, at)"),
+    (r"\b(sound|sounds|music|song|alarm|siren|prayer|bells)\b", "sound", "sound(kind, location)"),
+    (r"\b(animation|animations|sit|sitting|idle)\b", "ambient_anim", "ambient_anim(target, style)"),
+    (r"\b(board|embark|get in)\b", "civilian_order", "civilian_order(npc, order, vehicle, player)"),
+    (r"\b(interaction|interact|hold action)\b", "hold_action", "hold_action(target, title, kind)"),
     (r"\b(chat|talk|say|message|announce|radio|brief|inform|tell|notify|hint|broadcast|narrate)\b", "radio / gm_say / npc_say",
      "radio(message), gm_say(message, display), npc_say(npc, message)"),
     (r"\b(civilian|civilians|person|people|garrison|place units|station|occupy|populate)\b", "place_units",
@@ -61,7 +77,8 @@ verification: technical checks, objects with "check" in groups_spawned{min,max},
 vehicles_spawned{min,max}, waypoints_assigned{min_per_group}, spawn_hidden, spawn_min_player_distance{value},
 objective_updated, output_present{key}. Values may be "input.<name>".
 Expression values are JSON strings: "'SAD'" is an SQF string literal, "60" a number, "input.side" a parameter.
-Valid JSON only - no comments, no trailing commas."""
+Valid JSON only - no comments, no trailing commas.
+Never call send_message (messaging is not part of skills). Every skill must call at least one primitive."""
 
 DSL_REFERENCE = """SKILL DSL v1
 {"dsl_version":"1","steps":[ statements ]}
@@ -101,7 +118,7 @@ def check_request(req: dict, library: SkillLibrary) -> dict | None:
         if not NAME_RE.match(str(p.get("name", ""))) or p.get("type") not in PARAM_TYPES:
             return {"ok": False, "reason": "BAD_PARAMETER",
                     "message": f"parameter {p} needs a snake_case name and a type in {sorted(PARAM_TYPES)}"}
-    text = (name.replace("_", " ") + " " + purpose).lower()
+    text = name.replace("_", " ").lower()                 # V009: the NAME decides (purpose text caused false matches)
     for pat, tool, sig in BUILTIN_COVERAGE:
         if re.search(pat, text):
             return {"ok": False, "reason": "BUILTIN_EXISTS", "use": tool,
