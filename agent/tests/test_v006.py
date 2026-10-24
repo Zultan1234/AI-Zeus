@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v009 as z  # noqa: E402
+import zeus_v009b as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus5.library import SkillLibrary  # noqa: E402
 from zeus5.seeds import seed_library  # noqa: E402
@@ -138,29 +138,29 @@ class Harness:
         self.mission.stop_flag = True
 
 
-# ===================================================================== 1. API key from start_v009.bat only
+# ===================================================================== 1. API key from start_v009b.bat only
 class TestApiKey(unittest.TestCase):
     def test_key_read_from_own_start_bat(self):
         d = Path(tempfile.mkdtemp())
-        (d / "start_v009.bat").write_text('@echo off\r\nset "DEEPSEEK_API_KEY=sk-test-123456"\r\npython zeus_v009.py\r\n')
+        (d / "start_v009b.bat").write_text('@echo off\r\nset "DEEPSEEK_API_KEY=sk-test-123456"\r\npython zeus_v009b.py\r\n')
         old_root, old_env = rt.ROOT, os.environ.pop("DEEPSEEK_API_KEY", None)
         try:
             rt.ROOT = d
             key, src = rt.load_api_key(rt.load_config(d / "none.json"))
             self.assertEqual(key, "sk-test-123456")
-            self.assertIn("start_v009.bat", src)
+            self.assertIn("start_v009b.bat", src)
         finally:
             rt.ROOT = old_root
             if old_env:
                 os.environ["DEEPSEEK_API_KEY"] = old_env
 
     def test_no_external_key_files(self):
-        self.assertEqual(rt.DEFAULT_CONFIG["api_key_fallback_files"], ["start_v009.bat"])
+        self.assertEqual(rt.DEFAULT_CONFIG["api_key_fallback_files"], ["start_v009b.bat"])
         self.assertNotIn("Agent_V2", json.dumps(json.loads((ROOT / "config.json").read_text())))
 
     def test_placeholder_is_not_a_key(self):
         d = Path(tempfile.mkdtemp())
-        (d / "start_v009.bat").write_text('set "DEEPSEEK_API_KEY=PASTE-YOUR-KEY-HERE"\r\n')
+        (d / "start_v009b.bat").write_text('set "DEEPSEEK_API_KEY=PASTE-YOUR-KEY-HERE"\r\n')
         old_root, old_env = rt.ROOT, os.environ.pop("DEEPSEEK_API_KEY", None)
         try:
             rt.ROOT = d

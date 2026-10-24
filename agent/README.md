@@ -1,19 +1,34 @@
-# AI Zeus V009
+# AI Zeus V009b
 
 An AI game master for Arma 3. V009 is V008 plus the notes from the V008 playtest (6/10: the enemy layout was
-good, but locations and immersion were weak). It pairs with the mission **AI_ZEUS_TEST_ALTIS_V009**.
+good, but locations and immersion were weak). It pairs with the mission **AI_ZEUS_TEST_ALTIS_V009b**.
+
+
+## V009b: no more alt-tab (the @AIZeus mod)
+The playtests showed it wasn't the console. Arma did not see the agent's new command files while the game had
+focus ("mission did not read the command"). V009b adds a tiny Arma extension, **@AIZeus** (`aizeus_x64.dll`),
+that reads the commands with normal Windows file access instead.
+1. Arma 3 Launcher -> MODS -> More (...) -> Add local mod -> pick the **@AIZeus** folder (`Agents\@AIZeus`, next to the agent folders). Tick it.
+2. BattlEye **off** (it blocks unsigned extensions). Keep `-filePatching`.
+3. Host **AI_ZEUS_TEST_ALTIS_V009b**, then start **start_v009b.bat** (or the background version).
+4. The console should say `bridge: @AIZeus extension`. If it says `bridge: mission files`, the mod isn't loaded.
+   Everything still works the old way then (with the alt-tab problem).
+
+Only the host needs the mod. Players joining mid-game don't, and they get the hold actions, sounds and everything
+else as before. Commands go to `%LOCALAPPDATA%\AIZeus\bridge`. Until the mission says which way it reads, the agent
+writes each command to both places; the mission only ever reads one of them, so nothing runs twice.
 
 ## How to run
 
-1. Put your key(s) in **start_v009.bat** (only `DEEPSEEK_API_KEY` is required).
-2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V009** on Altis.
-3. Double-click **start_v009.bat**, wait for `mission connected`, then type orders in the console.
+1. Put your key(s) in **start_v009b.bat** (only `DEEPSEEK_API_KEY` is required).
+2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V009b** on Altis.
+3. Double-click **start_v009b.bat**, wait for `mission connected`, then type orders in the console.
    Console orders are **god mode**: carried out literally, never blocked by the pacing limits.
 
-**Background mode (nothing to keep in front, no alt-tab):** double-click **start_v009_background.bat** instead.
+**Background mode (nothing to keep in front, no alt-tab):** double-click **start_v009b_background.bat** instead.
 The AI runs with no window and keeps answering chat while you play. Open **zeus_console.bat** to type orders:
 it opens a live log window, and what you type is passed on through `orders_inbox.txt`. It's a separate program,
-so clicking it or leaving it can never freeze the AI. **stop_v009.bat** shuts it down. If it ever doesn't start,
+so clicking it or leaving it can never freeze the AI. **stop_v009b.bat** shuts it down. If it ever doesn't start,
 see `logs\crash.log`. Only one AI Zeus should run at a time; it warns if it finds another.
 
 `run_tests.bat` runs the offline tests (123). New console commands: `/wishlist` (what the AI couldn't do)
@@ -48,7 +63,7 @@ New in V009:
 
 ## Files
 
-- `zeus_v009.py`: agents, tools and app.
+- `zeus_v009b.py`: agents, tools and app.
 - `zeus9\`:
   - `tools9.py`: buildings, hostages, intel, hold actions, compositions, default library.
   - `ambience.py`: the officer and the culture-sound timing.

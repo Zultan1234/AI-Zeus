@@ -99,7 +99,7 @@ from zeus9.ambience import AmbienceOfficer  # noqa: E402
 from zeus9.budget import OrderCost, Wishlist, fingerprint  # noqa: E402
 from zeus9.tools9 import META9, OBSERVE9, T9, Tools9  # noqa: E402
 
-VERSION = "V009"
+VERSION = "V009b"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -2041,7 +2041,8 @@ class ChatAgent(threading.Thread):
 CHUNKED = re.compile(r"^(AIZEUS_(?:WORLD|STATE|TERRAIN|ASSETS|TENSION))\s+(\d+)\s+(\d+)\s(.*)$")
 AIZ_CHUNK = re.compile(r"^(AIZ5_(?:RES|EVT)|AIZ3_(?:ACT|SNAP|EVT))\s+(\S+)\s+(\d+)\s+(\d+)\s(.*)$")
 MARK_RE = re.compile(r"^AIZ5_(BEGIN|END|DONE)\s+(\d+)")
-HB_RE = re.compile(r"^AIZ5_(?:HB|READY)\s+(\d+)")
+HB_RE = re.compile(r"^AIZ5_(?:HB|READY)\s+(\d+)(?:\s+(dll|files))?")
+BRIDGE_RE = re.compile(r"^AIZ5_BRIDGE\s+(dll|files)\s*(.*)$")
 CHAT_RE = re.compile(r"^AIZEUS_CHAT\s+(.*?)\|(.*?)(?:\|(\d+))?(?:\|(\d+))?(?:\|(\d+))?$")
 # V008: Arma's automatic radio protocol must never reach HQ ("Injured", "Contact - infantry - 100m - Left", "2 - Regroup")
 CALLOUT_RE = re.compile(
@@ -2170,9 +2171,24 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
     if m:
         bridge.on_marker(m.group(1), int(m.group(2)))
         return
+    if line.startswith("AIZ5_DIAG "):
+        cprint("system", "mission: " + line[10:][:200])
+        return
+    if line.startswith("AIZ_EXTLOG "):
+        cprint("warn", "Arma about the extension: " + line[11:][:200])
+        return
+    m = BRIDGE_RE.match(line)
+    if m:
+        bridge.set_mode(m.group(1))
+        cprint("system", "bridge: @AIZeus extension (works while Arma has focus) - " + m.group(2) if m.group(1) == "dll" else
+               "bridge: mission files - the @AIZeus extension did NOT load: " + m.group(2))
+        return
     m = HB_RE.match(line)
     if m:
-        bridge.resync(int(m.group(1)))
+        changed = m.group(2) and bridge.mode != m.group(2)
+        bridge.resync(int(m.group(1)), m.group(2))
+        if changed:
+            cprint("system", f"bridge mode: {m.group(2)}")
         return
     m = CHAT_RE.match(line)
     if m:
@@ -2196,6 +2212,11 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
         return
     if SCRIPT_ERR.match(line) or line.startswith(("AIZEUS_ACT", "AIZEUS_ERROR", "AIZEUS: ")):
         bridge.on_line(line)
+    if SCRIPT_ERR.match(line) and line.startswith(("Error in expression", "File ")):     # V009b: show Arma script errors
+        key = line[:120]
+        if time.time() - last_chat.get(("err", key), 0) > 60:
+            last_chat[("err", key)] = time.time()
+            cprint("warn", "Arma script error: " + line[:220])
     if line.startswith("AIZEUS_ACT "):
         cprint("game", line[11:])
 
@@ -2337,6 +2358,27 @@ def boost_process() -> str:
     return ", ".join(msgs)
 
 
+def bridge_report(bridge) -> str:
+    """V009b: what the extension side looks like - is the mission polling, are commands piling up?"""
+    d = getattr(bridge, "dll_dir", None)
+    if d is None:
+        return ""
+    out = []
+    try:
+        pend = [f for f in d.glob("c_*.sqf")]
+        old = [f for f in pend if time.time() - f.stat().st_mtime > 6]
+        out.append(f"ext folder: {len(pend)} waiting" + (f" ({len(old)} older than 6 s - NOT being read)" if old else ""))
+        lg = d / "aizeus_ext.log"
+        if lg.exists():
+            last = lg.read_text(errors="replace").strip().splitlines()[-1:]
+            out.append(f"ext log: {last[0] if last else '-'}")
+        else:
+            out.append("ext log: none (the extension has never run)")
+    except OSError:
+        pass
+    return " | ".join(out)
+
+
 def heartbeat(ctx, every=30):
     """One line every 30 s in the log file only: shows whether the agent kept running while Arma had focus."""
     bridge, trace = ctx["bridge"], ctx["trace"]
@@ -2346,8 +2388,13 @@ def heartbeat(ctx, every=30):
             ts = trace.summary()
             age = int(time.time() - bridge.heartbeat_at) if bridge.heartbeat_at else -1
             reg = ctx.get("registry")
-            rt.cprint("hb", f"alive | mission heartbeat {age} s ago | calls {ts['total_calls']} | ${ts['total_cost_usd']:.3f}"
-                            + (f" | registry {reg.counts()}" if reg is not None else ""))
+            rt.cprint("hb", f"alive | mission heartbeat {age} s ago | bridge {bridge.mode or '?'} | calls {ts['total_calls']} | "
+                            f"${ts['total_cost_usd']:.3f}" + (f" | registry {reg.counts()}" if reg is not None else "")
+                            + (" | " + bridge_report(bridge) if bridge_report(bridge) else ""))
+            if age < 0 and time.time() - ctx.get("_t0", time.time()) > 40 and not ctx.get("_warned_hb"):
+                ctx["_warned_hb"] = True
+                rt.cprint("warn", "NO mission heartbeat yet: the mission's command importer is not running (chat can still "
+                                  "arrive). Check the Arma .rpt for errors near 'AIZ5'. " + bridge_report(bridge))
         except Exception:
             pass
         try:
@@ -2363,7 +2410,7 @@ PID_PATH = ROOT / "zeus.pid"
 
 
 def inbox_reader(console, every=0.5):
-    """V009 background mode: anything written to orders_inbox.txt (by zeus_console.bat, order.bat or stop_v009.bat)
+    """V009 background mode: anything written to orders_inbox.txt (by zeus_console.bat, order.bat or stop_v009b.bat)
     is handled exactly like a line typed in the console. Typing happens in ANOTHER window/process, so the agent
     itself never waits on a console."""
     try:
@@ -2414,7 +2461,7 @@ def write_pid() -> str:
     try:
         old = int(PID_PATH.read_text().strip())
         if old != os.getpid() and _pid_alive(old):
-            note = (f"ANOTHER AI Zeus seems to be running (pid {old}) - stop it (stop_v009.bat) or players get double replies")
+            note = (f"ANOTHER AI Zeus seems to be running (pid {old}) - stop it (stop_v009b.bat) or players get double replies")
     except (OSError, ValueError):
         pass
     try:
@@ -2426,17 +2473,18 @@ def write_pid() -> str:
 
 def run_app(cfg):
     status = zconsole.install(rt, cfg.get("log_dir"))
-    keys = load_keys(ROOT, cfg.get("start_bat", "start_v009.bat"), rt._SECRETS)
+    keys = load_keys(ROOT, cfg.get("start_bat", "start_v009b.bat"), rt._SECRETS)
     router = Router(cfg, keys, rt._SECRETS, cprint)
     if not keys.get("DEEPSEEK_API_KEY") and not keys.get("OPENROUTER_API_KEY"):
-        print("No API key: put it in start_v009.bat  (set \"DEEPSEEK_API_KEY=...\")")
+        print("No API key: put it in start_v009b.bat  (set \"DEEPSEEK_API_KEY=...\")")
         sys.exit(1)
-    cprint("system", "keys: " + ", ".join(k for k in keys if k.endswith("_KEY")) + " (from start_v009.bat / environment)")
+    cprint("system", "keys: " + ", ".join(k for k in keys if k.endswith("_KEY")) + " (from start_v009b.bat / environment)")
     for ln in router.describe():
         cprint("system", f"model {ln}")
     cprint("system", status)
     cprint("system", boost_process())
     ctx = build(cfg, router)
+    ctx["_t0"] = time.time()
     lines: queue.Queue = queue.Queue()
     RptTail(cfg["rpt_dir"], lines).start()
     director, chat, bridge, world = ctx["director"], ctx["chat"], ctx["bridge"], ctx["state"]
@@ -2490,7 +2538,7 @@ def run_app(cfg):
                         print(HELP)
                     elif cmd == "status":
                         ts = ctx["trace"].summary()
-                        cprint("system", f"bridge {'alive' if bridge.alive() else 'DOWN'} | players {world.state.get('playerCount', '?')} | "
+                        cprint("system", f"bridge {'alive' if bridge.alive() else 'DOWN'} ({bridge.mode or 'mode unknown'}) | players {world.state.get('playerCount', '?')} | "
                                          f"cost ${ts['total_cost_usd']:.4f} ({ts['total_calls']} calls, {ts['elapsed_min']} min)")
                     elif cmd == "orders":
                         for o in ctx["memory"].open_orders():
@@ -2535,7 +2583,7 @@ def run_app(cfg):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="AI Zeus V009")
+    ap = argparse.ArgumentParser(description="AI Zeus V009b")
     ap.add_argument("--check-config", action="store_true")
     ap.add_argument("--auto", action="store_true")
     ap.add_argument("--background", action="store_true", help="no console window: orders via zeus_console.bat / in-game @zeus")
@@ -2546,8 +2594,8 @@ def main():
     if a.background:
         cfg["background"] = True
     if a.check_config:
-        keys = load_keys(ROOT, cfg.get("start_bat", "start_v009.bat"))
-        key, src = (keys.get("DEEPSEEK_API_KEY"), "start_v009.bat / environment") if keys else (None, "")
+        keys = load_keys(ROOT, cfg.get("start_bat", "start_v009b.bat"))
+        key, src = (keys.get("DEEPSEEK_API_KEY"), "start_v009b.bat / environment") if keys else (None, "")
         for ln in Router(cfg, keys).describe():
             print("model", ln)
         print(json.dumps({k: cfg[k] for k in ("mission_dir", "rpt_dir", "features", "temperatures")}, indent=2))

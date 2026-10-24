@@ -1,24 +1,18 @@
-# AI Zeus V009
+# AI Zeus V009b
 
 *Built 24 October 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- Buildings first: find_building and garrison_building; bases are refused in open fields.
-- Ambience officer: decorates an area within limits.
-- Hostages with hold-space to free them; intel on tables; space-bar actions.
-- More built-in tools (pylons, time and weather, heal/revive, arsenal box, civilian orders).
-- Cost rules: an expensive order is told "over budget" or dropped to a wishlist; thinking only for new orders.
-- Background mode with a separate console window.
+- First DLL bridge (the @AIZeus mod): commands are read with normal Windows file access, because Arma does not see new files while it has focus.
 
 ## What the playtest found
 
-- Short connection tests only.
-- Replies still arrived only after alt-tabbing out of Arma.
+- Six short test runs (1-7 min) of the new bridge.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v009.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v009b.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

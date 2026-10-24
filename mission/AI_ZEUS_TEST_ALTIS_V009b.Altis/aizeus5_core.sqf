@@ -173,23 +173,46 @@ AIZ5_fnc_findVehicles = {
 
 // ---------------------------------------------------------------- importer
 AIZ5_fnc_startImporter = {
+    // V009b: with the @AIZeus mod loaded, commands are read through the aizeus extension (plain Windows file
+    // access, works while Arma has focus). Without the mod: the V5 file importer below, as before.
+    diag_log "AIZ5_DIAG importer starting - calling the @AIZeus extension";
+    private _init = "aizeus" callExtension "init";
+    diag_log format ["AIZ5_DIAG extension init answered: '%1'", _init];
+    AIZ5_dll = (_init select [0, 3]) isEqualTo "OK|";
+    AIZ5_bridgeMode = if (AIZ5_dll) then {"dll"} else {"files"};
     AIZ5_seq = 1;
-    while { (preprocessFileLineNumbers (AIZ5_dir + "c_" + (str AIZ5_seq) + ".sqf")) isNotEqualTo "" } do { AIZ5_seq = AIZ5_seq + 1 };
+    if (!AIZ5_dll) then {
+        while { (preprocessFileLineNumbers (AIZ5_dir + "c_" + (str AIZ5_seq) + ".sqf")) isNotEqualTo "" } do { AIZ5_seq = AIZ5_seq + 1 };
+    };
     AIZ5_nextPoll = 0;
     AIZ5_nextHb = 0;
-    diag_log format ["AIZ5_READY %1", AIZ5_seq];
-    addMissionEventHandler ["EachFrame", {
+    diag_log format ["AIZ5_BRIDGE %1 %2", AIZ5_bridgeMode, if (AIZ5_dll) then { _init select [3] } else {
+        format ["extension answered '%1' (version '%2') - is @AIZeus loaded and BattlEye OFF?", _init, "aizeus" callExtension "version"] }];
+    diag_log format ["AIZ5_READY %1 %2", AIZ5_seq, AIZ5_bridgeMode];
+    diag_log "AIZ5_DIAG installing the EachFrame poller";
+    AIZ5_importerEH = addMissionEventHandler ["EachFrame", {
         if (diag_tickTime < AIZ5_nextPoll) exitWith {};
         AIZ5_nextPoll = diag_tickTime + 0.2;
         if (diag_tickTime > AIZ5_nextHb) then {
             AIZ5_nextHb = diag_tickTime + 10;
-            diag_log format ["AIZ5_HB %1", AIZ5_seq];
+            diag_log format ["AIZ5_HB %1 %2", AIZ5_seq, AIZ5_bridgeMode];
         };
+        if (isNil "AIZ5_firstPoll") then { AIZ5_firstPoll = true; diag_log format ["AIZ5_DIAG first poll (%1 mode)", AIZ5_bridgeMode] };
         for "_k" from 1 to 4 do {
-            private _code = preprocessFileLineNumbers (AIZ5_dir + "c_" + (str AIZ5_seq) + ".sqf");
-            if (_code isEqualTo "") exitWith {};
             private _n = AIZ5_seq;
-            AIZ5_seq = AIZ5_seq + 1;
+            private _code = "";
+            if (AIZ5_dll) then {
+                _n = parseNumber ("aizeus" callExtension format ["next|%1", AIZ5_seq]);
+                if (_n >= 0) then {
+                    private _c = parseNumber ("aizeus" callExtension format ["chunks|%1", _n]);
+                    for "_i" from 0 to (_c - 1) do { _code = _code + ("aizeus" callExtension format ["chunk|%1", _i]) };
+                    "aizeus" callExtension format ["done|%1", _n];
+                };
+            } else {
+                _code = preprocessFileLineNumbers (AIZ5_dir + "c_" + (str AIZ5_seq) + ".sqf");
+            };
+            if (_n < 0 || {_code isEqualTo ""}) exitWith { if (_n >= 0 && {AIZ5_dll}) then { AIZ5_seq = _n + 1 } };
+            AIZ5_seq = _n + 1;
             diag_log format ["AIZ5_BEGIN %1", _n];
             call compile _code;
             diag_log format ["AIZ5_END %1", _n];

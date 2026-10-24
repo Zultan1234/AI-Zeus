@@ -35,9 +35,9 @@ DEFAULT_CONFIG = {
     "skill_repair_attempts": 1, "auto_repair_on_engine_failure": True,
     "max_units_per_action": 16, "duplicate_window_s": 90, "order_ttl_min": 45,
     "api_key_env": "DEEPSEEK_API_KEY",
-    # V006: the key lives ONLY in this agent folder (start_v009.bat) - no external files
-    "api_key_fallback_files": ["start_v009.bat"],
-    "start_bat": "start_v009.bat",
+    # V006: the key lives ONLY in this agent folder (start_v009b.bat) - no external files
+    "api_key_fallback_files": ["start_v009b.bat"],
+    "start_bat": "start_v009b.bat",
     # ---- V008
     "models": {"default": {"provider": "deepseek", "model": "deepseek-flash", "thinking": False},
                "director": {"thinking": True}, "designer": {"thinking": True},
@@ -51,7 +51,7 @@ DEFAULT_CONFIG = {
     "order_cost_soft_usd": 0.02, "order_cost_hard_usd": 0.045, "skill_fail_limit": 1,
     "idle_recheck_s": 180, "followup_rounds": 2, "wishlist_path": "wishlist.json",
     "admins": [],
-    "world_db": "world_v009.db", "keep_world": False, "livesync_every_s": 10,
+    "world_db": "world_v009b.db", "keep_world": False, "livesync_every_s": 10,
     "comms_ctx_max_tokens": 3000, "batch_window_s": 2.5, "obs_max_chars": 7000,
     # ---- V006
     "officer_model": "deepseek-flash", "designer_model": "deepseek-flash",
@@ -258,15 +258,37 @@ class RptTail(threading.Thread):
                 line = line[1:-1].replace('""', '"')
             if line.startswith(("AIZ", "Error", "File ")):
                 self.out.put(line)
+            elif "xtension" in line and ("aizeus" in line.lower() or "allExtension" in line):
+                self.out.put("AIZ_EXTLOG " + line)          # V009b: Arma's own message about loading the DLL
 
 
 # =====================================================================
 # FAST BRIDGE (mission 004 importer: polled every 0.2 s, executed unscheduled)
 # =====================================================================
+def default_dll_dir():
+    """V009b: the folder the @AIZeus extension reads (%LOCALAPPDATA%\\AIZeus\\bridge)."""
+    base = os.environ.get("AIZEUS_BRIDGE_DIR")
+    if base:
+        return Path(base)
+    la = os.environ.get("LOCALAPPDATA")
+    return Path(la) / "AIZeus" / "bridge" if la else None
+
+
 class Bridge:
-    def __init__(self, mission_dir, timeout=8.0):
+    """V009b: commands go to <mission>\\aizeus5 (V5 file importer) and/or the @AIZeus extension folder.
+    Until the mission says which one it reads (AIZ5_BRIDGE / AIZ5_HB ... dll|files), every command is written to
+    both; the mission only ever reads one of them, so nothing runs twice."""
+
+    def __init__(self, mission_dir, timeout=8.0, dll_dir="auto"):
         self.dir = Path(mission_dir) / "aizeus5"
         self.dir.mkdir(parents=True, exist_ok=True)
+        self.dll_dir = default_dll_dir() if dll_dir == "auto" else (Path(dll_dir) if dll_dir else None)
+        if self.dll_dir is not None:
+            try:
+                self.dll_dir.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                self.dll_dir = None
+        self.mode = None                     # None = unknown (write both) | "dll" | "files"
         self.timeout = timeout
         self._lock = threading.Lock()
         self._cv = threading.Condition(self._lock)
@@ -279,7 +301,8 @@ class Bridge:
 
     def _next_n(self):
         hi = 0
-        for f in self.dir.glob("c_*.sqf"):
+        dirs = [self.dir] + ([self.dll_dir] if self.dll_dir is not None else [])
+        for f in [f for d in dirs for f in d.glob("c_*.sqf")]:
             m = re.match(r"c_(\d+)\.sqf$", f.name)
             if m:
                 hi = max(hi, int(m.group(1)))
@@ -288,11 +311,37 @@ class Bridge:
     def alive(self, max_age=25):
         return time.time() - self.heartbeat_at < max_age
 
-    def resync(self, engine_expects: int):
+    def resync(self, engine_expects: int, mode: str | None = None):
         with self._lock:
             if engine_expects > self._n:
                 self._n = engine_expects
             self.heartbeat_at = time.time()
+        if mode:
+            self.set_mode(mode)
+
+    def set_mode(self, mode: str) -> bool:
+        """Returns True if the mode changed."""
+        mode = "dll" if mode == "dll" else "files"
+        if mode == "dll" and self.dll_dir is None:
+            mode = "files"
+        with self._lock:
+            if mode == self.mode:
+                return False
+            self.mode = mode
+        if mode == "files" and self.dll_dir is not None:      # nobody reads the extension folder: keep it clean
+            for f in self.dll_dir.glob("c_*.sqf"):
+                try:
+                    f.unlink()
+                except OSError:
+                    pass
+        return True
+
+    def targets(self):
+        if self.mode == "dll":
+            return [self.dll_dir]
+        if self.mode == "files" or self.dll_dir is None:
+            return [self.dir]
+        return [self.dir, self.dll_dir]
 
     def send(self, code: str, label: str = "", spawn: bool = False) -> int:
         with self._lock:
@@ -300,9 +349,10 @@ class Bridge:
             self._n += 1
             self.batches[n] = {"lines": [], "end": False, "done": not spawn, "spawn": spawn, "label": label, "active": False}
         body = f"// {label}\n" + (f"[] spawn {{\n{code}\n    diag_log \"AIZ5_DONE {n}\";\n}};\n" if spawn else code + "\n")
-        tmp = self.dir / f".c_{n}.tmp"
-        tmp.write_text(body, encoding="utf-8")
-        os.replace(tmp, self.dir / f"c_{n}.sqf")
+        for d in self.targets():
+            tmp = d / f".c_{n}.tmp"
+            tmp.write_text(body, encoding="utf-8")
+            os.replace(tmp, d / f"c_{n}.sqf")
         return n
 
     def on_marker(self, kind, n):
