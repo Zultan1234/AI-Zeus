@@ -183,6 +183,7 @@ AIZ9_fnc_actionDone = {
                 _h setUnitPos "UP";
             };
             if (!isNull _caller) then { [_o] joinSilent (group _caller) };
+            if (!isNil "AIZ10_fnc_onFreed") then { [_o, _caller] call AIZ10_fnc_onFreed };     // V010: boards vehicles with you
             ["hostage_freed", createHashMapFromArray [["key", _key], ["name", _o getVariable ["AIZ5_name", name _o]], ["by", _who],
                 ["pos", [getPosATL _o] call AIZ9_fnc_xy]]] call AIZ5_fnc_event;
             [format ["%1 is free and now follows %2 (command them like a squad member: get in vehicles with you).",
@@ -260,12 +261,15 @@ AIZ9_fnc_hostage = {
     _h setVariable ["AIZ9_hostage", true];
     AIZ5_npcs pushBack _h;
     private _hkey = [_h, "N"] call AIZ5_fnc_key;
-    [_h, format ["Free %1", _name], "free", 5] call AIZ9_fnc_addHold;
+    [_h, format ["Free %1 (hostage)", _name], "free", 5] call AIZ9_fnc_addHold;
     private _g = createHashMap;
     if (_guards isNotEqualTo []) then { _g = [_bkey, _sideName, _guards, true] call AIZ9_fnc_garrisonBuilding };
     { _x addCuratorEditableObjects [[_h], true] } forEach allCurators;
+    // V010: make the hostage obvious (blindfold, task + marker, calls for help, hint up close)
+    private _mk = if (isNil "AIZ10_fnc_hostageMark") then { createHashMap } else { [_h, _b, _kind] call AIZ10_fnc_hostageMark };
     createHashMapFromArray [["ok", true], ["hostage", _hkey], ["name", _name], ["building", _bkey],
-        ["guards", _g getOrDefault ["group", ""]], ["guardUnits", _g getOrDefault ["units", 0]], ["pos", [_hp] call AIZ9_fnc_xy]]
+        ["guards", _g getOrDefault ["group", ""]], ["guardUnits", _g getOrDefault ["units", 0]], ["pos", [_hp] call AIZ9_fnc_xy],
+        ["task", _mk getOrDefault ["task", ""]], ["description", _mk getOrDefault ["description", ""]]]
 };
 
 // ------------------------------------------------------------------ intel items
@@ -415,7 +419,11 @@ AIZ9_fnc_composition = {
     private _sub = createHashMapFromArray [
         ["%FLAG", switch (_side) do { case east: {"Flag_CSAT_F"}; case independent: {"Flag_AAF_F"}; default {"Flag_NATO_F"} }],
         ["%BOX", switch (_side) do { case east: {"Box_East_Ammo_F"}; case independent: {"Box_IND_Ammo_F"}; default {"Box_NATO_Ammo_F"} }],
-        ["%NET", switch (_side) do { case east: {"CamoNet_OPFOR_open_F"}; case independent: {"CamoNet_INDP_open_F"}; default {"CamoNet_BLUFOR_open_F"} }]];
+        ["%NET", switch (_side) do { case east: {"CamoNet_OPFOR_open_F"}; case independent: {"CamoNet_INDP_open_F"}; default {"CamoNet_BLUFOR_open_F"} }],
+        // V010 templates
+        ["%MORTAR", switch (_side) do { case east: {"O_Mortar_01_F"}; case independent: {"I_Mortar_01_F"}; default {"B_Mortar_01_F"} }],
+        ["%AA", switch (_side) do { case east: {"O_static_AA_F"}; case independent: {"I_static_AA_F"}; default {"B_static_AA_F"} }],
+        ["%HMG", switch (_side) do { case east: {"O_HMG_01_high_F"}; case independent: {"I_HMG_01_high_F"}; default {"B_HMG_01_high_F"} }]];
     private _objs = []; private _table = objNull;
     private _cs = cos _dir; private _sn = sin _dir;
     {
@@ -686,16 +694,19 @@ AIZ9_fnc_civOrder = {
             if (isNull _v && {!isNull _pl} && {vehicle _pl != _pl}) then { _v = vehicle _pl };
             if (isNull _v) then { private _vs = [_u nearEntities [["Car", "Tank", "Air", "Ship"], 60], [_u], { _input0 distance _x }, "ASCEND"] call BIS_fnc_sortBy; if (_vs isNotEqualTo []) then { _v = _vs select 0 } };
             if (isNull _v) exitWith { _u setVariable ["AIZ9_err", "NO_VEHICLE_NEAR"] };
-            if ((_v emptyPositions "cargo") + (_v emptyPositions "gunner") < 1) exitWith { _u setVariable ["AIZ9_err", "VEHICLE_FULL"] };
-            if (_u distance _v < 12) then { [_u, _v] remoteExec ["moveInCargo", _u] } else {
+            // V010: every free passenger seat (cargo, FFV and other turrets) - the old cargo-only count missed turret seats
+            if (([_v] call AIZ10_fnc_freeSeats) isEqualTo []) exitWith { _u setVariable ["AIZ9_err", "VEHICLE_FULL"] };
+            _u allowGetIn true;
+            if (_u distance _v < 12) then { [_u, _v] call AIZ10_fnc_seatNow } else {
                 [_u, _v] remoteExec ["assignAsCargo", _u]; [[_u], true] remoteExec ["orderGetIn", _u];
             };
         };
-        case "get_out": { [_u] remoteExec ["unassignVehicle", _u]; [_u] remoteExec ["moveOut", _u] };
+        case "get_out": { _u setVariable ["AIZ10_escort", objNull, true]; [_u] remoteExec ["unassignVehicle", _u]; [_u] remoteExec ["moveOut", _u] };
         case "join": { if (!isNull _pl) then { [_u] joinSilent (group _pl); _u setCaptive true } };
-        case "stay": { doStop _u; if (!isNull _pl && {group _u == group _pl}) then { [_u] joinSilent (createGroup [civilian, true]) } };
+        case "stay": { _u setVariable ["AIZ10_escort", objNull, true]; doStop _u; if (!isNull _pl && {group _u == group _pl}) then { [_u] joinSilent (createGroup [civilian, true]) } };
         default {
             if (isNull _pl) exitWith {};
+            if (!isNil "AIZ10_fnc_escort") exitWith { [_u, _pl] call AIZ10_fnc_escort };     // V010: boards vehicles with you
             _u setVariable ["AIZ9_follow", true];
             [_u, _pl] spawn {
                 params ["_u", "_pl"];

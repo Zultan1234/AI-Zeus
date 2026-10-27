@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V009b.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V010.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v009b.db",
+  "db_path": "zeus_v010.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -67,7 +67,11 @@
     "buildings": true,
     "cost_rules": true,
     "skip_idle": true,
-    "thinking_on_demand": true
+    "thinking_on_demand": true,
+    "action_rules": true,
+    "shortcut": true,
+    "tactics": true,
+    "auto_decorate": true
   },
   "governor": {
     "max_active_tasks": 3,
@@ -109,12 +113,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v009b.db",
+  "world_db": "world_v010.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v009b.bat",
+  "start_bat": "start_v010.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -134,12 +138,53 @@
     "max_objects": 160,
     "survey_radius": 250,
     "max_tokens": 700,
-    "culture_min_gap_s": 1200
+    "culture_min_gap_s": 1200,
+    "cleanup_far_m": 1500,
+    "cleanup_age_s": 1200
   },
   "order_cost_soft_usd": 0.02,
   "order_cost_hard_usd": 0.045,
   "skill_fail_limit": 1,
   "idle_recheck_s": 180,
   "followup_rounds": 2,
-  "wishlist_path": "wishlist.json"
+  "wishlist_path": "wishlist.json",
+  "arma_dir": "",
+  "_arma_dir_help": "Arma 3 game folder (where arma3_x64.exe is). Leave empty: found from the .rpt log / registry.",
+  "limits": {
+    "_help": "per player: every_s = minimum gap, busy_s = one at a time for that long, alive = vehicles from HQ alive at once, max_total = soldiers per player. Admins skip these.",
+    "vehicle": {
+      "every_s": 300,
+      "alive": 1,
+      "far_m": 1000
+    },
+    "crate": {
+      "every_s": 180
+    },
+    "resupply": {
+      "every_s": 180
+    },
+    "medic": {
+      "busy_s": 480
+    },
+    "engineers": {
+      "busy_s": 480
+    },
+    "transport": {
+      "busy_s": 600
+    },
+    "soldiers": {
+      "max_total": 4,
+      "every_s": 120
+    }
+  },
+  "tactics": {
+    "_help": "difficulty 0..1 = how often enemy groups use the clever behaviour (flank, hunt, creep, clear buildings). 0 = plain AI.",
+    "difficulty": 0.6,
+    "every_s": 12,
+    "min_task_s": 120,
+    "range_m": 1500,
+    "warn_gap_s": 120,
+    "recovery_s": 60,
+    "max_squad_damage": 0.55
+  }
 }

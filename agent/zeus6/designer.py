@@ -250,6 +250,26 @@ class PhaseRunner:
             ph["deployed"] = True
             self.deploy(ph)
 
+    def auto_decorate(self, ph):
+        """V010 decoration v2: every objective / stronghold gets a fitting, lived-in setting without being asked
+        (unless the phase already dresses that spot). Runs in the background; the ambience limits still apply."""
+        if not getattr(self, "decorate", True):
+            return
+        dressed = [e.get("pos") for e in ph["elements"] if e["type"] == "ambience"]
+        spots = []
+        for e in ph["elements"]:
+            if e["type"] in ("objective", "stronghold") and e.get("pos") not in dressed and e.get("pos") not in [s[0] for s in spots]:
+                who = e.get("side") or "enemy"
+                spots.append((e["pos"], f"{who} position at {e.get('name') or e['pos']} ({ph['name']}): occupied, lived-in, not cluttered"))
+        if not spots:
+            return
+
+        def run():
+            for pos, intent in spots[:2]:
+                r = self.tools.run("ambience", {"area": pos, "intent": intent, "level": 2}, "designer")
+                self.log("game", f"  auto-decorate {pos}: {str(r)[:120]}")
+        threading.Thread(target=run, daemon=True, name="auto-decorate").start()
+
     def deploy(self, ph) -> list:
         results = []
         secrets = "; ".join(self.plan.get("secrets") or []) if self.plan else ""
@@ -298,6 +318,7 @@ class PhaseRunner:
                 r = self.tools.run("gm_say", {"message": e["message"], "display": "hint"}, "designer")
             results.append(f"{ty}: {str(r)[:120]}")
             self.log("game", f"  plan {ph['name']} {ty}: {str(r)[:140]}")
+        self.auto_decorate(ph)
         if self.on_phase:
             self.on_phase(ph, results)
         return results

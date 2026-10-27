@@ -191,8 +191,14 @@ class Tools9:
             know = a.get("knowledge") or "who took him, how many guards there were, that he wants to go home"
             with self.state._lock:
                 self.state.npcs[hk] = {"name": nm, "persona": a.get("persona") or "frightened hostage", "knowledge": know}
+            look = r.get("description") or ""             # V010: blindfold, task + marker, calls for help
+            chat = self.ctx.get("chat")
+            if look and chat is not None and hasattr(chat, "push_voice"):
+                cs = self.cfg.get("hq_persona", {}).get("callsign", "HQ")
+                chat.push_voice("line", {"text": f"All units, {cs}. Hostage confirmed: {look.split(' Free them')[0]}. Task is on your map.",
+                                         "identity": "HQ"})
             if self.reg is not None:
-                desc = a.get("description") or f"{nm}, held hostage in {info.get('name') or 'a building'} ({bkey})"
+                desc = a.get("description") or look or f"{nm}, held hostage in {info.get('name') or 'a building'} ({bkey})"
                 self._register("character", hk, nm, desc, "hostage", "civilian", r["pos"], bkey)
                 self.reg.add_character(hk, nm, "hostage", a.get("persona") or "frightened hostage", know, pos=r["pos"])
                 self.reg.set_state(hk, "captive", source="code")
@@ -202,7 +208,9 @@ class Tools9:
             self._attach(who, npc=hk, group=r.get("guards") or None)
         return self._fmt(r, lambda r: f"hostage {r['name']} ({r['hostage']}) held in {bkey} at {r['pos']}"
                                       + (f", guards {r['guards']} ({r['guardUnits']})" if r.get("guards") else ", no guards")
-                                      + ". Players free him with hold-space; you get an event.")
+                                      + (f". Task '{r['task']}' on the players' map" if r.get("task") else "")
+                                      + ". Players free him with hold-space; he then follows the freeing player and boards vehicles "
+                                        "with him; you get events (hostage_freed, hostage_rescued, hostage_died).")
 
     def t_place_intel(self, a, who):
         loc = str(a["location"]).strip()

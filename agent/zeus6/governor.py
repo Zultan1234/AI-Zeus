@@ -15,7 +15,10 @@ import time
 
 FORCE_TOOLS = {"place_units", "zeus_action", "transport", "send_support", "use_skill", "tactical_action", "encounter",
                "garrison_building", "hostage_situation",
-               "spawn_units", "spawn_vehicle"}
+               "spawn_units", "spawn_vehicle",
+               # V010 skills that add forces
+               "convoy", "road_ambush", "ied", "minefield", "mortar_team", "sniper_team", "qrf", "vehicle_patrol", "hvt",
+               "downed_aircraft", "defend_position"}
 FRIENDLY_SIDES = ("west", "independent")
 
 
@@ -51,7 +54,7 @@ class Governor:
                 if n >= int(self.g.get("max_active_tasks", 3)):
                     return (f"REFUSED by governor: {n} tasks already running (max {self.g.get('max_active_tasks', 3)}). "
                             f"Finish or cancel one first, or tell the players to stand by.")
-            if is_friendly_spawn(tool, args) and not agent.startswith("designer"):
+            if is_friendly_spawn(tool, args) and not agent.startswith(("designer", "shortcut")):     # V010: per-player limits
                 win = float(self.g.get("friendly_window_s", 600))
                 self._friendly = [t for t in self._friendly if now - t < win]
                 if len(self._friendly) >= int(self.g.get("friendly_per_window", 2)):
@@ -85,7 +88,7 @@ class Governor:
         with self._lock:
             if tool in FORCE_TOOLS and (agent == "director" or agent.startswith("consult")):
                 self._force.append(now)
-            if is_friendly_spawn(tool, args) and not agent.startswith("designer"):
+            if is_friendly_spawn(tool, args) and not agent.startswith(("designer", "shortcut")):
                 self._friendly.append(now)
             if tool == "encounter":
                 self._encounters.append(now)

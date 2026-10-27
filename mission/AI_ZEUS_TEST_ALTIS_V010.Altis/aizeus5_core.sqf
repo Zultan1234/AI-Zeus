@@ -2,7 +2,7 @@
     AI ZEUS V5 - CORE (server)
     Fast command importer + replies + entity keys + world lookups.
 
-    IN : <mission>\aizeus5\c_<n>.sqf  (written atomically by Agent_V5)
+    IN : V010 - extension / game-folder link / inbox / <mission>\aizeus5\c_<n>.sqf (see the importer below)
          Polled every 0.2 s from an EachFrame handler and executed UNSCHEDULED,
          so commands are never starved by the scheduler (V4 saw 20-30 s delays).
          Long behaviours (helicopter transport...) spawn their own script.
@@ -118,12 +118,18 @@ AIZ5_fnc_context = {
     });
     _enemies sort true;
     private _civs = [];
+    // V010: allUnits also returns people sitting in vehicles (nearEntities ["CAManBase"] skipped them, so a rescued
+    // civilian in your car "could not hear you"). A freed hostage in the player's group counts as a civilian too.
+    private _myVeh = vehicle _p;
     {
         private _k = [_x, "N"] call AIZ5_fnc_key;
         _civs pushBack createHashMapFromArray [
             ["npc", _k], ["name", _x getVariable ["AIZ5_name", name _x]], ["dist", round (_p distance _x)],
-            ["dir", [_p, _x] call AIZ5_fnc_relDir], ["placedByZeus", (_x getVariable ["AIZ5_npc", false])]];
-    } forEach ((_p nearEntities ["CAManBase", 40]) select { alive _x && {!isPlayer _x} && {(side group _x) == civilian} });
+            ["dir", [_p, _x] call AIZ5_fnc_relDir], ["placedByZeus", (_x getVariable ["AIZ5_npc", false])],
+            ["inMyVehicle", _myVeh != _p && {vehicle _x == _myVeh}], ["hostage", _x getVariable ["AIZ9_hostage", false]]];
+    } forEach (allUnits select { alive _x && {!isPlayer _x} && {(_x distance _p) < 40}
+        && {(side group _x) == civilian || {_x getVariable ["AIZ9_hostage", false]}} });
+    _civs = [_civs, [], { (if (_x get "inMyVehicle") then { -1 } else { _x get "dist" }) }, "ASCEND"] call BIS_fnc_sortBy;
     private _vehs = [];
     {
         _vehs pushBack createHashMapFromArray [
@@ -171,23 +177,129 @@ AIZ5_fnc_findVehicles = {
     }]]
 };
 
-// ---------------------------------------------------------------- importer
-AIZ5_fnc_startImporter = {
-    // V009b: with the @AIZeus mod loaded, commands are read through the aizeus extension (plain Windows file
-    // access, works while Arma has focus). Without the mod: the V5 file importer below, as before.
-    diag_log "AIZ5_DIAG importer starting - calling the @AIZeus extension";
-    private _init = "aizeus" callExtension "init";
-    diag_log format ["AIZ5_DIAG extension init answered: '%1'", _init];
-    AIZ5_dll = (_init select [0, 3]) isEqualTo "OK|";
-    AIZ5_bridgeMode = if (AIZ5_dll) then {"dll"} else {"files"};
-    AIZ5_seq = 1;
-    if (!AIZ5_dll) then {
-        while { (preprocessFileLineNumbers (AIZ5_dir + "c_" + (str AIZ5_seq) + ".sqf")) isNotEqualTo "" } do { AIZ5_seq = AIZ5_seq + 1 };
+// ---------------------------------------------------------------- importer (V010)
+// Three channels, polled every 0.2 s from an EachFrame handler, executed UNSCHEDULED. Batch N runs from whichever
+// channel has it first; AIZ5_seq only goes up, so nothing runs twice and a broken batch can never block the queue.
+//   dll   : aizeus_x64.dll in the Arma 3 folder reads %LOCALAPPDATA%\AIZeus\bridge\c_N.sqf with plain file I/O
+//   root  : the same folder through the <Arma 3>\aizeus_cmd junction (file patching reads the game folder fresh)
+//   inbox : inbox.sqf - one file whose CONTENT changes ([[n,"code"],...])
+//   file  : <mission>\aizeus5\c_N.sqf (V5 importer)
+// A batch missing for 3 s while a later one exists is skipped (AIZ5_GAP N) and the agent resends it.
+AIZ5_fnc_extOk = {
+    private _v = "aizeus" callExtension "version";
+    if (_v isEqualTo "") exitWith { AIZ5_extNote = "not loaded (BattlEye on, or aizeus_x64.dll missing in the Arma 3 folder)"; false };
+    if ((_v find "AIZeusBridge 2") != 0) exitWith { AIZ5_extNote = format ["old extension '%1' loaded - untick the @AIZeus mod", _v]; false };
+    AIZ5_extNote = _v + " " + ("aizeus" callExtension "dir");
+    true
+};
+
+// [n] -> the text of c_n.sqf straight from disk through the extension, "" if it does not exist (yet)
+AIZ5_fnc_extRead = {
+    params ["_n"];
+    private _out = "";
+    private _off = 0;
+    private _guard = 0;
+    while { _guard < 600 } do {
+        _guard = _guard + 1;
+        private _r = "aizeus" callExtension format ["read|%1|%2", _n, _off];
+        if (_r isEqualTo "" || {_r isEqualTo "-1"}) exitWith { _out = "" };
+        private _i = _r find "|";
+        private _total = parseNumber (_r select [0, _i]);
+        private _rest = _r select [_i + 1];
+        private _j = _rest find "|";
+        private _next = parseNumber (_rest select [0, _j]);
+        _out = _out + (_rest select [_j + 1]);
+        if (_next <= _off || {_next >= _total}) exitWith {};
+        _off = _next;
     };
+    _out
+};
+
+// same path, different letter case: Windows doesn't care, an engine path cache might
+AIZ5_fnc_caseVariant = {
+    params ["_s", "_k"];
+    private _a = toArray _s;
+    private _bit = 0;
+    {
+        if (_x >= 97 && {_x <= 122} && {_bit < 20}) then {
+            if ((floor (_k / (2 ^ _bit))) % 2 == 1) then { _a set [_forEachIndex, _x - 32] };
+            _bit = _bit + 1;
+        };
+    } forEach _a;
+    toString _a
+};
+
+AIZ5_fnc_inboxPaths = {
+    private _p = [AIZ5_dir + "inbox.sqf"];
+    if (AIZ5_rootDir isNotEqualTo "") then { _p pushBack (AIZ5_rootDir + "inbox.sqf") };
+    _p
+};
+
+// one (path, reader) combination per call; new entries land in AIZ5_inboxMap
+AIZ5_fnc_inboxPoll = {
+    private _paths = call AIZ5_fnc_inboxPaths;
+    private _nr = 3;
+    private _k = AIZ5_pollK % ((count _paths) * _nr);
+    AIZ5_pollK = AIZ5_pollK + 1;
+    private _path = _paths select (floor (_k / _nr));
+    private _r = _k % _nr;
+    private _raw = "";
+    if (_r == 0) then { _raw = loadFile _path };
+    if (_r == 1) then { _raw = preprocessFile _path };
+    if (_r == 2) then { AIZ5_caseK = AIZ5_caseK + 1; _raw = loadFile ([_path, AIZ5_caseK] call AIZ5_fnc_caseVariant) };
+    private _key = format ["%1|%2", _path, _r];
+    if (_raw isEqualTo "" || {_raw isEqualTo (AIZ5_inboxSeen getOrDefault [_key, ""])}) exitWith {};
+    AIZ5_inboxSeen set [_key, _raw];
+    private _list = call compile _raw;
+    if (isNil "_list" || {!(_list isEqualType [])}) exitWith {};
+    { if ((_x select 0) >= AIZ5_seq) then { AIZ5_inboxMap set [_x select 0, _x select 1] } } forEach _list;
+};
+
+// batch _n is not there: is a LATER one there? then skip _n after 3 s
+AIZ5_fnc_gapCheck = {
+    params ["_n"];
+    private _later = -1;
+    if (AIZ5_dll) then { _later = parseNumber ("aizeus" callExtension format ["next|%1", _n + 1]) };
+    if (_later < 0) then { { if (_x > _n && {_later < 0 || {_x < _later}}) then { _later = _x } } forEach (keys AIZ5_inboxMap) };
+    if (_later < 0) then {
+        if (fileExists (AIZ5_dir + "c_" + str (_n + 1) + ".sqf")) then { _later = _n + 1 } else {
+            if (fileExists (AIZ5_dir + "c_" + str (_n + 2) + ".sqf")) then { _later = _n + 2 } };
+    };
+    if (_later < 0) exitWith { AIZ5_gapN = -1 };
+    if (AIZ5_gapN != _n) exitWith { AIZ5_gapN = _n; AIZ5_gapT = diag_tickTime };
+    if (diag_tickTime - AIZ5_gapT > 3) then {
+        for "_g" from _n to ((_later - 1) min (_n + 20)) do { diag_log format ["AIZ5_GAP %1", _g] };
+        AIZ5_seq = _later;
+        AIZ5_gapN = -1;
+    };
+};
+
+AIZ5_fnc_startImporter = {
+    diag_log "AIZ5_DIAG importer starting (V010: dll + game-folder link + inbox + mission files)";
+    AIZ5_dll = call AIZ5_fnc_extOk;
+    AIZ5_rootDir = if ((loadFile "\aizeus_cmd\probe.sqf") isNotEqualTo "") then { "\aizeus_cmd\" } else { "" };
+    AIZ5_bridgeMode = "none";
+    AIZ5_inboxMap = createHashMap;
+    AIZ5_inboxSeen = createHashMap;
+    AIZ5_pollK = 0;
+    AIZ5_caseK = 1;
+    AIZ5_gapN = -1;
+    AIZ5_gapT = 0;
+    AIZ5_seq = 1;
+    // skip everything left over from an earlier session, on every channel
+    while { fileExists (AIZ5_dir + "c_" + (str AIZ5_seq) + ".sqf") } do { AIZ5_seq = AIZ5_seq + 1 };
+    {
+        private _raw = loadFile _x;
+        if (_raw isNotEqualTo "") then {
+            private _l = call compile _raw;
+            if (!isNil "_l" && {_l isEqualType []}) then { { AIZ5_seq = AIZ5_seq max ((_x select 0) + 1) } forEach _l };
+        };
+    } forEach (call AIZ5_fnc_inboxPaths);
+    if (AIZ5_dll) then { AIZ5_seq = AIZ5_seq max ((parseNumber ("aizeus" callExtension "last")) + 1) };
     AIZ5_nextPoll = 0;
     AIZ5_nextHb = 0;
-    diag_log format ["AIZ5_BRIDGE %1 %2", AIZ5_bridgeMode, if (AIZ5_dll) then { _init select [3] } else {
-        format ["extension answered '%1' (version '%2') - is @AIZeus loaded and BattlEye OFF?", _init, "aizeus" callExtension "version"] }];
+    AIZ5_nextProbe = diag_tickTime + 10;
+    diag_log format ["AIZ5_DIAG extension: %1 | game-folder link: %2", AIZ5_extNote, if (AIZ5_rootDir isEqualTo "") then {"off"} else {"on"}];
     diag_log format ["AIZ5_READY %1 %2", AIZ5_seq, AIZ5_bridgeMode];
     diag_log "AIZ5_DIAG installing the EachFrame poller";
     AIZ5_importerEH = addMissionEventHandler ["EachFrame", {
@@ -197,22 +309,38 @@ AIZ5_fnc_startImporter = {
             AIZ5_nextHb = diag_tickTime + 10;
             diag_log format ["AIZ5_HB %1 %2", AIZ5_seq, AIZ5_bridgeMode];
         };
-        if (isNil "AIZ5_firstPoll") then { AIZ5_firstPoll = true; diag_log format ["AIZ5_DIAG first poll (%1 mode)", AIZ5_bridgeMode] };
+        if (isNil "AIZ5_firstPoll") then { AIZ5_firstPoll = true; diag_log format ["AIZ5_DIAG first poll (dll %1)", AIZ5_dll] };
+        // started the agent after the mission, or the link came later? look again every 10 s
+        if (diag_tickTime > AIZ5_nextProbe) then {
+            AIZ5_nextProbe = diag_tickTime + 10;
+            if (!AIZ5_dll && {call AIZ5_fnc_extOk}) then { AIZ5_dll = true; diag_log format ["AIZ5_DIAG extension ON: %1", AIZ5_extNote] };
+            if (AIZ5_rootDir isEqualTo "" && {(loadFile "\aizeus_cmd\probe.sqf") isNotEqualTo ""}) then {
+                AIZ5_rootDir = "\aizeus_cmd\"; diag_log "AIZ5_DIAG game-folder link ON" };
+            { if (_x < AIZ5_seq) then { AIZ5_inboxMap deleteAt _x } } forEach (keys AIZ5_inboxMap);
+        };
+        if (!AIZ5_dll || {AIZ5_gapN >= 0}) then { call AIZ5_fnc_inboxPoll };
         for "_k" from 1 to 4 do {
             private _n = AIZ5_seq;
             private _code = "";
-            if (AIZ5_dll) then {
-                _n = parseNumber ("aizeus" callExtension format ["next|%1", AIZ5_seq]);
-                if (_n >= 0) then {
-                    private _c = parseNumber ("aizeus" callExtension format ["chunks|%1", _n]);
-                    for "_i" from 0 to (_c - 1) do { _code = _code + ("aizeus" callExtension format ["chunk|%1", _i]) };
-                    "aizeus" callExtension format ["done|%1", _n];
-                };
-            } else {
-                _code = preprocessFileLineNumbers (AIZ5_dir + "c_" + (str AIZ5_seq) + ".sqf");
+            private _via = "";
+            if (AIZ5_dll) then { _code = [_n] call AIZ5_fnc_extRead; _via = "dll" };
+            if (_code isEqualTo "" && {AIZ5_rootDir isNotEqualTo ""}) then {
+                private _f = AIZ5_rootDir + "c_" + (str _n) + ".sqf";
+                if (fileExists _f) then { _code = preprocessFileLineNumbers _f; _via = "root" };
             };
-            if (_n < 0 || {_code isEqualTo ""}) exitWith { if (_n >= 0 && {AIZ5_dll}) then { AIZ5_seq = _n + 1 } };
-            AIZ5_seq = _n + 1;
+            if (_code isEqualTo "") then { _code = AIZ5_inboxMap getOrDefault [_n, ""]; _via = "inbox" };
+            if (_code isEqualTo "") then {
+                private _f = AIZ5_dir + "c_" + (str _n) + ".sqf";
+                if (fileExists _f) then { _code = preprocessFileLineNumbers _f; _via = "file" };
+            };
+            if (_code isEqualTo "") exitWith { [_n] call AIZ5_fnc_gapCheck };
+            AIZ5_seq = _n + 1;                    // advance FIRST: a broken batch can never block the queue
+            AIZ5_gapN = -1;
+            AIZ5_inboxMap deleteAt _n;
+            if (_via isNotEqualTo AIZ5_bridgeMode) then {
+                AIZ5_bridgeMode = _via;
+                diag_log format ["AIZ5_BRIDGE %1 %2", _via, if (_via isEqualTo "dll") then { AIZ5_extNote } else { AIZ5_rootDir }];
+            };
             diag_log format ["AIZ5_BEGIN %1", _n];
             call compile _code;
             diag_log format ["AIZ5_END %1", _n];

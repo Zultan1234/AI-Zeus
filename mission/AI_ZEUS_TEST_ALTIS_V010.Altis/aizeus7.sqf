@@ -22,7 +22,8 @@ AIZ7_fnc_context = {
     {
         if (_x isKindOf "CAManBase") then { _men pushBack _x } else { _men append ((crew _x) select { alive _x }) };
     } forEach (_p nearEntities [["CAManBase", "LandVehicle", "Air"], 40]);
-    _men = _men select { alive _x && {!isPlayer _x} && {(side group _x) != civilian} };
+    _men append ((crew (vehicle _p)) select { _x != _p });          // V010: the crew of the player's own vehicle
+    _men = (_men arrayIntersect _men) select { alive _x && {!isPlayer _x} && {(side group _x) != civilian} && {!(_x getVariable ["AIZ9_hostage", false])} };
     private _list = [];
     {
         private _s = side group _x;
@@ -35,7 +36,8 @@ AIZ7_fnc_context = {
             ["side", str _s], ["friendly", (_s getFriend _ps) >= 0.6], ["dist", round (_p distance _x)],
             ["dir", [_p, _x] call AIZ5_fnc_relDir], ["role", _role], ["group", [group _x, "P"] call AIZ5_fnc_key],
             ["medic", _x getUnitTrait "Medic"], ["engineer", _x getUnitTrait "Engineer"],
-            ["captive", captive _x], ["inPlayerGroup", group _x == group _p]];
+            ["captive", captive _x], ["inPlayerGroup", group _x == group _p],
+            ["inMyVehicle", vehicle _p != _p && {vehicle _x == vehicle _p}]];
     } forEach _men;
     private _idx = [];
     { _idx pushBack [_x get "dist", _forEachIndex] } forEach _list;

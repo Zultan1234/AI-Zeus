@@ -1,5 +1,14 @@
 #!/usr/bin/env python3
 """
+AI ZEUS V010
+============
+V009b + the last playtest + the friend's v9.1 ideas:
+  * delivery: stateless DLL in the game folder + game-folder link + inbox + mission files, gap skip/resend
+  * chat from anywhere (relayed to the server), passengers hear you, vehicle chat -> crew
+  * rescue flow: obvious hostages (task, blindfold, call-outs), escorts board and leave vehicles with you
+  * consistent *actions* (zeus10/rules.py + actions.json), checked shortcut for simple requests (zeus10/shortcut.py)
+  * tactics officer (LAMBS / vanilla) with fairness limits, decoration v2, 14 prebuilt skills (zeus10/tools10.py)
+
 AI ZEUS V009
 ============
 V008 + the V008 playtest notes (6/10: good enemy layout, weak locations / immersion):
@@ -98,8 +107,12 @@ from zeus9 import voices as v9  # noqa: E402
 from zeus9.ambience import AmbienceOfficer  # noqa: E402
 from zeus9.budget import OrderCost, Wishlist, fingerprint  # noqa: E402
 from zeus9.tools9 import META9, OBSERVE9, T9, Tools9  # noqa: E402
+from zeus10.desk import ActionDesk  # noqa: E402
+from zeus10.tools10 import META10, T10, Tools10  # noqa: E402
+from zeus10.tactics import TacticsOfficer  # noqa: E402
+from zeus10.shortcut import Shortcut  # noqa: E402
 
-VERSION = "V009b"
+VERSION = "V010"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -346,9 +359,10 @@ T = {
     "hold": {"description": "Do nothing now (state why).", "input_schema": sch({"reason": {"type": "string"}}, ["reason"])},
 }
 T.update(T9)                                            # V009 tools
+T.update(T10)                                           # V010: permissions, tactics override, 14 skills
 OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"} | OBSERVE9
 META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
-        "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9
+        "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9 | META10
 OFFICER_ONLY = {"transport", "send_support", "move_group"}
 NOT_DIRECTOR = {"forward_to_zeus", "ask_director", "answer_comms", "set_criteria", "task_note"}
 CONSULT_TOOLS = ["answer_comms", "assign_task", "cancel_task", "find_vehicles", "find_site", "get_player_context", "tell_comms", "lookup",
@@ -455,7 +469,16 @@ or push, and when TIME UP arrives: radio a short debrief, cleanup_unseen, end_op
 TALKING: HQ (the radio officer, callsign Overlord) is the ONE voice the players hear. Brief HQ with tell_comms;
 radio yourself only for operation start/end or urgent=true events, max ~30 words. Don't radio what HQ or a pilot
 just said. Stay off the net while players are in contact. gm_say (hint/global) rarely, under 40 words.
-Skills: built-in tools first; library skills via use_skill; create_skill only for a genuinely new capability."""
+Skills: built-in tools first; library skills via use_skill; create_skill only for a genuinely new capability.
+
+V010 - WHAT CODE ALREADY DOES FOR YOU (don't duplicate it):
+- QUICK PATH: simple player requests (a car, a crate, resupply, a medic, engineers, a ride, soldiers to join)
+  are answered by code with per-player limits. Restrict them per operation with set_permissions.
+- ACTIONS in *asterisks* with a physical rule (place, repair, flip, defuse...) are ruled by code - consistent.
+- TACTICS OFFICER: enemy groups near the players already rush / hunt / creep / clear buildings / flank /
+  retreat on their own (LAMBS when loaded), with fairness limits. Override one group only with group_behaviour.
+- PREBUILT SKILLS (fast, fixed): convoy, road_ambush, ied, minefield, mortar_team, sniper_team, qrf,
+  vehicle_patrol, hvt, downed_aircraft, defend_position, surrender, interrogate, civilian_life."""
 
 CONSULT_ADDON = """
 
@@ -504,7 +527,7 @@ DIRECTOR_TOOLS_SET = set(DIRECTOR_TOOLS)
 
 
 # ===================================================================== TOOL EXECUTION
-class Tools(Tools9):
+class Tools(Tools10, Tools9):
     """Executes tools for any agent. Validates arguments, refuses duplicates, returns game feedback."""
 
     def __init__(self, ctx, cfg):
@@ -1154,7 +1177,7 @@ class Tools(Tools9):
     # ---------------------------------------------------------- voices & effects
     def t_radio(self, a, who):
         # V006 honest comms: no "inbound / on the way / behind you" unless a real task backs it
-        if self.feat("honest_comms") and self.board is not None and who not in ("designer", "pilot") \
+        if self.feat("honest_comms") and self.board is not None and who not in ("designer", "pilot", "shortcut") \
                 and not who.startswith("officer:") and PROMISE_RE.search(a["message"]) and not self.board.promise_backed():
             return ("REFUSED: that message promises support/movement but NO task exists on the board. "
                     + ("ask_director first, or say you're checking." if who.startswith("chat") else "assign_task first."))
@@ -1176,7 +1199,7 @@ class Tools(Tools9):
 
     def _radio_quiet(self, a, who) -> Optional[str]:
         """V007 quiet radio: word cap, no unsolicited chatter right after another call, silence in contact."""
-        if not self.feat("quiet_radio") or who in ("pilot",):
+        if not self.feat("quiet_radio") or who in ("pilot", "shortcut"):     # V010: a direct answer to a player is never "chatter"
             return None
         words = len(a["message"].split())
         cap = int(self.cfg.get("radio_max_words", 30)) * (2 if who == "designer" else 1)
@@ -1740,18 +1763,26 @@ RADIO_CHANNELS = {"side", "group", "command", "vehicle", "unknown"}
 def route(channel: str, text: str, ctx_world: dict, hearing_m: float) -> tuple[str, Optional[dict]]:
     """Decide who answers. Returns (role, npc). role: npc | soldier | gm | hq | nobody.
     V007: on direct chat ANY person in earshot can answer - civilians, friendly soldiers, pilots and crews;
-    enemies only when captive or very close."""
+    enemies only when captive or very close.
+    V010: inside a vehicle, the people in the SAME vehicle answer first (passengers were invisible before);
+    outside it only people within 5 m hear you. Vehicle chat goes to the AI crew if there is one, else HQ."""
     actions = ACTION_RE.findall(text)
-    civs = [c for c in (ctx_world or {}).get("civilians", []) if c.get("dist", 999) <= hearing_m]
-    sold = [x for x in (ctx_world or {}).get("soldiers", []) or []
-            if x.get("dist", 999) <= hearing_m and (x.get("friendly") or x.get("captive") or x.get("dist", 999) <= 8)]
-    near = sorted(civs + sold, key=lambda c: c.get("dist", 999))
+    w = ctx_world or {}
+    in_veh = bool(w.get("inVehicle"))
+    people = [dict(c) for c in w.get("civilians", []) or []] + \
+             [dict(x) for x in w.get("soldiers", []) or [] if x.get("friendly") or x.get("captive") or x.get("dist", 999) <= 8]
+    aboard = [p for p in people if p.get("inMyVehicle")]
+    reach = 5 if in_veh else hearing_m
+    near = sorted([p for p in people if p.get("inMyVehicle") or p.get("dist", 999) <= reach], key=lambda c: (not c.get("inMyVehicle"), c.get("dist", 999)))
     npc = near[0] if near else None
     if actions:
         return "gm", npc
     if channel == "direct":
         if not npc:
             return "nobody", None
+        return ("soldier" if "side" in npc else "npc"), npc
+    if channel == "vehicle" and aboard:
+        npc = sorted(aboard, key=lambda c: c.get("dist", 999))[0]
         return ("soldier" if "side" in npc else "npc"), npc
     if channel == "global":
         return "gm", npc
@@ -1781,6 +1812,36 @@ class ChatAgent(threading.Thread):
     def temp(self, role):
         return self.cfg.get("temperatures", {}).get(role)
 
+    # ------------------------------------------------------------ V010 fast path (before any batching wait)
+    def fast_path(self, who, text, channel) -> bool:
+        """An *action* is ruled by code (same situation = same answer); a simple radio request is answered by the
+        checked shortcut in about a second. True = answered. Each line is tried once; everything else continues
+        exactly as in V009 (batching, HQ, Zeus, the game master)."""
+        tried = self.__dict__.setdefault("_v10_tried", {})
+        key = (who, text)
+        now = time.time()
+        if now - tried.get(key, 0) < 5:
+            return False
+        tried[key] = now
+        if len(tried) > 200:
+            for k in [k for k, t in tried.items() if now - t > 60]:
+                tried.pop(k, None)
+        acts = ACTION_RE.findall(text)
+        desk, sc = self.ctx.get("desk"), self.ctx.get("shortcut")
+        handled = False
+        try:
+            if len(acts) == 1 and desk is not None:
+                handled = desk.handle(who, acts[0].strip())
+            elif not acts and sc is not None and channel in RADIO_CHANNELS:
+                handled = sc.handle(who, text)
+        except Exception as e:                    # never lose a chat line to a V010 bug: fall back to the old path
+            cprint("warn", f"V010 desk/shortcut: {type(e).__name__}: {e}")
+        if handled:
+            cm = self.ctx.get("comms_memory")
+            if cm is not None:
+                cm.add(who, text)
+        return handled
+
     # ------------------------------------------------------------ V008 batching
     def collect(self, first, window=None):
         """Wait a moment for more chat (several players / fast typers) - one reply covers them."""
@@ -1791,6 +1852,12 @@ class ChatAgent(threading.Thread):
                 it = self._q.get(timeout=max(0.05, end - time.time()))
             except queue.Empty:
                 break
+            if it[0] != "__voice__":
+                try:
+                    if self.fast_path(*it):                    # V010: requests / actions never wait for a batch
+                        continue
+                except Exception as e:
+                    cprint("warn", f"fast path: {type(e).__name__}: {e}")
             (voices if it[0] == "__voice__" else batch).append(it)
             if it[0] != "__voice__":
                 end = min(end + 1.0, time.time() + window)        # keep collecting while people are typing
@@ -1882,6 +1949,8 @@ class ChatAgent(threading.Thread):
 
     def handle(self, who, text, channel):
         tools = self.ctx["tools"]
+        if self.fast_path(who, text, channel):
+            return
         wctx = self.context(who)
         role, npc = route(channel, text, wctx, self.cfg["npc_hearing_m"])
         self.ctx["replying"] = {"t": time.time(), "calls": 0, "who": who} if role in ("hq", "gm") else None
@@ -2004,6 +2073,11 @@ class ChatAgent(threading.Thread):
                         cprint("warn", f"voice: {type(e).__name__}: {e}")
                     continue
                 who, text, ch = item
+                try:
+                    if self.fast_path(who, text, ch):          # V010: answered by code, no batching wait
+                        continue
+                except Exception as e:
+                    cprint("warn", f"fast path: {type(e).__name__}: {e}")
                 if self.cfg.get("features", {}).get("comms_batching", True):
                     batch, voices = self.collect(item)
                     for v in voices:
@@ -2041,9 +2115,12 @@ class ChatAgent(threading.Thread):
 CHUNKED = re.compile(r"^(AIZEUS_(?:WORLD|STATE|TERRAIN|ASSETS|TENSION))\s+(\d+)\s+(\d+)\s(.*)$")
 AIZ_CHUNK = re.compile(r"^(AIZ5_(?:RES|EVT)|AIZ3_(?:ACT|SNAP|EVT))\s+(\S+)\s+(\d+)\s+(\d+)\s(.*)$")
 MARK_RE = re.compile(r"^AIZ5_(BEGIN|END|DONE)\s+(\d+)")
-HB_RE = re.compile(r"^AIZ5_(?:HB|READY)\s+(\d+)(?:\s+(dll|files))?")
-BRIDGE_RE = re.compile(r"^AIZ5_BRIDGE\s+(dll|files)\s*(.*)$")
-CHAT_RE = re.compile(r"^AIZEUS_CHAT\s+(.*?)\|(.*?)(?:\|(\d+))?(?:\|(\d+))?(?:\|(\d+))?$")
+HB_RE = re.compile(r"^AIZ5_(?:HB|READY)\s+(\d+)(?:\s+(dll|root|inbox|file|files|none))?")
+BRIDGE_RE = re.compile(r"^AIZ5_BRIDGE\s+(dll|root|inbox|file|files)\s*(.*)$")
+GAP_RE = re.compile(r"^AIZ5_GAP\s+(\d+)")
+CHANNEL_TXT = {"dll": "aizeus DLL (works while Arma has focus)", "root": "game-folder link (file patching, no DLL)",
+               "inbox": "inbox file", "file": "mission files (may wait for alt-tab)", "files": "mission files (may wait for alt-tab)"}
+CHAT_RE = re.compile(r"^AIZEUS_CHAT\s+(.*?)\|(.*?)(?:\|(-?\d+))?(?:\|(\d+))?(?:\|(\d+))?(?:\|(\d+))?$")
 # V008: Arma's automatic radio protocol must never reach HQ ("Injured", "Contact - infantry - 100m - Left", "2 - Regroup")
 CALLOUT_RE = re.compile(
     r"^\s*(\d+\s*-\s*\w[\w ]*"                                   # "2 - Regroup", "1 - Cease fire"
@@ -2125,13 +2202,48 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
                 if director is not None and (d.get("player") or (d.get("civilian") and d.get("byPlayer"))):
                     director.push_internal(f"EVENT: {txt}" + (" - a player killed a civilian: consequences?" if d.get("civilian") else
                                                               " - a player died: react (HQ/Zeus line, medevac, or let it be)"))
-            elif data.get("type") in ("hostage_freed", "intel_found", "action_done"):      # V009 space-bar moments
+            elif data.get("type") in ("mortar_warning", "wave_warning"):         # V010 skills: big moves are announced first
+                cs = (chat.cfg.get("hq_persona") or {}).get("callsign", "HQ") if chat is not None else "HQ"
+                if data["type"] == "mortar_warning":
+                    line = f"All units, {cs}. Incoming mortar fire near you - spotting round. Move!"
+                else:
+                    line = (f"All units, {cs}. Enemy wave {d.get('wave')} forming to your "
+                            f"{compass(d.get('bearing', 0)).replace('N', 'north').replace('S', 'south').replace('E', 'east').replace('W', 'west')}"
+                            f" - thirty seconds.")
+                if chat is not None and hasattr(chat, "push_voice"):
+                    chat.push_voice("line", {"text": line, "identity": "HQ"})
+                world.push_event({"text": line})
+            elif data.get("type") in ("defend_result", "group_surrendered", "interrogated"):
+                txt = {"defend_result": f"defend task {d.get('task')}: {'HELD' if d.get('held') else 'LOST'}",
+                       "group_surrendered": f"group {d.get('group')} surrendered ({d.get('units')} captives)",
+                       "interrogated": f"{d.get('by')} interrogated {d.get('unit')}: {str(d.get('text'))[:100]}"}[data["type"]]
+                cprint("game", txt)
+                world.push_event({"text": txt})
+                reg = chat.ctx.get("registry") if chat is not None else None
+                if reg is not None:
+                    reg.event(data["type"], txt, str(d.get("group") or d.get("unit") or ""), "game", important=True)
+                if director is not None and data["type"] == "defend_result":
+                    director.push_internal(f"EVENT: {txt} - debrief line / next step, or hold")
+            elif data.get("type") == "action_result":                       # V010: a ruled *action* finished in the game
+                desk = chat.ctx.get("desk") if chat is not None else None
+                line = desk.on_result(d) if desk is not None else None
+                if line:
+                    world.push_event({"text": f"{d.get('player')}: {d.get('kind')} -> {line}"})
+            elif data.get("type") in ("hostage_freed", "intel_found", "action_done", "hostage_rescued", "hostage_died"):  # V009/V010
                 reg = chat.ctx.get("registry") if chat is not None else None
                 ty = data.get("type")
                 if ty == "hostage_freed":
-                    txt = f"hostage {d.get('name')} freed by {d.get('by')} - now follows him (civilian_order can put them in a vehicle)"
+                    txt = f"hostage {d.get('name')} freed by {d.get('by')} - follows him and boards his vehicle automatically"
                     if reg is not None and d.get("key"):
                         reg.set_state(d["key"], "freed", pos=d.get("pos"), source="game")
+                elif ty == "hostage_rescued":
+                    txt = f"hostage {d.get('name')} RESCUED (brought to safety) - task succeeded"
+                    if reg is not None and d.get("key"):
+                        reg.set_state(d["key"], "rescued", pos=d.get("pos"), source="game")
+                elif ty == "hostage_died":
+                    txt = f"hostage {d.get('name')} DIED - rescue task failed"
+                    if reg is not None and d.get("key"):
+                        reg.set_state(d["key"], "dead", source="game")
                 elif ty == "intel_found":
                     txt = f"intel '{d.get('title')}' taken by {d.get('by')}: {str(d.get('text'))[:120]}" + (" (map marker added)" if d.get("revealPos") else "")
                     if reg is not None and d.get("key"):
@@ -2180,15 +2292,23 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
     m = BRIDGE_RE.match(line)
     if m:
         bridge.set_mode(m.group(1))
-        cprint("system", "bridge: @AIZeus extension (works while Arma has focus) - " + m.group(2) if m.group(1) == "dll" else
-               "bridge: mission files - the @AIZeus extension did NOT load: " + m.group(2))
+        cprint("system" if m.group(1) in ("dll", "root") else "warn", f"bridge: orders now arrive via the {CHANNEL_TXT.get(m.group(1), m.group(1))}"
+               + (f" - {m.group(2)}" if m.group(2) else "")
+               + ("" if m.group(1) in ("dll", "root") else " | fast channel not working: untick @AIZeus, BattlEye OFF, start the agent before Arma"))
+        return
+    m = GAP_RE.match(line)
+    if m:
+        new_n = bridge.resend(int(m.group(1))) if hasattr(bridge, "resend") else None
+        cprint("warn", f"the mission skipped batch {m.group(1)} (never arrived while later ones did)"
+               + (f" - resent as {new_n}" if new_n else ""))
         return
     m = HB_RE.match(line)
     if m:
-        changed = m.group(2) and bridge.mode != m.group(2)
-        bridge.resync(int(m.group(1)), m.group(2))
+        mode = m.group(2) if m.group(2) not in (None, "none") else None
+        changed = mode and bridge.mode != {"files": "file"}.get(mode, mode)
+        bridge.resync(int(m.group(1)), mode)
         if changed:
-            cprint("system", f"bridge mode: {m.group(2)}")
+            cprint("system", f"bridge mode: {mode}")
         return
     m = CHAT_RE.match(line)
     if m:
@@ -2196,10 +2316,19 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
         if m.group(3) is None:
             return                         # V2's server-side copy of the same line (no channel) - the V008 hook covers it
         names = [str(p.get("name", "")).lower() for p in world.players()]
-        if not who.strip() or is_callout(what) or (names and who.lower() not in names):
-            cprint("hb", f"chat ignored ({'callout' if is_callout(what) else 'not a player'}): {who}: {what[:80]}")
-            return                         # Arma's automatic radio protocol / AI units talking, not a player
+        flagged_player = m.group(5) == "1"         # V010: the mission says the sender is a player
+        if not who.strip() or is_callout(what):
+            cprint("hb", f"chat ignored (callout): {who}: {what[:80]}")
+            return                         # Arma's automatic radio protocol
+        if names and who.lower() not in names and not flagged_player:
+            cprint("hb", f"chat ignored (not a player): {who}: {what[:80]}")
+            return                         # AI units talking
+        if names and who.lower() not in names:
+            cprint("system", f"chat from {who} accepted (player not in the last state export yet)")
         ch = CHANNELS.get(m.group(3) or "", "unknown")
+        if m.group(6) == "1":
+            with world._lock:
+                world.in_vehicle = dict(getattr(world, "in_vehicle", {}), **{who: time.time()})
         if time.time() - last_chat.get((who, what), 0) < 3:
             return
         last_chat[(who, what)] = time.time()
@@ -2225,7 +2354,9 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
 HELP = """
   plain text -> ORDER for the Director (kept until done; "15 minutes" becomes the operation clock)
   in game: '@zeus <order>' -> order.  direct chat -> nearby civilian.  side/group -> HQ.  global -> Zeus.
-  *action* in any chat -> Zeus adjudicates it.
+  *action* in any chat -> ruled by code from actions.json when it's physical (place, repair, flip, defuse...),
+                          else Zeus adjudicates it.
+  radio requests (a car, a crate, ammo, a medic, a ride...) -> the checked shortcut (per-player limits).
   /status /orders /op /tasks /plan /features /skills /wishlist /ambience /auto /trace /quit
 """
 
@@ -2259,10 +2390,26 @@ def build(cfg, client):
     ctx["refresh_catalog"] = director.refresh_catalog
     chat = ChatAgent(ctx, cfg)
     ctx["chat"] = chat
+    wire_v010(ctx, cfg)
     if cfg["features"].get("mission_designer", True):
         ctx["phases"] = PhaseRunner(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res))
+        ctx["phases"].decorate = cfg["features"].get("auto_decorate", True) and cfg["features"].get("ambience", True)
     if cfg["features"].get("ambience", True):
         ctx["ambience"] = AmbienceOfficer(ctx, cfg, cprint)
+    return ctx
+
+
+def wire_v010(ctx, cfg):
+    """V010: action rulebook desk, checked shortcut, tactics officer (each behind its feature switch)."""
+    f = cfg["features"]
+    if f.get("action_rules", True):
+        try:
+            ctx["desk"] = ActionDesk(ctx, cfg, log=cprint)
+        except Exception as e:                   # a broken actions.json must not stop the agent
+            cprint("warn", f"action rulebook off: {e}")
+    if f.get("shortcut", True):
+        ctx["shortcut"] = Shortcut(ctx, cfg, log=cprint)
+    ctx.setdefault("permissions", {})
     return ctx
 
 
@@ -2359,24 +2506,16 @@ def boost_process() -> str:
 
 
 def bridge_report(bridge) -> str:
-    """V009b: what the extension side looks like - is the mission polling, are commands piling up?"""
+    """What the extension folder looks like - are commands piling up (nobody reading them)?"""
     d = getattr(bridge, "dll_dir", None)
     if d is None:
         return ""
-    out = []
     try:
         pend = [f for f in d.glob("c_*.sqf")]
         old = [f for f in pend if time.time() - f.stat().st_mtime > 6]
-        out.append(f"ext folder: {len(pend)} waiting" + (f" ({len(old)} older than 6 s - NOT being read)" if old else ""))
-        lg = d / "aizeus_ext.log"
-        if lg.exists():
-            last = lg.read_text(errors="replace").strip().splitlines()[-1:]
-            out.append(f"ext log: {last[0] if last else '-'}")
-        else:
-            out.append("ext log: none (the extension has never run)")
+        return f"ext folder: {len(pend)} waiting" + (f" ({len(old)} older than 6 s - fast channel NOT being read)" if old else "")
     except OSError:
-        pass
-    return " | ".join(out)
+        return ""
 
 
 def heartbeat(ctx, every=30):
@@ -2401,6 +2540,7 @@ def heartbeat(ctx, every=30):
             amb = ctx.get("ambience")
             if amb is not None and ctx["state"].ready():
                 amb.tick()                                  # V009: prayer call / bells at fitting game times
+                amb.cleanup()                               # V010: dressing far from everyone is removed
         except Exception as e:
             rt.cprint("warn", f"ambience tick: {e}")
 
@@ -2410,7 +2550,7 @@ PID_PATH = ROOT / "zeus.pid"
 
 
 def inbox_reader(console, every=0.5):
-    """V009 background mode: anything written to orders_inbox.txt (by zeus_console.bat, order.bat or stop_v009b.bat)
+    """V009 background mode: anything written to orders_inbox.txt (by zeus_console.bat, order.bat or stop_v010.bat)
     is handled exactly like a line typed in the console. Typing happens in ANOTHER window/process, so the agent
     itself never waits on a console."""
     try:
@@ -2461,7 +2601,7 @@ def write_pid() -> str:
     try:
         old = int(PID_PATH.read_text().strip())
         if old != os.getpid() and _pid_alive(old):
-            note = (f"ANOTHER AI Zeus seems to be running (pid {old}) - stop it (stop_v009b.bat) or players get double replies")
+            note = (f"ANOTHER AI Zeus seems to be running (pid {old}) - stop it (stop_v010.bat) or players get double replies")
     except (OSError, ValueError):
         pass
     try:
@@ -2473,18 +2613,24 @@ def write_pid() -> str:
 
 def run_app(cfg):
     status = zconsole.install(rt, cfg.get("log_dir"))
-    keys = load_keys(ROOT, cfg.get("start_bat", "start_v009b.bat"), rt._SECRETS)
+    keys = load_keys(ROOT, cfg.get("start_bat", "start_v010.bat"), rt._SECRETS)
     router = Router(cfg, keys, rt._SECRETS, cprint)
     if not keys.get("DEEPSEEK_API_KEY") and not keys.get("OPENROUTER_API_KEY"):
-        print("No API key: put it in start_v009b.bat  (set \"DEEPSEEK_API_KEY=...\")")
+        print("No API key: put it in start_v010.bat  (set \"DEEPSEEK_API_KEY=...\")")
         sys.exit(1)
-    cprint("system", "keys: " + ", ".join(k for k in keys if k.endswith("_KEY")) + " (from start_v009b.bat / environment)")
+    cprint("system", "keys: " + ", ".join(k for k in keys if k.endswith("_KEY")) + " (from start_v010.bat / environment)")
     for ln in router.describe():
         cprint("system", f"model {ln}")
     cprint("system", status)
     cprint("system", boost_process())
     ctx = build(cfg, router)
     ctx["_t0"] = time.time()
+    try:
+        from zeus10 import delivery
+        for ln in delivery.setup(cfg, ctx["bridge"]):
+            cprint("system", "delivery: " + ln)
+    except Exception as e:                       # never fatal: the file channels still work
+        cprint("warn", f"delivery setup: {e}")
     lines: queue.Queue = queue.Queue()
     RptTail(cfg["rpt_dir"], lines).start()
     director, chat, bridge, world = ctx["director"], ctx["chat"], ctx["bridge"], ctx["state"]
@@ -2494,6 +2640,9 @@ def run_app(cfg):
         ctx["livesync"] = LiveSync(ctx["registry"], lambda e: bridge.query(e, timeout=8), float(cfg.get("livesync_every_s", 10)), cprint)
         ctx["livesync"].start()
     threading.Thread(target=heartbeat, args=(ctx,), daemon=True).start()
+    if cfg["features"].get("tactics", True):
+        ctx["tactics"] = TacticsOfficer(ctx, cfg, cprint)          # V010: smarter enemy groups ($0, code decides)
+        ctx["tactics"].start()
     if ctx.get("board") is not None and cfg["features"].get("verifier", True):
         off = ctx.get("officers")
         ver = Verifier(ctx["board"], world, lambda e: bridge.query(e, timeout=8), cfg,
@@ -2583,7 +2732,7 @@ def run_app(cfg):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="AI Zeus V009b")
+    ap = argparse.ArgumentParser(description="AI Zeus V010")
     ap.add_argument("--check-config", action="store_true")
     ap.add_argument("--auto", action="store_true")
     ap.add_argument("--background", action="store_true", help="no console window: orders via zeus_console.bat / in-game @zeus")
@@ -2594,8 +2743,8 @@ def main():
     if a.background:
         cfg["background"] = True
     if a.check_config:
-        keys = load_keys(ROOT, cfg.get("start_bat", "start_v009b.bat"))
-        key, src = (keys.get("DEEPSEEK_API_KEY"), "start_v009b.bat / environment") if keys else (None, "")
+        keys = load_keys(ROOT, cfg.get("start_bat", "start_v010.bat"))
+        key, src = (keys.get("DEEPSEEK_API_KEY"), "start_v010.bat / environment") if keys else (None, "")
         for ln in Router(cfg, keys).describe():
             print("model", ln)
         print(json.dumps({k: cfg[k] for k in ("mission_dir", "rpt_dir", "features", "temperatures")}, indent=2))

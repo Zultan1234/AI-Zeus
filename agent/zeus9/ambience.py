@@ -28,6 +28,19 @@ TEMPLATES = {
     "supply_dump": (("building",), ("military", "any"), "pallets, ammo crates, cargo net next to a building"),
     "sandbag_nest": (("building", "road"), ("military", "town", "any"), "three round sandbag walls (fighting position)"),
     "medical_point": (("building",), ("military", "town", "any"), "tent, stretcher, table with first aid"),
+    # V010 decoration v2
+    "mortar_pit": (("open", "building"), ("military", "any"), "mortar in a ring of sandbags with ammo boxes (an enemy firebase)"),
+    "aa_site": (("open", "building"), ("military", "any"), "anti-air launcher under a camo net with sandbags"),
+    "field_hospital": (("building",), ("military", "town", "any"), "medical tent, stretchers, IV stand, supplies (bigger than a medical point)"),
+    "refugee_camp": (("open", "building"), ("any", "town"), "three tents around a campfire, sleeping bags, sacks, water (displaced civilians)"),
+    "wreck_site": (("road", "open"), ("any", "town"), "burning wrecked armoured vehicle and truck (a past ambush)"),
+    "comms_tower": (("building", "open"), ("military", "any"), "small radio mast, generator, table with satellite phone"),
+    "fuel_depot": (("building",), ("military", "any"), "fuel barrels, jerrycans, warning sign next to a building"),
+    "vehicle_park": (("building", "road"), ("military", "any"), "camo net, tool trolley, engine crane, tyres (a motor pool)"),
+    "roadblock_burning": (("road",), ("town", "any"), "concrete barriers with burning tyres and a wrecked car across a road"),
+    "sniper_nest": (("building", "open"), ("military", "any", "town"), "small sandbag nest with ammo and binoculars"),
+    "ied_lane": (("road",), ("any", "town"), "suspicious junk and a wreck along a road with a warning sign (IED danger)"),
+    "observation_post": (("open", "building"), ("military", "any"), "sandbags, small table with map, chair, camo net (lookout)"),
 }
 ANIM_STYLES = ["guard", "idle", "sit", "briefing", "kneel", "repair", "civ_idle", "civ_sit"]
 SOUNDS_NOW = {"radio_chatter", "generator", "alarm"}
@@ -222,7 +235,7 @@ class AmbienceOfficer:
             if isinstance(r, dict) and r.get("ok"):
                 with self._lock:
                     self.placed.append({"template": tpl, "pos": r["pos"], "key": r["key"], "area": area_word, "objects": r.get("objects", 0),
-                                        "anchor": at})
+                                        "anchor": at, "t": time.time()})
                 used.add(at)
                 done.append(f"{tpl} {r['key']}@{at}")
             else:
@@ -272,6 +285,30 @@ class AmbienceOfficer:
         return (f"ambience {area_word} ({setting}, culture {culture}): placed {', '.join(done) or 'nothing'}"
                 + (f"; anims {', '.join(anims)}" if anims else "") + (f"; sounds {', '.join(snds)}" if snds else "")
                 + (f". Skipped: {'; '.join(skipped[:5])}" if skipped else "") + (f". Looks like: {summary}" if summary else ""))
+
+    # ------------------------------------------------------------------ V010: clean-up of dressing nobody will see again
+    def cleanup(self, now=None, far_m=None, age_s=None) -> list:
+        """Removes compositions more than `far_m` from every player and older than `age_s` (keeps the object cap free
+        for the places the players are going to)."""
+        now = now or time.time()
+        far_m = float(far_m or self.a.get("cleanup_far_m", 1500))
+        age_s = float(age_s or self.a.get("cleanup_age_s", 1200))
+        pls = [p["pos"][:2] for p in self.ctx["state"].players() if p.get("pos")]
+        if not pls:
+            return []
+        with self._lock:
+            old = [p for p in self.placed if now - p.get("t", now) > age_s and min(math.dist(p["pos"], q) for q in pls) > far_m]
+        removed = []
+        for p in old:
+            r = self.ctx["tools"].bridge.query(f'["{p["key"]}"] call AIZ10_fnc_deleteComposition', timeout=5)
+            if isinstance(r, dict) and (r.get("ok") or r.get("code") == "NOT_FOUND"):
+                with self._lock:
+                    if p in self.placed:
+                        self.placed.remove(p)
+                removed.append(p["key"])
+        if removed:
+            self.log("game", f"ambience clean-up: removed {', '.join(removed)} (far from everyone)")
+        return removed
 
     # ------------------------------------------------------------------ culture sounds at the right times (code, no model)
     def tick(self):
