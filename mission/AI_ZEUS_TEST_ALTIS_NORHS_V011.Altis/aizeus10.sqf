@@ -73,9 +73,11 @@ AIZ10_fnc_escort = {
     _u setVariable ["AIZ9_follow", false];
     _u setVariable ["AIZ10_escort", _pl, true];
     if (animationState _u find "acts_aidlpsitmstpssur" >= 0) then { [_u, ""] remoteExec ["switchMove", 0, _u] };
-    _u enableAI "MOVE"; _u enableAI "PATH"; _u enableAI "ANIM";
-    _u allowGetIn true;
-    _u setUnitPos "UP";
+    // V011: the unit may be local to a player (a freed hostage joins his group) - local-argument commands go
+    // through remoteExec. allowGetIn takes an ARRAY of units (V010 called it on one unit and every boarding crashed).
+    { [_u, _x] remoteExec ["enableAI", _u] } forEach ["MOVE", "PATH", "ANIM"];
+    [[_u], true] remoteExec ["allowGetIn", _u];
+    [_u, "UP"] remoteExec ["setUnitPos", _u];
     [_u, _pl] spawn {
         params ["_u", "_pl"];
         private _waitT = -1;

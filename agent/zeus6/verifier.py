@@ -66,6 +66,8 @@ def normalise(criteria, resolve, known=None) -> tuple[list, list]:
         if miss:
             errs.append(f"{c['type']}: missing {', '.join(miss)}")
             continue
+        if c["type"] == "group_alive" and int(c.get("min", 1) or 0) < 1:
+            c["min"] = 1                       # V011: "min 0" passed instantly and meant nothing
         if c["type"] == "transport_stage" and c["stage"] not in TRANSPORT_ORDER:
             errs.append(f"transport_stage: unknown stage {c['stage']!r} (use one of {', '.join(TRANSPORT_ORDER[1:])})")
             continue

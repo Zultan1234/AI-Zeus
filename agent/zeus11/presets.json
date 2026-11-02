@@ -1,0 +1,2347 @@
+{
+ "_doc": "V011 preset compositions. Each item: [class, [dx,dy,dz], dir, mode, core, label]. core=true items always stay; the decoration agent may remove optional ones and add up to 3 props from PROPS. Classes starting with % are replaced by the side's version. Edit freely - the mission builds whatever is listed.",
+ "presets": {
+  "fob": {
+   "anchors": [
+    "building"
+   ],
+   "settings": [
+    "military",
+    "town",
+    "any"
+   ],
+   "desc": "base of operations next to a building: camo net, table with laptop+map, crates, sandbags, flag",
+   "items": [
+    [
+     "%NET",
+     [
+      0.0,
+      6.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "camo net"
+    ],
+    [
+     "Land_CampingTable_F",
+     [
+      0.0,
+      6.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "camping table"
+    ],
+    [
+     "Land_Laptop_unfolded_F",
+     [
+      -0.4,
+      0.0,
+      0.0
+     ],
+     180.0,
+     "top",
+     false,
+     "laptop"
+    ],
+    [
+     "Land_Map_F",
+     [
+      0.4,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "map"
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      -0.5,
+      5.1,
+      0.0
+     ],
+     170.0,
+     "static",
+     false,
+     "camping chair"
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      0.6,
+      5.2,
+      0.0
+     ],
+     200.0,
+     "static",
+     false,
+     "camping chair"
+    ],
+    [
+     "Land_PortableLight_single_F",
+     [
+      3.0,
+      8.5,
+      0.0
+     ],
+     200.0,
+     "sim",
+     false,
+     "work lamp"
+    ],
+    [
+     "Land_Portable_generator_F",
+     [
+      -3.5,
+      8.5,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "generator"
+    ],
+    [
+     "%BOX",
+     [
+      3.5,
+      3.0,
+      0.0
+     ],
+     20.0,
+     "sim",
+     false,
+     "ammo crate"
+    ],
+    [
+     "Land_PaperBox_closed_F",
+     [
+      -3.5,
+      3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "paper boxes"
+    ],
+    [
+     "Land_WaterBarrel_F",
+     [
+      -5.0,
+      6.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "water barrel"
+    ],
+    [
+     "Land_BagFence_Long_F",
+     [
+      -4.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "sandbag wall"
+    ],
+    [
+     "Land_BagFence_Long_F",
+     [
+      4.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "sandbag wall"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -7.0,
+      1.0,
+      0.0
+     ],
+     45.0,
+     "static",
+     false,
+     "round sandbags"
+    ],
+    [
+     "%FLAG",
+     [
+      6.5,
+      9.0,
+      0.0
+     ],
+     0.0,
+     "sim",
+     false,
+     "flag"
+    ]
+   ],
+   "anims": [
+    "guard",
+    "briefing",
+    "sit"
+   ]
+  },
+  "command_post": {
+   "anchors": [
+    "inside",
+    "building"
+   ],
+   "settings": [
+    "military",
+    "town",
+    "any"
+   ],
+   "desc": "small table with laptop/map/radio (inside a building or next to it)",
+   "items": [
+    [
+     "Land_CampingTable_F",
+     [
+      0.0,
+      1.5,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "camping table"
+    ],
+    [
+     "Land_Laptop_unfolded_F",
+     [
+      -0.4,
+      0.0,
+      0.0
+     ],
+     180.0,
+     "top",
+     false,
+     "laptop"
+    ],
+    [
+     "Land_Map_F",
+     [
+      0.4,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "map"
+    ],
+    [
+     "Land_SatellitePhone_F",
+     [
+      0.1,
+      0.1,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "satellite phone"
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      0.0,
+      0.7,
+      0.0
+     ],
+     180.0,
+     "static",
+     false,
+     "camping chair"
+    ],
+    [
+     "Land_PortableLight_single_F",
+     [
+      1.8,
+      2.5,
+      0.0
+     ],
+     200.0,
+     "sim",
+     false,
+     "work lamp"
+    ]
+   ],
+   "anims": [
+    "briefing",
+    "sit"
+   ]
+  },
+  "checkpoint": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "town",
+    "any",
+    "military"
+   ],
+   "desc": "bar gate, sandbags, cones, warning sign ON a road",
+   "items": [
+    [
+     "Land_BarGate_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "sim",
+     true,
+     "bar gate"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      5.5,
+      2.0,
+      0.0
+     ],
+     225.0,
+     "static",
+     false,
+     "round sandbags"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -5.5,
+      -2.0,
+      0.0
+     ],
+     45.0,
+     "static",
+     false,
+     "round sandbags"
+    ],
+    [
+     "Land_Sign_WarningMilitaryArea_F",
+     [
+      5.5,
+      -7.0,
+      0.0
+     ],
+     180.0,
+     "static",
+     false,
+     "military-area sign"
+    ],
+    [
+     "RoadCone_F",
+     [
+      1.5,
+      -6.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "road cone"
+    ],
+    [
+     "RoadCone_F",
+     [
+      -1.5,
+      -6.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "road cone"
+    ],
+    [
+     "RoadCone_F",
+     [
+      0.0,
+      -9.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "road cone"
+    ],
+    [
+     "Land_PortableLight_single_F",
+     [
+      6.5,
+      0.0,
+      0.0
+     ],
+     270.0,
+     "sim",
+     false,
+     "work lamp"
+    ]
+   ],
+   "anims": [
+    "guard",
+    "guard"
+   ]
+  },
+  "barricade": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "town",
+    "any"
+   ],
+   "desc": "concrete barriers, razor wire, a car wreck across a road",
+   "items": [
+    [
+     "Land_CncBarrierMedium_F",
+     [
+      -2.2,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "concrete barrier"
+    ],
+    [
+     "Land_CncBarrierMedium_F",
+     [
+      2.2,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "concrete barrier"
+    ],
+    [
+     "Land_Razorwire_F",
+     [
+      0.0,
+      4.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "razor wire"
+    ],
+    [
+     "Land_Wreck_Car_F",
+     [
+      4.0,
+      -5.0,
+      0.0
+     ],
+     35.0,
+     "static",
+     false,
+     "car wreck"
+    ]
+   ],
+   "anims": [
+    "guard"
+   ]
+  },
+  "burning_tyres": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "town"
+   ],
+   "desc": "burning tyre pile with smoke on a town street (unrest)",
+   "items": [
+    [
+     "Land_Tyres_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "tyre pile"
+    ],
+    [
+     "Land_Tyres_F",
+     [
+      0.9,
+      0.6,
+      0.0
+     ],
+     40.0,
+     "static",
+     false,
+     "tyre pile"
+    ],
+    [
+     "test_EmptyObjectForFireBig",
+     [
+      0.4,
+      0.3,
+      0.0
+     ],
+     0.0,
+     "fire",
+     true,
+     "fire"
+    ],
+    [
+     "Land_GarbageBags_F",
+     [
+      3.0,
+      1.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "garbage bags"
+    ]
+   ],
+   "anims": []
+  },
+  "burning_wreck": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "town",
+    "any"
+   ],
+   "desc": "burnt-out car still burning, on a road",
+   "items": [
+    [
+     "Land_Wreck_Offroad_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     20.0,
+     "static",
+     true,
+     "burnt pickup"
+    ],
+    [
+     "test_EmptyObjectForFireBig",
+     [
+      0.0,
+      0.0,
+      0.5
+     ],
+     0.0,
+     "fire",
+     true,
+     "fire"
+    ]
+   ],
+   "anims": []
+  },
+  "campfire": {
+   "anchors": [
+    "open",
+    "building"
+   ],
+   "settings": [
+    "any"
+   ],
+   "desc": "campfire with sleeping bags (fighters / refugees resting)",
+   "items": [
+    [
+     "Land_Campfire_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "lit",
+     true,
+     "campfire"
+    ],
+    [
+     "Land_WoodPile_F",
+     [
+      1.8,
+      1.0,
+      0.0
+     ],
+     30.0,
+     "static",
+     false,
+     "wood pile"
+    ],
+    [
+     "Land_Sleeping_bag_F",
+     [
+      2.0,
+      -1.5,
+      0.0
+     ],
+     80.0,
+     "static",
+     false,
+     "sleeping bag"
+    ],
+    [
+     "Land_Sleeping_bag_F",
+     [
+      -2.0,
+      -1.0,
+      0.0
+     ],
+     280.0,
+     "static",
+     false,
+     "sleeping bag"
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      -1.5,
+      1.4,
+      0.0
+     ],
+     140.0,
+     "static",
+     false,
+     "camping chair"
+    ]
+   ],
+   "anims": [
+    "sit",
+    "sit"
+   ]
+  },
+  "camp": {
+   "anchors": [
+    "open",
+    "building"
+   ],
+   "settings": [
+    "any",
+    "military"
+   ],
+   "desc": "two tents, campfire, crate (a small camp)",
+   "items": [
+    [
+     "Land_TentA_F",
+     [
+      0.0,
+      4.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "tent"
+    ],
+    [
+     "Land_TentA_F",
+     [
+      4.0,
+      4.0,
+      0.0
+     ],
+     10.0,
+     "static",
+     false,
+     "tent"
+    ],
+    [
+     "Land_Campfire_F",
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "lit",
+     true,
+     "campfire"
+    ],
+    [
+     "Land_Sleeping_bag_F",
+     [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     80.0,
+     "static",
+     false,
+     "sleeping bag"
+    ],
+    [
+     "%BOX",
+     [
+      -3.0,
+      3.0,
+      0.0
+     ],
+     0.0,
+     "sim",
+     false,
+     "ammo crate"
+    ],
+    [
+     "Land_WaterBarrel_F",
+     [
+      6.0,
+      2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "water barrel"
+    ]
+   ],
+   "anims": [
+    "sit",
+    "idle"
+   ]
+  },
+  "market": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "town"
+   ],
+   "desc": "market stall: table, sacks, crates, baskets on a street",
+   "items": [
+    [
+     "Land_WoodenTable_large_F",
+     [
+      3.0,
+      0.0,
+      0.0
+     ],
+     90.0,
+     "static",
+     true,
+     "market table"
+    ],
+    [
+     "Land_Sacks_heap_F",
+     [
+      3.0,
+      2.2,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "sack pile"
+    ],
+    [
+     "Land_Basket_F",
+     [
+      3.0,
+      -0.3,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "basket"
+    ],
+    [
+     "Land_CratesWooden_F",
+     [
+      4.5,
+      2.0,
+      0.0
+     ],
+     20.0,
+     "static",
+     false,
+     "wooden crates"
+    ],
+    [
+     "Land_ChairPlastic_F",
+     [
+      2.0,
+      -1.2,
+      0.0
+     ],
+     270.0,
+     "static",
+     false,
+     "plastic chair"
+    ],
+    [
+     "Land_Sack_F",
+     [
+      4.0,
+      -1.5,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "sack"
+    ]
+   ],
+   "anims": [
+    "civ_idle",
+    "civ_sit"
+   ]
+  },
+  "trash": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "town"
+   ],
+   "desc": "garbage bags, trash barrel, tyres on a street corner",
+   "items": [
+    [
+     "Land_GarbageBags_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "garbage bags"
+    ],
+    [
+     "Land_GarbagePallet_F",
+     [
+      1.5,
+      1.0,
+      0.0
+     ],
+     30.0,
+     "static",
+     false,
+     "junk pallet"
+    ],
+    [
+     "Land_BarrelTrash_F",
+     [
+      -1.2,
+      0.8,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "trash barrel"
+    ],
+    [
+     "Land_Tyre_F",
+     [
+      2.0,
+      -1.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "tyre"
+    ]
+   ],
+   "anims": []
+  },
+  "supply_dump": {
+   "anchors": [
+    "building"
+   ],
+   "settings": [
+    "military",
+    "any"
+   ],
+   "desc": "pallets, ammo crates, cargo net next to a building",
+   "items": [
+    [
+     "Land_Pallet_MilBoxes_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "pallet of military boxes"
+    ],
+    [
+     "Land_Pallets_stack_F",
+     [
+      2.5,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "pallet stack"
+    ],
+    [
+     "%BOX",
+     [
+      -2.0,
+      1.0,
+      0.0
+     ],
+     0.0,
+     "sim",
+     false,
+     "ammo crate"
+    ],
+    [
+     "%BOX",
+     [
+      -2.0,
+      -1.0,
+      0.0
+     ],
+     15.0,
+     "sim",
+     false,
+     "ammo crate"
+    ],
+    [
+     "Land_PaperBox_closed_F",
+     [
+      0.0,
+      2.5,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "paper boxes"
+    ],
+    [
+     "CargoNet_01_box_F",
+     [
+      3.0,
+      3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "cargo net"
+    ],
+    [
+     "%NET",
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "camo net"
+    ]
+   ],
+   "anims": [
+    "guard",
+    "repair"
+   ]
+  },
+  "sandbag_nest": {
+   "anchors": [
+    "building",
+    "road"
+   ],
+   "settings": [
+    "military",
+    "town",
+    "any"
+   ],
+   "desc": "three round sandbag walls (fighting position)",
+   "items": [
+    [
+     "Land_BagFence_Round_F",
+     [
+      0.0,
+      1.5,
+      0.0
+     ],
+     180.0,
+     "static",
+     true,
+     "round sandbags"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -1.6,
+      0.0,
+      0.0
+     ],
+     90.0,
+     "static",
+     false,
+     "round sandbags"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      1.6,
+      0.0,
+      0.0
+     ],
+     270.0,
+     "static",
+     false,
+     "round sandbags"
+    ]
+   ],
+   "anims": [
+    "guard"
+   ]
+  },
+  "medical_point": {
+   "anchors": [
+    "building"
+   ],
+   "settings": [
+    "military",
+    "town",
+    "any"
+   ],
+   "desc": "tent, stretcher, table with first aid",
+   "items": [
+    [
+     "Land_TentA_F",
+     [
+      0.0,
+      3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "tent"
+    ],
+    [
+     "Land_Stretcher_01_F",
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "stretcher"
+    ],
+    [
+     "Land_CampingTable_F",
+     [
+      -2.0,
+      0.0,
+      0.0
+     ],
+     90.0,
+     "static",
+     false,
+     "camping table"
+    ],
+    [
+     "Land_FirstAidKit_01_closed_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "first aid kit"
+    ],
+    [
+     "Land_PaperBox_closed_F",
+     [
+      -3.0,
+      2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "paper boxes"
+    ],
+    [
+     "Land_WaterBarrel_F",
+     [
+      3.0,
+      3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "water barrel"
+    ]
+   ],
+   "anims": [
+    "kneel",
+    "injured"
+   ]
+  },
+  "mortar_pit": {
+   "anchors": [
+    "open",
+    "building"
+   ],
+   "settings": [
+    "military",
+    "any"
+   ],
+   "desc": "mortar in a ring of sandbags with ammo boxes (an enemy firebase)",
+   "items": [
+    [
+     "%MORTAR",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "sim",
+     true,
+     "mortar"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      0.0,
+      2.2,
+      0.0
+     ],
+     180.0,
+     "static",
+     false,
+     "round sandbags"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -2.2,
+      0.0,
+      0.0
+     ],
+     90.0,
+     "static",
+     false,
+     "round sandbags"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      2.2,
+      0.0,
+      0.0
+     ],
+     270.0,
+     "static",
+     false,
+     "round sandbags"
+    ],
+    [
+     "%BOX",
+     [
+      -1.5,
+      -2.0,
+      0.0
+     ],
+     0.0,
+     "sim",
+     false,
+     "ammo crate"
+    ],
+    [
+     "Land_Ammobox_rounds_F",
+     [
+      1.2,
+      -1.8,
+      0.0
+     ],
+     30.0,
+     "static",
+     false,
+     "ammo rounds"
+    ]
+   ],
+   "anims": [
+    "kneel"
+   ]
+  },
+  "aa_site": {
+   "anchors": [
+    "open",
+    "building"
+   ],
+   "settings": [
+    "military",
+    "any"
+   ],
+   "desc": "anti-air launcher under a camo net with sandbags",
+   "items": [
+    [
+     "%AA",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "sim",
+     true,
+     "AA launcher"
+    ],
+    [
+     "%NET",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "camo net"
+    ],
+    [
+     "Land_BagFence_Long_F",
+     [
+      0.0,
+      3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "sandbag wall"
+    ],
+    [
+     "Land_BagFence_Long_F",
+     [
+      3.0,
+      0.0,
+      0.0
+     ],
+     90.0,
+     "static",
+     false,
+     "sandbag wall"
+    ],
+    [
+     "%BOX",
+     [
+      -2.5,
+      -1.5,
+      0.0
+     ],
+     0.0,
+     "sim",
+     false,
+     "ammo crate"
+    ]
+   ],
+   "anims": [
+    "guard"
+   ]
+  },
+  "field_hospital": {
+   "anchors": [
+    "building"
+   ],
+   "settings": [
+    "military",
+    "town",
+    "any"
+   ],
+   "desc": "medical tent, stretchers, IV stand, supplies (bigger than a medical point)",
+   "items": [
+    [
+     "Land_MedicalTent_01_NATO_generic_open_F",
+     [
+      0.0,
+      5.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "medical tent"
+    ],
+    [
+     "Land_TentA_F",
+     [
+      -6.0,
+      4.0,
+      0.0
+     ],
+     10.0,
+     "static",
+     false,
+     "tent"
+    ],
+    [
+     "Land_Stretcher_01_F",
+     [
+      -1.5,
+      1.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "stretcher"
+    ],
+    [
+     "Land_Stretcher_01_F",
+     [
+      1.5,
+      1.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "stretcher"
+    ],
+    [
+     "Land_IntravenStand_01_1bag_F",
+     [
+      2.4,
+      1.2,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "IV stand"
+    ],
+    [
+     "Land_CampingTable_F",
+     [
+      -3.5,
+      0.0,
+      0.0
+     ],
+     90.0,
+     "static",
+     false,
+     "camping table"
+    ],
+    [
+     "Land_FirstAidKit_01_closed_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "first aid kit"
+    ],
+    [
+     "Land_PaperBox_closed_F",
+     [
+      4.0,
+      2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "paper boxes"
+    ],
+    [
+     "Land_WaterBarrel_F",
+     [
+      5.0,
+      4.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "water barrel"
+    ]
+   ],
+   "anims": [
+    "kneel",
+    "injured"
+   ]
+  },
+  "refugee_camp": {
+   "anchors": [
+    "open",
+    "building"
+   ],
+   "settings": [
+    "any",
+    "town"
+   ],
+   "desc": "three tents around a campfire, sleeping bags, sacks, water (displaced civilians)",
+   "items": [
+    [
+     "Land_TentA_F",
+     [
+      0.0,
+      4.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "tent"
+    ],
+    [
+     "Land_TentA_F",
+     [
+      4.0,
+      5.0,
+      0.0
+     ],
+     15.0,
+     "static",
+     false,
+     "tent"
+    ],
+    [
+     "Land_TentA_F",
+     [
+      -4.0,
+      5.0,
+      0.0
+     ],
+     345.0,
+     "static",
+     false,
+     "tent"
+    ],
+    [
+     "Land_Campfire_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "lit",
+     true,
+     "campfire"
+    ],
+    [
+     "Land_Sleeping_bag_F",
+     [
+      2.0,
+      -1.5,
+      0.0
+     ],
+     80.0,
+     "static",
+     false,
+     "sleeping bag"
+    ],
+    [
+     "Land_Sleeping_bag_F",
+     [
+      -2.0,
+      -1.0,
+      0.0
+     ],
+     280.0,
+     "static",
+     false,
+     "sleeping bag"
+    ],
+    [
+     "Land_Sacks_heap_F",
+     [
+      6.0,
+      1.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "sack pile"
+    ],
+    [
+     "Land_WaterBarrel_F",
+     [
+      -6.0,
+      2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "water barrel"
+    ],
+    [
+     "Land_GarbageBags_F",
+     [
+      5.0,
+      -3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "garbage bags"
+    ]
+   ],
+   "anims": [
+    "civ_sit",
+    "civ_idle"
+   ]
+  },
+  "wreck_site": {
+   "anchors": [
+    "road",
+    "open"
+   ],
+   "settings": [
+    "any",
+    "town"
+   ],
+   "desc": "burning wrecked armoured vehicle and truck (a past ambush)",
+   "items": [
+    [
+     "Land_Wreck_BMP2_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     30.0,
+     "static",
+     true,
+     "burnt BMP"
+    ],
+    [
+     "Land_Wreck_Truck_dropside_F",
+     [
+      7.0,
+      4.0,
+      0.0
+     ],
+     200.0,
+     "static",
+     false,
+     "burnt truck"
+    ],
+    [
+     "test_EmptyObjectForFireBig",
+     [
+      0.0,
+      0.0,
+      0.5
+     ],
+     0.0,
+     "fire",
+     true,
+     "fire"
+    ],
+    [
+     "Land_Tyre_F",
+     [
+      3.0,
+      -3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "tyre"
+    ]
+   ],
+   "anims": []
+  },
+  "comms_tower": {
+   "anchors": [
+    "building",
+    "open"
+   ],
+   "settings": [
+    "military",
+    "any"
+   ],
+   "desc": "small radio mast, generator, table with satellite phone",
+   "items": [
+    [
+     "Land_TTowerSmall_1_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "radio mast"
+    ],
+    [
+     "Land_Portable_generator_F",
+     [
+      2.5,
+      1.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "generator"
+    ],
+    [
+     "Land_CampingTable_small_F",
+     [
+      -2.0,
+      1.5,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "small table"
+    ],
+    [
+     "Land_SatellitePhone_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "satellite phone"
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      0.0,
+      -4.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "round sandbags"
+    ]
+   ],
+   "anims": [
+    "guard"
+   ]
+  },
+  "fuel_depot": {
+   "anchors": [
+    "building"
+   ],
+   "settings": [
+    "military",
+    "any"
+   ],
+   "desc": "fuel barrels, jerrycans, warning sign next to a building",
+   "items": [
+    [
+     "CargoNet_01_barrels_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "barrel net"
+    ],
+    [
+     "Land_MetalBarrel_F",
+     [
+      2.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "fuel barrel"
+    ],
+    [
+     "Land_MetalBarrel_F",
+     [
+      2.7,
+      0.6,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "fuel barrel"
+    ],
+    [
+     "Land_CanisterFuel_F",
+     [
+      -1.8,
+      0.8,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "jerrycan"
+    ],
+    [
+     "Land_CanisterFuel_F",
+     [
+      -2.2,
+      0.4,
+      0.0
+     ],
+     40.0,
+     "static",
+     false,
+     "jerrycan"
+    ],
+    [
+     "Land_Sign_WarningUnexplodedAmmo_F",
+     [
+      0.0,
+      -4.0,
+      0.0
+     ],
+     180.0,
+     "static",
+     false,
+     "danger sign"
+    ]
+   ],
+   "anims": [
+    "guard"
+   ]
+  },
+  "vehicle_park": {
+   "anchors": [
+    "building",
+    "road"
+   ],
+   "settings": [
+    "military",
+    "any"
+   ],
+   "desc": "camo net, tool trolley, engine crane, tyres (a motor pool)",
+   "items": [
+    [
+     "%NET",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "camo net"
+    ],
+    [
+     "Land_ToolTrolley_01_F",
+     [
+      3.0,
+      2.0,
+      0.0
+     ],
+     20.0,
+     "static",
+     false,
+     "tool trolley"
+    ],
+    [
+     "Land_EngineCrane_01_F",
+     [
+      -3.0,
+      2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "engine crane"
+    ],
+    [
+     "Land_Tyres_F",
+     [
+      4.0,
+      -2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "tyre pile"
+    ],
+    [
+     "Land_WheelChock_01_F",
+     [
+      0.0,
+      -3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "wheel chock"
+    ],
+    [
+     "Land_CanisterFuel_F",
+     [
+      -4.0,
+      -2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "jerrycan"
+    ]
+   ],
+   "anims": [
+    "repair",
+    "repair"
+   ]
+  },
+  "roadblock_burning": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "town",
+    "any"
+   ],
+   "desc": "concrete barriers with burning tyres and a wrecked car across a road",
+   "items": [
+    [
+     "Land_CncBarrierMedium_F",
+     [
+      -2.2,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "concrete barrier"
+    ],
+    [
+     "Land_CncBarrierMedium_F",
+     [
+      2.2,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     true,
+     "concrete barrier"
+    ],
+    [
+     "Land_Tyres_F",
+     [
+      0.0,
+      -3.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "tyre pile"
+    ],
+    [
+     "test_EmptyObjectForFireBig",
+     [
+      0.0,
+      -3.0,
+      0.3
+     ],
+     0.0,
+     "fire",
+     true,
+     "fire"
+    ],
+    [
+     "Land_Wreck_Car2_F",
+     [
+      5.0,
+      3.0,
+      0.0
+     ],
+     70.0,
+     "static",
+     false,
+     "car wreck"
+    ]
+   ],
+   "anims": []
+  },
+  "sniper_nest": {
+   "anchors": [
+    "building",
+    "open"
+   ],
+   "settings": [
+    "military",
+    "any",
+    "town"
+   ],
+   "desc": "small sandbag nest with ammo and binoculars",
+   "items": [
+    [
+     "Land_BagFence_Round_F",
+     [
+      0.0,
+      1.0,
+      0.0
+     ],
+     180.0,
+     "static",
+     true,
+     "round sandbags"
+    ],
+    [
+     "Land_BagFence_Short_F",
+     [
+      -1.4,
+      0.0,
+      0.0
+     ],
+     90.0,
+     "static",
+     false,
+     "short sandbags"
+    ],
+    [
+     "Land_Ammobox_rounds_F",
+     [
+      0.6,
+      -0.6,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "ammo rounds"
+    ],
+    [
+     "Land_Binocular_F",
+     [
+      -0.4,
+      -0.5,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "binoculars"
+    ]
+   ],
+   "anims": [
+    "kneel"
+   ]
+  },
+  "ied_lane": {
+   "anchors": [
+    "road"
+   ],
+   "settings": [
+    "any",
+    "town"
+   ],
+   "desc": "suspicious junk and a wreck along a road with a warning sign (IED danger)",
+   "items": [
+    [
+     "Land_Wreck_Car_F",
+     [
+      -4.0,
+      6.0,
+      0.0
+     ],
+     120.0,
+     "static",
+     true,
+     "car wreck"
+    ],
+    [
+     "Land_GarbagePallet_F",
+     [
+      3.5,
+      -2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "junk pallet"
+    ],
+    [
+     "Land_GarbageBags_F",
+     [
+      3.8,
+      2.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "garbage bags"
+    ],
+    [
+     "Land_Sign_WarningUnexplodedAmmo_F",
+     [
+      0.0,
+      -10.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "danger sign"
+    ]
+   ],
+   "anims": []
+  },
+  "observation_post": {
+   "anchors": [
+    "open",
+    "building"
+   ],
+   "settings": [
+    "military",
+    "any"
+   ],
+   "desc": "sandbags, small table with map, chair, camo net (lookout)",
+   "items": [
+    [
+     "Land_BagFence_Round_F",
+     [
+      0.0,
+      1.6,
+      0.0
+     ],
+     180.0,
+     "static",
+     true,
+     "round sandbags"
+    ],
+    [
+     "Land_CampingTable_small_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "small table"
+    ],
+    [
+     "Land_Map_F",
+     [
+      0.0,
+      0.0,
+      0.0
+     ],
+     0.0,
+     "top",
+     false,
+     "map"
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      0.8,
+      -0.6,
+      0.0
+     ],
+     200.0,
+     "static",
+     false,
+     "camping chair"
+    ],
+    [
+     "%NET",
+     [
+      0.0,
+      0.5,
+      0.0
+     ],
+     0.0,
+     "static",
+     false,
+     "camo net"
+    ]
+   ],
+   "anims": [
+    "guard",
+    "sit"
+   ]
+  },
+  "guard_post": {
+   "anchors": [
+    "building",
+    "road"
+   ],
+   "settings": [
+    "military",
+    "town",
+    "any"
+   ],
+   "desc": "guards' post: round sandbags, chair, small table, lamp",
+   "items": [
+    [
+     "Land_BagFence_Round_F",
+     [
+      0,
+      1.5,
+      0
+     ],
+     180,
+     "static",
+     true,
+     "round sandbags"
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      1.5,
+      -0.5,
+      0
+     ],
+     200,
+     "static",
+     false,
+     "camping chair"
+    ],
+    [
+     "Land_CampingTable_small_F",
+     [
+      -1.2,
+      -0.4,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "small table"
+    ],
+    [
+     "Land_PortableLight_single_F",
+     [
+      0,
+      -2,
+      0
+     ],
+     180,
+     "sim",
+     false,
+     "work lamp"
+    ],
+    [
+     "%BOX",
+     [
+      2.5,
+      1,
+      0
+     ],
+     0,
+     "sim",
+     false,
+     "ammo crate"
+    ]
+   ],
+   "anims": [
+    "guard",
+    "sit"
+   ]
+  },
+  "hostage_guard": {
+   "anchors": [
+    "building"
+   ],
+   "settings": [
+    "town",
+    "any",
+    "military"
+   ],
+   "desc": "where hostage-takers wait outside a building: chairs, table, lamp, water, a sleeping bag",
+   "items": [
+    [
+     "Land_CampingChair_V1_F",
+     [
+      0,
+      0,
+      0
+     ],
+     180,
+     "static",
+     true,
+     "camping chair"
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      1.2,
+      0.3,
+      0
+     ],
+     200,
+     "static",
+     false,
+     "camping chair"
+    ],
+    [
+     "Land_CampingTable_small_F",
+     [
+      0.6,
+      1.2,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "small table"
+    ],
+    [
+     "Land_PortableLight_single_F",
+     [
+      -1.5,
+      1.5,
+      0
+     ],
+     135,
+     "sim",
+     false,
+     "work lamp"
+    ],
+    [
+     "Land_WaterBarrel_F",
+     [
+      2.5,
+      -1,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "water barrel"
+    ],
+    [
+     "Land_Sleeping_bag_F",
+     [
+      -2,
+      -1.5,
+      0
+     ],
+     80,
+     "static",
+     false,
+     "sleeping bag"
+    ]
+   ],
+   "anims": [
+    "guard",
+    "guard"
+   ]
+  }
+ },
+ "props": {
+  "IV stand": "Land_IntravenStand_01_1bag_F",
+  "ammo crate": "%BOX",
+  "ammo rounds": "Land_Ammobox_rounds_F",
+  "bar gate": "Land_BarGate_F",
+  "barrel net": "CargoNet_01_barrels_F",
+  "basket": "Land_Basket_F",
+  "binoculars": "Land_Binocular_F",
+  "burnt pickup": "Land_Wreck_Offroad_F",
+  "burnt truck": "Land_Wreck_Truck_dropside_F",
+  "camo net": "%NET",
+  "campfire": "Land_Campfire_F",
+  "camping chair": "Land_CampingChair_V1_F",
+  "camping table": "Land_CampingTable_F",
+  "car wreck": "Land_Wreck_Car2_F",
+  "cargo net": "CargoNet_01_box_F",
+  "concrete barrier": "Land_CncBarrierMedium_F",
+  "danger sign": "Land_Sign_WarningUnexplodedAmmo_F",
+  "engine crane": "Land_EngineCrane_01_F",
+  "first aid kit": "Land_FirstAidKit_01_closed_F",
+  "flag": "%FLAG",
+  "fuel barrel": "Land_MetalBarrel_F",
+  "garbage bags": "Land_GarbageBags_F",
+  "generator": "Land_Portable_generator_F",
+  "jerrycan": "Land_CanisterFuel_F",
+  "junk pallet": "Land_GarbagePallet_F",
+  "laptop": "Land_Laptop_unfolded_F",
+  "map": "Land_Map_F",
+  "market table": "Land_WoodenTable_large_F",
+  "military-area sign": "Land_Sign_WarningMilitaryArea_F",
+  "pallet of military boxes": "Land_Pallet_MilBoxes_F",
+  "pallet stack": "Land_Pallets_stack_F",
+  "paper boxes": "Land_PaperBox_closed_F",
+  "plastic chair": "Land_ChairPlastic_F",
+  "razor wire": "Land_Razorwire_F",
+  "road cone": "RoadCone_F",
+  "round sandbags": "Land_BagFence_Round_F",
+  "sack": "Land_Sack_F",
+  "sack pile": "Land_Sacks_heap_F",
+  "sandbag wall": "Land_BagFence_Long_F",
+  "satellite phone": "Land_SatellitePhone_F",
+  "short sandbags": "Land_BagFence_Short_F",
+  "sleeping bag": "Land_Sleeping_bag_F",
+  "small table": "Land_CampingTable_small_F",
+  "stretcher": "Land_Stretcher_01_F",
+  "tent": "Land_TentA_F",
+  "tool trolley": "Land_ToolTrolley_01_F",
+  "trash barrel": "Land_BarrelTrash_F",
+  "tyre": "Land_Tyre_F",
+  "tyre pile": "Land_Tyres_F",
+  "water barrel": "Land_WaterBarrel_F",
+  "wheel chock": "Land_WheelChock_01_F",
+  "wood pile": "Land_WoodPile_F",
+  "wooden crates": "Land_CratesWooden_F",
+  "work lamp": "Land_PortableLight_single_F"
+ }
+}

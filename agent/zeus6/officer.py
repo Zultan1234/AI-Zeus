@@ -43,7 +43,17 @@ V007 - LESS IS MORE:
   far away) ONLY if nearby_help answers NO_FRIENDLY_NEAR.
 - At most 2 world-changing actions per attempt.
 - Simple things are ONE general tool, not a task: an empty vehicle for players -> spawn_vehicle(crew none);
-  refuel/repair/rearm -> set_properties.
+  refuel/repair/rearm -> set_properties; move a vehicle somewhere -> move_vehicle (it finds a fitting spot:
+  in front of a player, a road, a helipad, an airstrip, parking, open ground, or where it was before).
+- V011 - USE THE REAL TOOLS FOR SET PIECES (the V010 playtest failed because plain civilians and a plain laptop
+  object were used): hostages -> hostage_situation (one call per hostage: blindfold, task, call-outs, hold-space
+  to free, they board vehicles with the players); intel -> place_intel (hold-space to take it, reveals a marker);
+  enemies in a building -> garrison_building. The objects/people you create must be the ones you describe:
+  never write names or roles in a description that the game objects don't have.
+- A SET-UP task (kind deploy) is verified when the situation EXISTS (group_alive min 1, the hostage alive);
+  HQ then says it is set up - never that it is cleared.
+- Map: draw_map once per set-up with what the players should know (objective area, LZ, rally) - never exact
+  enemy positions or numbers.
 - Criteria stages: transport_stage = enroute_pickup | at_pickup | boarded | at_dropoff | complete;
   support_stage = enroute | arrived | working | done. Use the EXACT ids the tools returned
   (TR..., S..., H..., P..., V...). The code already checks "transport complete" / "support done" itself."""
@@ -51,7 +61,10 @@ V007 - LESS IS MORE:
 OFFICER_TOOLS = ["find_site", "find_vehicles", "get_player_context",
                  "nearby_help", "transport", "send_support", "move_group", "place_units", "set_objective",
                  "spawn_vehicle", "spawn_units", "set_properties", "find_class",
-                 "zeus_action", "use_skill", "set_criteria", "task_note", "hold"]
+                 "zeus_action", "use_skill", "set_criteria", "task_note", "hold",
+                 # V011: the real set-piece tools + location helpers
+                 "find_building", "garrison_building", "hostage_situation", "place_intel", "move_vehicle", "find_spot",
+                 "teleport", "delete_object", "draw_map"]
 
 
 class TaskOfficers:
@@ -72,6 +85,9 @@ class TaskOfficers:
 
     def cancel(self, tid, why=""):
         t = self.board.set_status(tid, "cancelled", public=f"cancelled{': ' + why if why else ''}")
+        md = self.ctx.get("mapdraw")
+        if md is not None and t:
+            md.clear(str(tid).lower(), "task cancelled")      # V011
         return f"task {tid} cancelled" if t else f"no task {tid}"
 
     def _start(self, tid, report):

@@ -1,145 +1,656 @@
 {
-  "_help": "V010 action rulebook. A player's *action* is sorted into a type (by the words below, or once by the model - that answer is then saved in learned_actions.json). Code checks the requirements against the game and always answers the same way in the same situation. You can edit this file; restart the agent afterwards. 'any_of' = one of these is enough. people = players within 10 m (the actor counts). vehicle_m = a vehicle within that many metres. seconds = how long the player must stay close. risky = a shown chance, rolled at the end.",
-  "types": {
-    "place_object": {
-      "words": ["place", "set up", "setup", "deploy", "put down", "drop the", "build a", "assemble", "erect", "plant a flag", "unfold"],
-      "target": "none",
-      "by_size": {
-        "small": {"any_of": [{"people": 1}], "seconds": 0},
-        "medium": {"any_of": [{"people": 2}, {"vehicle_m": 15}], "seconds": 10},
-        "heavy": {"any_of": [{"people": 4}, {"vehicle_m": 15, "vehicle_kind": ["truck"]}], "role": ["Engineer"], "seconds": 30}
+ "_help": "V010 action rulebook. A player's *action* is sorted into a type (by the words below, or once by the model - that answer is then saved in learned_actions.json). Code checks the requirements against the game and always answers the same way in the same situation. You can edit this file; restart the agent afterwards. 'any_of' = one of these is enough. people = players within 10 m (the actor counts). vehicle_m = a vehicle within that many metres. seconds = how long the player must stay close. risky = a shown chance, rolled at the end.",
+ "types": {
+  "place_object": {
+   "words": [
+    "place",
+    "set up",
+    "setup",
+    "deploy",
+    "put down",
+    "drop the",
+    "build a",
+    "assemble",
+    "erect",
+    "plant a flag",
+    "unfold"
+   ],
+   "target": "none",
+   "by_size": {
+    "small": {
+     "any_of": [
+      {
+       "people": 1
+      }
+     ],
+     "seconds": 0
+    },
+    "medium": {
+     "any_of": [
+      {
+       "people": 2
       },
-      "effect": "place"
+      {
+       "vehicle_m": 15
+      }
+     ],
+     "seconds": 10
     },
-    "fortify": {
-      "words": ["dig in", "fortify", "sandbag", "build cover", "build a position", "entrench", "make cover"],
-      "target": "none",
-      "any_of": [{"people": 1}],
-      "seconds": 20,
-      "faster": {"role": ["Engineer"], "seconds": 10},
-      "effect": "fortify"
-    },
-    "repair_vehicle": {
-      "words": ["repair", "fix the", "fix this", "fix our", "fix my", "patch up the", "change the tire", "change the tyre", "replace the wheel", "mend"],
-      "target": "vehicle",
-      "target_range": 10,
-      "target_need": "damaged",
-      "role": ["Engineer"],
-      "item": ["ToolKit"],
-      "seconds": 20,
-      "faster": {"vehicle_flag": "repair", "seconds": 10},
-      "effect": "repair"
-    },
-    "refuel_vehicle": {
-      "words": ["refuel", "fill up", "fill the tank", "top up the fuel", "pour fuel", "gas up"],
-      "target": "vehicle",
-      "target_range": 10,
-      "target_need": "low_fuel",
-      "source": ["fuelSource"],
-      "source_m": 20,
-      "seconds": 10,
-      "effect": "refuel"
-    },
-    "rearm_vehicle": {
-      "words": ["rearm", "reload the", "load ammo into", "restock the"],
-      "target": "vehicle",
-      "target_range": 10,
-      "source": ["ammoSource"],
-      "source_m": 20,
-      "seconds": 15,
-      "effect": "rearm"
-    },
-    "flip_vehicle": {
-      "words": ["flip", "unflip", "turn the car over", "right the", "roll it back", "put it back on its wheels", "tip it back"],
-      "target": "vehicle",
-      "target_range": 10,
-      "target_need": "flipped",
-      "by_mass": [
-        {"max_kg": 2500, "any_of": [{"people": 2}, {"vehicle_m": 15}], "seconds": 8},
-        {"max_kg": 12000, "any_of": [{"people": 4}, {"vehicle_m": 15, "vehicle_kind": ["truck", "tank"]}], "seconds": 15},
-        {"max_kg": 1000000, "any_of": [{"vehicle_m": 15, "vehicle_kind": ["tank"]}], "seconds": 30}
-      ],
-      "effect": "flip"
-    },
-    "push_vehicle": {
-      "words": ["push the", "push it", "shove the", "push our", "push my", "push the boat", "drag the boat"],
-      "target": "vehicle",
-      "target_range": 8,
-      "by_mass": [
-        {"max_kg": 1600, "any_of": [{"people": 2}], "seconds": 5},
-        {"max_kg": 4000, "any_of": [{"people": 3}, {"vehicle_m": 15}], "seconds": 8},
-        {"max_kg": 1000000, "any_of": [{"vehicle_m": 15, "vehicle_kind": ["truck", "tank"]}], "seconds": 12}
-      ],
-      "effect": "push"
-    },
-    "treat_wounded": {
-      "words": ["treat", "heal", "bandage", "patch him up", "patch her up", "patch up", "stop the bleeding", "first aid", "surgery", "operate on", "stitch"],
-      "target": "wounded",
-      "target_range": 6,
-      "levels": [
-        {"role": ["Medic"], "item": ["Medikit"], "seconds": 10, "heal_to": 0, "risky_under_fire": 0.8},
-        {"item": ["FirstAidKit", "Medikit"], "seconds": 8, "heal_to": 0.25}
-      ],
-      "effect": "heal"
-    },
-    "plant_explosive": {
-      "words": ["blow up", "blow the", "plant a charge", "plant charges", "place a charge", "set a charge", "demolish", "breach", "rig it", "satchel", "c4", "explosives on"],
-      "target": "object_or_vehicle",
-      "target_range": 8,
-      "need_explosives": true,
-      "seconds": 12,
-      "faster": {"role": ["ExplosiveSpecialist"], "seconds": 5},
-      "effect": "plant"
-    },
-    "defuse_explosive": {
-      "words": ["defuse", "disarm the", "disarm it", "clear the mine", "remove the mine", "cut the wire", "deactivate the bomb", "disable the ied"],
-      "target": "mine",
-      "target_range": 8,
-      "role": ["ExplosiveSpecialist", "Engineer"],
-      "item": ["ToolKit"],
-      "seconds": 15,
-      "risky": {"base": 0.75, "role_bonus": {"ExplosiveSpecialist": 0.2}, "under_fire": -0.2, "min": 0.1, "max": 0.97},
-      "effect": "defuse"
-    },
-    "hack_device": {
-      "words": ["hack", "crack the", "download the data", "access the laptop", "access the terminal", "break into the computer", "hack the"],
-      "target": "terminal",
-      "target_range": 6,
-      "any_of": [{"role": ["UAVHacker"]}, {"item": ["ToolKit"]}],
-      "seconds": 15,
-      "faster": {"role": ["UAVHacker"], "seconds": 8},
-      "effect": "hack"
-    },
-    "attach_load": {
-      "words": ["attach", "mount the", "load the", "strap", "tie the", "lash", "load it on", "put it on the", "put the"],
-      "target": "engine",
-      "effect": "attach"
-    },
-    "impossible": {
-      "words": ["lift the tank", "lift a tank", "throw the car", "throw a car", "fly without", "jump over the", "punch through the wall", "carry the tank", "carry the truck", "lift the truck", "lift the helicopter"],
-      "target": "none",
-      "effect": "none"
+    "heavy": {
+     "any_of": [
+      {
+       "people": 4
+      },
+      {
+       "vehicle_m": 15,
+       "vehicle_kind": [
+        "truck"
+       ]
+      }
+     ],
+     "role": [
+      "Engineer"
+     ],
+     "seconds": 30
     }
+   },
+   "effect": "place"
   },
-  "objects": {
-    "_help": "what players can place: words -> class (per side: west/east/guer, or 'any') and size. Sizes: small (alone), medium (2 players or a vehicle), heavy (4 players or a truck, and an engineer).",
-    "mortar": {"words": ["mortar"], "size": "small", "class": {"west": "B_Mortar_01_F", "east": "O_Mortar_01_F", "guer": "I_Mortar_01_F"}},
-    "hmg": {"words": ["hmg", "heavy machine gun", "machine gun", "mg nest", "static mg", ".50 cal", "50 cal"], "size": "medium", "class": {"west": "B_HMG_01_high_F", "east": "O_HMG_01_high_F", "guer": "I_HMG_01_high_F"}},
-    "gmg": {"words": ["gmg", "grenade launcher", "grenade machine gun"], "size": "medium", "class": {"west": "B_GMG_01_high_F", "east": "O_GMG_01_high_F", "guer": "I_GMG_01_high_F"}},
-    "tripod_mg": {"words": ["tripod", "low mg", "minitripod"], "size": "small", "class": {"west": "B_HMG_01_F", "east": "O_HMG_01_F", "guer": "I_HMG_01_F"}},
-    "at_launcher": {"words": ["static at", "titan launcher", "at launcher", "anti-tank launcher"], "size": "medium", "class": {"west": "B_static_AT_F", "east": "O_static_AT_F", "guer": "I_static_AT_F"}},
-    "aa_launcher": {"words": ["static aa", "aa launcher", "anti-air launcher"], "size": "medium", "class": {"west": "B_static_AA_F", "east": "O_static_AA_F", "guer": "I_static_AA_F"}},
-    "ammo_crate": {"words": ["crate", "ammo box", "supply box", "box"], "size": "small", "class": {"west": "Box_NATO_Ammo_F", "east": "Box_East_Ammo_F", "guer": "Box_IND_Ammo_F"}},
-    "sandbags": {"words": ["sandbag", "sandbags", "bag fence"], "size": "small", "class": {"any": "Land_BagFence_Long_F"}},
-    "sandbag_wall": {"words": ["sandbag wall", "round sandbag", "sandbag nest"], "size": "medium", "class": {"any": "Land_BagFence_Round_F"}},
-    "hesco": {"words": ["hesco", "h-barrier", "hbarrier", "barrier wall", "bastion"], "size": "heavy", "class": {"any": "Land_HBarrier_3_F"}},
-    "camo_net": {"words": ["camo net", "camonet", "camouflage net"], "size": "small", "class": {"west": "CamoNet_BLUFOR_F", "east": "CamoNet_OPFOR_F", "guer": "CamoNet_INDP_F"}},
-    "tent": {"words": ["tent"], "size": "small", "class": {"any": "Land_TentA_F"}},
-    "light": {"words": ["lamp", "light", "floodlight", "work light"], "size": "small", "class": {"any": "Land_PortableLight_single_F"}},
-    "flag": {"words": ["flag"], "size": "small", "class": {"west": "Flag_NATO_F", "east": "Flag_CSAT_F", "guer": "Flag_AAF_F"}},
-    "campfire": {"words": ["campfire", "fire pit", "a fire"], "size": "small", "class": {"any": "Campfire_burning_F"}},
-    "razorwire": {"words": ["razor wire", "razorwire", "barbed wire", "concertina"], "size": "medium", "class": {"any": "Land_Razorwire_F"}},
-    "bunker": {"words": ["bunker", "pillbox"], "size": "heavy", "class": {"any": "Land_BagBunker_Small_F"}},
-    "container": {"words": ["container", "shipping container"], "size": "impossible", "class": {"any": "Land_Cargo20_military_green_F"}}
+  "fortify": {
+   "words": [
+    "dig in",
+    "fortify",
+    "sandbag",
+    "build cover",
+    "build a position",
+    "entrench",
+    "make cover"
+   ],
+   "target": "none",
+   "any_of": [
+    {
+     "people": 1
+    }
+   ],
+   "seconds": 20,
+   "faster": {
+    "role": [
+     "Engineer"
+    ],
+    "seconds": 10
+   },
+   "effect": "fortify"
+  },
+  "repair_vehicle": {
+   "words": [
+    "repair",
+    "fix the",
+    "fix this",
+    "fix our",
+    "fix my",
+    "patch up the",
+    "change the tire",
+    "change the tyre",
+    "replace the wheel",
+    "mend"
+   ],
+   "target": "vehicle",
+   "target_range": 10,
+   "target_need": "damaged",
+   "role": [
+    "Engineer"
+   ],
+   "item": [
+    "ToolKit"
+   ],
+   "seconds": 20,
+   "faster": {
+    "vehicle_flag": "repair",
+    "seconds": 10
+   },
+   "effect": "repair"
+  },
+  "refuel_vehicle": {
+   "words": [
+    "refuel",
+    "fill up",
+    "fill the tank",
+    "top up the fuel",
+    "pour fuel",
+    "gas up"
+   ],
+   "target": "vehicle",
+   "target_range": 10,
+   "target_need": "low_fuel",
+   "source": [
+    "fuelSource"
+   ],
+   "source_m": 20,
+   "seconds": 10,
+   "effect": "refuel"
+  },
+  "rearm_vehicle": {
+   "words": [
+    "rearm",
+    "reload the",
+    "load ammo into",
+    "restock the"
+   ],
+   "target": "vehicle",
+   "target_range": 10,
+   "source": [
+    "ammoSource"
+   ],
+   "source_m": 20,
+   "seconds": 15,
+   "effect": "rearm"
+  },
+  "flip_vehicle": {
+   "words": [
+    "flip",
+    "unflip",
+    "turn the car over",
+    "right the",
+    "roll it back",
+    "put it back on its wheels",
+    "tip it back"
+   ],
+   "target": "vehicle",
+   "target_range": 10,
+   "target_need": "flipped",
+   "by_mass": [
+    {
+     "max_kg": 2500,
+     "any_of": [
+      {
+       "people": 2
+      },
+      {
+       "vehicle_m": 15
+      }
+     ],
+     "seconds": 8
+    },
+    {
+     "max_kg": 12000,
+     "any_of": [
+      {
+       "people": 4
+      },
+      {
+       "vehicle_m": 15,
+       "vehicle_kind": [
+        "truck",
+        "tank"
+       ]
+      }
+     ],
+     "seconds": 15
+    },
+    {
+     "max_kg": 1000000,
+     "any_of": [
+      {
+       "vehicle_m": 15,
+       "vehicle_kind": [
+        "tank"
+       ]
+      }
+     ],
+     "seconds": 30
+    }
+   ],
+   "effect": "flip"
+  },
+  "push_vehicle": {
+   "words": [
+    "push the",
+    "push it",
+    "shove the",
+    "push our",
+    "push my",
+    "push the boat",
+    "drag the boat"
+   ],
+   "target": "vehicle",
+   "target_range": 8,
+   "by_mass": [
+    {
+     "max_kg": 1600,
+     "any_of": [
+      {
+       "people": 2
+      }
+     ],
+     "seconds": 5
+    },
+    {
+     "max_kg": 4000,
+     "any_of": [
+      {
+       "people": 3
+      },
+      {
+       "vehicle_m": 15
+      }
+     ],
+     "seconds": 8
+    },
+    {
+     "max_kg": 1000000,
+     "any_of": [
+      {
+       "vehicle_m": 15,
+       "vehicle_kind": [
+        "truck",
+        "tank"
+       ]
+      }
+     ],
+     "seconds": 12
+    }
+   ],
+   "effect": "push"
+  },
+  "treat_wounded": {
+   "words": [
+    "treat",
+    "heal",
+    "bandage",
+    "patch him up",
+    "patch her up",
+    "patch up",
+    "stop the bleeding",
+    "first aid",
+    "surgery",
+    "operate on",
+    "stitch"
+   ],
+   "target": "wounded",
+   "target_range": 6,
+   "levels": [
+    {
+     "role": [
+      "Medic"
+     ],
+     "item": [
+      "Medikit"
+     ],
+     "seconds": 10,
+     "heal_to": 0,
+     "risky_under_fire": 0.8
+    },
+    {
+     "item": [
+      "FirstAidKit",
+      "Medikit"
+     ],
+     "seconds": 8,
+     "heal_to": 0.25
+    }
+   ],
+   "effect": "heal"
+  },
+  "plant_explosive": {
+   "words": [
+    "blow up",
+    "blow the",
+    "plant a charge",
+    "plant charges",
+    "place a charge",
+    "set a charge",
+    "demolish",
+    "breach",
+    "rig it",
+    "satchel",
+    "c4",
+    "explosives on"
+   ],
+   "target": "object_or_vehicle",
+   "target_range": 8,
+   "need_explosives": true,
+   "seconds": 12,
+   "faster": {
+    "role": [
+     "ExplosiveSpecialist"
+    ],
+    "seconds": 5
+   },
+   "effect": "plant"
+  },
+  "defuse_explosive": {
+   "words": [
+    "defuse",
+    "disarm the",
+    "disarm it",
+    "clear the mine",
+    "remove the mine",
+    "cut the wire",
+    "deactivate the bomb",
+    "disable the ied"
+   ],
+   "target": "mine",
+   "target_range": 8,
+   "role": [
+    "ExplosiveSpecialist",
+    "Engineer"
+   ],
+   "item": [
+    "ToolKit"
+   ],
+   "seconds": 15,
+   "risky": {
+    "base": 0.75,
+    "role_bonus": {
+     "ExplosiveSpecialist": 0.2
+    },
+    "under_fire": -0.2,
+    "min": 0.1,
+    "max": 0.97
+   },
+   "effect": "defuse"
+  },
+  "hack_device": {
+   "words": [
+    "hack",
+    "crack the",
+    "download the data",
+    "access the laptop",
+    "access the terminal",
+    "break into the computer",
+    "hack the"
+   ],
+   "target": "terminal",
+   "target_range": 6,
+   "any_of": [
+    {
+     "role": [
+      "UAVHacker"
+     ]
+    },
+    {
+     "item": [
+      "ToolKit"
+     ]
+    }
+   ],
+   "seconds": 15,
+   "faster": {
+    "role": [
+     "UAVHacker"
+    ],
+    "seconds": 8
+   },
+   "effect": "hack"
+  },
+  "attach_load": {
+   "words": [
+    "attach",
+    "mount the",
+    "load the",
+    "strap",
+    "tie the",
+    "lash",
+    "load it on",
+    "put it on the",
+    "put the"
+   ],
+   "target": "engine",
+   "effect": "attach"
+  },
+  "impossible": {
+   "words": [
+    "lift the tank",
+    "lift a tank",
+    "throw the car",
+    "throw a car",
+    "fly without",
+    "jump over the",
+    "punch through the wall",
+    "carry the tank",
+    "carry the truck",
+    "lift the truck",
+    "lift the helicopter"
+   ],
+   "target": "none",
+   "effect": "none"
+  },
+  "detach_load": {
+   "words": [
+    "detach",
+    "unload the",
+    "untie",
+    "unstrap",
+    "take it off",
+    "take the",
+    "drop the load",
+    "cut the sling",
+    "release the load",
+    "unhook"
+   ],
+   "target": "engine",
+   "effect": "detach"
   }
+ },
+ "objects": {
+  "_help": "what players can place: words -> class (per side: west/east/guer, or 'any') and size. Sizes: small (alone), medium (2 players or a vehicle), heavy (4 players or a truck, and an engineer).",
+  "mortar": {
+   "words": [
+    "mortar"
+   ],
+   "size": "small",
+   "class": {
+    "west": "B_Mortar_01_F",
+    "east": "O_Mortar_01_F",
+    "guer": "I_Mortar_01_F"
+   }
+  },
+  "hmg": {
+   "words": [
+    "hmg",
+    "heavy machine gun",
+    "machine gun",
+    "mg nest",
+    "static mg",
+    ".50 cal",
+    "50 cal"
+   ],
+   "size": "medium",
+   "class": {
+    "west": "B_HMG_01_high_F",
+    "east": "O_HMG_01_high_F",
+    "guer": "I_HMG_01_high_F"
+   }
+  },
+  "gmg": {
+   "words": [
+    "gmg",
+    "grenade launcher",
+    "grenade machine gun"
+   ],
+   "size": "medium",
+   "class": {
+    "west": "B_GMG_01_high_F",
+    "east": "O_GMG_01_high_F",
+    "guer": "I_GMG_01_high_F"
+   }
+  },
+  "tripod_mg": {
+   "words": [
+    "tripod",
+    "low mg",
+    "minitripod"
+   ],
+   "size": "small",
+   "class": {
+    "west": "B_HMG_01_F",
+    "east": "O_HMG_01_F",
+    "guer": "I_HMG_01_F"
+   }
+  },
+  "at_launcher": {
+   "words": [
+    "static at",
+    "titan launcher",
+    "at launcher",
+    "anti-tank launcher"
+   ],
+   "size": "medium",
+   "class": {
+    "west": "B_static_AT_F",
+    "east": "O_static_AT_F",
+    "guer": "I_static_AT_F"
+   }
+  },
+  "aa_launcher": {
+   "words": [
+    "static aa",
+    "aa launcher",
+    "anti-air launcher"
+   ],
+   "size": "medium",
+   "class": {
+    "west": "B_static_AA_F",
+    "east": "O_static_AA_F",
+    "guer": "I_static_AA_F"
+   }
+  },
+  "ammo_crate": {
+   "words": [
+    "crate",
+    "ammo box",
+    "supply box",
+    "box"
+   ],
+   "size": "small",
+   "class": {
+    "west": "Box_NATO_Ammo_F",
+    "east": "Box_East_Ammo_F",
+    "guer": "Box_IND_Ammo_F"
+   }
+  },
+  "sandbags": {
+   "words": [
+    "sandbag",
+    "sandbags",
+    "bag fence"
+   ],
+   "size": "small",
+   "class": {
+    "any": "Land_BagFence_Long_F"
+   }
+  },
+  "sandbag_wall": {
+   "words": [
+    "sandbag wall",
+    "round sandbag",
+    "sandbag nest"
+   ],
+   "size": "medium",
+   "class": {
+    "any": "Land_BagFence_Round_F"
+   }
+  },
+  "hesco": {
+   "words": [
+    "hesco",
+    "h-barrier",
+    "hbarrier",
+    "barrier wall",
+    "bastion"
+   ],
+   "size": "heavy",
+   "class": {
+    "any": "Land_HBarrier_3_F"
+   }
+  },
+  "camo_net": {
+   "words": [
+    "camo net",
+    "camonet",
+    "camouflage net"
+   ],
+   "size": "small",
+   "class": {
+    "west": "CamoNet_BLUFOR_F",
+    "east": "CamoNet_OPFOR_F",
+    "guer": "CamoNet_INDP_F"
+   }
+  },
+  "tent": {
+   "words": [
+    "tent"
+   ],
+   "size": "small",
+   "class": {
+    "any": "Land_TentA_F"
+   }
+  },
+  "light": {
+   "words": [
+    "lamp",
+    "light",
+    "floodlight",
+    "work light"
+   ],
+   "size": "small",
+   "class": {
+    "any": "Land_PortableLight_single_F"
+   }
+  },
+  "flag": {
+   "words": [
+    "flag"
+   ],
+   "size": "small",
+   "class": {
+    "west": "Flag_NATO_F",
+    "east": "Flag_CSAT_F",
+    "guer": "Flag_AAF_F"
+   }
+  },
+  "campfire": {
+   "words": [
+    "campfire",
+    "fire pit",
+    "a fire"
+   ],
+   "size": "small",
+   "class": {
+    "any": "Campfire_burning_F"
+   }
+  },
+  "razorwire": {
+   "words": [
+    "razor wire",
+    "razorwire",
+    "barbed wire",
+    "concertina"
+   ],
+   "size": "medium",
+   "class": {
+    "any": "Land_Razorwire_F"
+   }
+  },
+  "bunker": {
+   "words": [
+    "bunker",
+    "pillbox"
+   ],
+   "size": "heavy",
+   "class": {
+    "any": "Land_BagBunker_Small_F"
+   }
+  },
+  "container": {
+   "words": [
+    "container",
+    "shipping container"
+   ],
+   "size": "impossible",
+   "class": {
+    "any": "Land_Cargo20_military_green_F"
+   }
+  }
+ }
 }

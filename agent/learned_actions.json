@@ -1,18 +1,14 @@
 {
- "look at intel": {
-  "object": null,
-  "type": "other"
+ "i loa this wooden box next to me into the truck that is next to me": {
+  "object": "ammo_crate",
+  "type": "attach_load"
  },
- "to csat guy": {
-  "object": null,
-  "type": "other"
+ "i load this crate onto the truck bed": {
+  "object": "ammo_crate",
+  "type": "attach_load"
  },
- "uses ancient spell to necromance this guy back too life": {
+ "load boat next to me ontop of the hummer": {
   "object": null,
-  "type": "other"
- },
- "view info": {
-  "object": null,
-  "type": "other"
+  "type": "attach_load"
  }
 }

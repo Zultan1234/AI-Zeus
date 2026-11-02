@@ -35,9 +35,9 @@ DEFAULT_CONFIG = {
     "skill_repair_attempts": 1, "auto_repair_on_engine_failure": True,
     "max_units_per_action": 16, "duplicate_window_s": 90, "order_ttl_min": 45,
     "api_key_env": "DEEPSEEK_API_KEY",
-    # V006: the key lives ONLY in this agent folder (start_v010.bat) - no external files
-    "api_key_fallback_files": ["start_v010.bat"],
-    "start_bat": "start_v010.bat",
+    # V006: the key lives ONLY in this agent folder (start_v011.bat) - no external files
+    "api_key_fallback_files": ["start_v011.bat"],
+    "start_bat": "start_v011.bat",
     # ---- V008
     "models": {"default": {"provider": "deepseek", "model": "deepseek-flash", "thinking": False},
                "director": {"thinking": True}, "designer": {"thinking": True},
@@ -51,7 +51,7 @@ DEFAULT_CONFIG = {
     "order_cost_soft_usd": 0.02, "order_cost_hard_usd": 0.045, "skill_fail_limit": 1,
     "idle_recheck_s": 180, "followup_rounds": 2, "wishlist_path": "wishlist.json",
     "admins": [],
-    "world_db": "world_v010.db", "keep_world": False, "livesync_every_s": 10,
+    "world_db": "world_v011.db", "keep_world": False, "livesync_every_s": 10,
     "comms_ctx_max_tokens": 3000, "batch_window_s": 2.5, "obs_max_chars": 7000,
     # ---- V006
     "officer_model": "deepseek-flash", "designer_model": "deepseek-flash",
@@ -69,7 +69,8 @@ DEFAULT_CONFIG = {
                  # V009
                  "ambience": True, "buildings": True, "cost_rules": True, "skip_idle": True, "thinking_on_demand": True,
                  # V010
-                 "action_rules": True, "shortcut": True, "tactics": True, "auto_decorate": True},
+                 "action_rules": True, "shortcut": True, "tactics": True, "auto_decorate": True,
+                 "fuzzy_enemy_info": True, "map_draw": True, "location_tools": True, "surrender_talk": True},
     # ---- V010
     "arma_dir": "",
     "limits": {"vehicle": {"every_s": 300, "alive": 1, "far_m": 1000}, "crate": {"every_s": 180}, "resupply": {"every_s": 180},
@@ -503,10 +504,13 @@ class Bridge:
                     self.batches.pop(k, None)
 
     def on_line(self, line):
-        with self._lock:
+        with self._cv:
             for b in self.batches.values():
                 if b.get("active") and len(b["lines"]) < 12:
                     b["lines"].append(line[:300])
+                    if line.startswith(("Error", "File ")) and "err_t" not in b:
+                        b["err_t"] = time.time()
+            self._cv.notify_all()
 
     def _follow(self, n):
         """The batch number that really carries batch n (n itself, or its resend)."""
@@ -565,6 +569,10 @@ class Bridge:
                 finished = b.get("done") if spawn else b.get("end")
                 if finished and (errs or time.time() > b.setdefault("_grace", time.time() + 1.0)):
                     return {"ok": False, "error": "script error" if errs else "no reply", "details": errs[:3]}
+                # V011: a script error stops the batch before AIZ5_END - report it as a script error after 1.5 s,
+                # not as "mission did not read the command" (V010 made the Director believe the game was paused)
+                if errs and not finished and time.time() - b.get("err_t", time.time()) > 1.5:
+                    return {"ok": False, "error": "script error in the mission (a code bug, not a paused game)", "details": errs[:3]}
                 left = end - time.time()
                 if left <= 0:
                     seen = b.get("end", False)

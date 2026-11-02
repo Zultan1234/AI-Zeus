@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V010.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_NORHS_V011.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v010.db",
+  "db_path": "zeus_v011.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -71,7 +71,11 @@
     "action_rules": true,
     "shortcut": true,
     "tactics": true,
-    "auto_decorate": true
+    "auto_decorate": true,
+    "fuzzy_enemy_info": true,
+    "map_draw": true,
+    "location_tools": true,
+    "surrender_talk": true
   },
   "governor": {
     "max_active_tasks": 3,
@@ -113,12 +117,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v010.db",
+  "world_db": "world_v011.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v010.bat",
+  "start_bat": "start_v011.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -140,7 +144,9 @@
     "max_tokens": 700,
     "culture_min_gap_s": 1200,
     "cleanup_far_m": 1500,
-    "cleanup_age_s": 1200
+    "cleanup_age_s": 1200,
+    "auto_per_30min": 6,
+    "auto_spacing_m": 120
   },
   "order_cost_soft_usd": 0.02,
   "order_cost_hard_usd": 0.045,
@@ -186,5 +192,10 @@
     "warn_gap_s": 120,
     "recovery_s": 60,
     "max_squad_damage": 0.55
+  },
+  "map_draw": {
+    "max_markers": 6,
+    "spacing_m": 80,
+    "follow_moved_m": 300
   }
 }

@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import zeus_v010 as z  # noqa: E402
+import zeus_v011 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus5.library import SkillLibrary  # noqa: E402
 from zeus5.seeds import seed_library  # noqa: E402
@@ -246,7 +246,8 @@ class TestTools(unittest.TestCase):
         self.assertIn("B_Heli_Transport_01_F", self.h.mission.seen[-1])
 
     def test_attach_too_heavy_code(self):
-        self.assertTrue(self.h.tools.run("attach_object", {"player": "mahdi"}).startswith("TOO_HEAVY"))
+        # V011: attach is ruled by code (mass vs people); never claims success without a vehicle/object in the facts
+        self.assertFalse(self.h.tools.run("attach_object", {"player": "mahdi"}).startswith("ATTACHED"))
 
     def test_duplicates_and_bad_enums_refused(self):
         a = {"message": "Move to Telos", "side": "west"}

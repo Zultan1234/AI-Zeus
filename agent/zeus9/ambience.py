@@ -87,7 +87,15 @@ class AmbienceOfficer:
         self._lock = threading.Lock()
         self.a = cfg.get("ambience") or {}
 
-    # ------------------------------------------------------------------ helpers
+    # ------------------------------------------------------------------ helpers (V011: overridable by decoration v3)
+    SYS = AMBIENCE_SYS
+
+    def menu(self, names) -> dict:
+        return {k: TEMPLATES[k][2] for k in names}
+
+    def items_for(self, it, tpl):
+        return None
+
     def culture(self) -> str:
         world = str((self.ctx["state"].world or {}).get("worldName") or (self.ctx["state"].state or {}).get("world") or "").lower()
         cmap = {k.lower(): v for k, v in (self.cfg.get("map_culture") or {}).items()}
@@ -157,7 +165,7 @@ class AmbienceOfficer:
         with self._lock:
             here = [p["template"] for p in self.placed if math.dist(p["pos"], pos) < 400]
         n_items, n_anims, n_sounds = LEVEL_CAP[level]
-        allowed = {k: v[2] for k, v in TEMPLATES.items() if setting in v[1] or "any" in v[1]}
+        allowed = self.menu([k for k, v in TEMPLATES.items() if setting in v[1] or "any" in v[1]])
         payload = {"intent": intent, "area": area_word, "setting": setting, "culture": culture,
                    "time_of_day": sv.get("daytime"), "side_here": side or "unknown",
                    "SURVEY": {"buildings [key, type, name, rooms, dist_m, bearing]": sv["buildings"],
@@ -167,7 +175,7 @@ class AmbienceOfficer:
         t0 = time.time()
         plan = None
         try:
-            plan, usage = self.ctx["client"].json_call("role:ambience", AMBIENCE_SYS, payload, int(self.a.get("max_tokens", 700)),
+            plan, usage = self.ctx["client"].json_call("role:ambience", self.SYS, payload, int(self.a.get("max_tokens", 700)),
                                                        temperature=(self.cfg.get("temperatures") or {}).get("ambience"))
             self.ctx["trace"].record("ambience", "ambience", [], time.time() - t0, usage.get("input_tokens", 0),
                                      usage.get("output_tokens", 0), usage.get("model", "deepseek-flash"),
@@ -231,7 +239,8 @@ class AmbienceOfficer:
                 skipped.append(f"{tpl}: already one close by")
                 continue
             r = tools.place_composition_raw(tpl, at, side or "", inside=(mode == "inside"), god=god,
-                                            description=f"{tpl.replace('_', ' ')} ({it.get('why') or intent})"[:120], area=area_word)
+                                            description=f"{tpl.replace('_', ' ')} ({it.get('why') or intent})"[:120], area=area_word,
+                                            items=self.items_for(it, tpl))
             if isinstance(r, dict) and r.get("ok"):
                 with self._lock:
                     self.placed.append({"template": tpl, "pos": r["pos"], "key": r["key"], "area": area_word, "objects": r.get("objects", 0),

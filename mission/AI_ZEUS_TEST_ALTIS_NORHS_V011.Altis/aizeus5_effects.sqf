@@ -41,6 +41,13 @@ AIZ5_fnc_npcResolve = {
             _near = _near apply { [_p distance _x, _x] };
             _near sort true;
             if (_near isNotEqualTo []) then { _c = (_near select 0) select 1 };
+            // V011: soldiers (enemy or friendly) can talk too - fall back to the nearest non-player man
+            if (isNull _c) then {
+                private _any = (_p nearEntities ["CAManBase", 30]) select { alive _x && {!isPlayer _x} };
+                _any = _any apply { [_p distance _x, _x] };
+                _any sort true;
+                if (_any isNotEqualTo []) then { _c = (_any select 0) select 1 };
+            };
         };
     };
     _c

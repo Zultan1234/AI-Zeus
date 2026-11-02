@@ -25,6 +25,7 @@ class ActionDesk:
         self.ctx, self.cfg, self.log = ctx, cfg, log
         self.book = rulebook or Rulebook()
         self.pending: dict = {}           # id -> {who, ruling, t}
+        self.refused: dict = {}           # V011: player -> (t, type, reply) - the Director must not bypass these
         self._ids = itertools.count(1)
         self._lock = threading.Lock()
 
@@ -77,13 +78,17 @@ class ActionDesk:
                        + (f" {round(ru.chance * 100)}%" if ru.chance is not None else ""))
         mem = self.ctx.get("memory")
         if ru.verdict == "engine":
+            if ru.effect == "detach":
+                return self.detach(who, action_text, obj)
             return self.attach(who, action_text, obj)
         if ru.verdict == "other":
             return False
         if mem is not None:
             mem.beat("action", f"{who}: {action_text[:60]} -> {ru.type} {ru.verdict} {ru.code}")
         if ru.verdict == "refused":
-            self.say(who, self.book.reply(ru, who))
+            line = self.book.reply(ru, who)
+            self.refused[who] = (time.time(), ru.type, line)
+            self.say(who, line)
             return True
         args = self.book.sqf_args(ru)
         tk = (ru.target or {}).get("key", "")
@@ -117,7 +122,19 @@ class ActionDesk:
         return _q(v)
 
     def attach(self, who, text, obj) -> bool:
-        out = self.tools.run("attach_object", {"player": who, "object": obj or "", "vehicle": ""}, "gm")
+        """V011: any object or vehicle, any orientation (upside down, on its side), on top / behind / under a heli.
+        Mass vs people and equipment is code (zeus11/attach.py)."""
+        tools = self.tools
+        if hasattr(tools, "attach_any"):
+            code, line = tools.attach_any(who, text, obj or "")
+            if code == "FAILED":
+                return False                          # mission not answering: the game master explains
+            self.say(who, line)
+            mem = self.ctx.get("memory")
+            if mem is not None:
+                mem.beat("action", f"{who}: attach '{text[:50]}' -> {code}")
+            return True
+        out = tools.run("attach_object", {"player": who, "object": obj or "", "vehicle": ""}, "gm")
         code = str(out).split(":", 1)[0].split()[0]
         line = {"ATTACHED": "Done - strapped down and good to go.",
                 "TOO_HEAVY": "You strain, grunt, and give up. Far too heavy - get more hands or a vehicle with a crane.",
@@ -127,6 +144,16 @@ class ActionDesk:
         if line is None:
             return False                              # unusual answer: let the game master explain it
         self.say(who, line)
+        return True
+
+    def detach(self, who, text, obj) -> bool:
+        out = self.tools.run("detach_object", {"player": who}, "gm")          # what is attached to the vehicle next to him
+        if str(out).startswith("DETACHED"):
+            self.say(who, "Done - it's off and on the ground next to the vehicle.")
+        elif "NOTHING_ATTACHED" in str(out):
+            self.say(who, "There's nothing attached here to take off.")
+        else:
+            return False
         return True
 
     def registry_note(self, who, ru: Ruling, ok: bool):

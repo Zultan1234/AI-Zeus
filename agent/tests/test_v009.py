@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v010 as z  # noqa: E402
+import zeus_v011 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus5.skillsmith import check_request  # noqa: E402
 from zeus6.designer import validate_plan  # noqa: E402
@@ -42,7 +42,7 @@ def handler_v9(expr):
         return {"ok": True, "hostage": "N70", "name": "Maria Kostas", "building": "B71", "guards": "P71", "guardUnits": 2, "pos": [16250, 17250]}
     if "AIZ9_fnc_intel" in expr:
         return {"ok": True, "key": "K70", "pos": [16300, 17400], "floor": 3.2}
-    if "AIZ9_fnc_composition" in expr:
+    if "AIZ9_fnc_composition" in expr or "AIZ11_fnc_buildComposition" in expr:
         return {"ok": True, "key": "A70", "objects": 6, "pos": [16210, 17290], "dir": 90, "inside": '"inside"' in expr}
     if "AIZ9_fnc_ambientAnim" in expr:
         return {"ok": True, "units": 3, "style": "guard"}
@@ -257,7 +257,7 @@ class TestAmbience(unittest.TestCase):
         try:
             out = h.tools.run("place_composition", {"template": "fob", "at": "Telos"})
             self.assertTrue(ok(out), out)
-            call = [e for e in SENT if "AIZ9_fnc_composition" in e][-1]
+            call = [e for e in SENT if "AIZ9_fnc_composition" in e or "AIZ11_fnc_buildComposition" in e][-1]
             self.assertRegex(call, r'\["building", "B8[01]"\]')     # code picked a building, not open ground
         finally:
             h.close()

@@ -244,7 +244,7 @@ class Tools9:
         pos = self._loc(a["area"])
         return off.run(str(a["area"]), pos, a["intent"], a.get("level") or 2, a.get("side") or "", self.god(who))
 
-    def place_composition_raw(self, template, at, side="", inside=False, god=False, description="", area=""):
+    def place_composition_raw(self, template, at, side="", inside=False, god=False, description="", area="", items=None):
         """Resolve an anchor and build a template. Returns the mission's reply dict."""
         tpl = str(template).lower()
         an = None
@@ -280,7 +280,11 @@ class Tools9:
             anchor = ["pos", list(p[:2]), d]
         else:
             anchor = ["pos", list(an["pos"][:2])]
-        r = self._q(f"[{q(tpl)}, {dsl.sqf_value(anchor)}, {q(side or 'west')}, {dsl.sqf_value(bool(god))}] call AIZ9_fnc_composition")
+        if items:                                    # V011 decoration v3: the agent's keep/remove/add choice of a preset
+            r = self._q(f"[{q(tpl)}, {dsl.sqf_value(items)}, {dsl.sqf_value(anchor)}, {q(side or 'west')}, {dsl.sqf_value(bool(god))}] "
+                        f"call AIZ11_fnc_buildComposition")
+        else:
+            r = self._q(f"[{q(tpl)}, {dsl.sqf_value(anchor)}, {q(side or 'west')}, {dsl.sqf_value(bool(god))}] call AIZ9_fnc_composition")
         if isinstance(r, dict) and r.get("ok"):
             self._register("ambience", r["key"], tpl.replace("_", " "), description or tpl.replace("_", " "), "ambience", side or "",
                            r["pos"], area or akey)

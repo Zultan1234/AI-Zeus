@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v010 as z  # noqa: E402
+import zeus_v011 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus8 import models as zm  # noqa: E402
 from zeus8.comms import CommsContext  # noqa: E402
@@ -105,12 +105,12 @@ class TestModels(unittest.TestCase):
 
     def test_keys_from_start_bat(self):
         d = Path(tempfile.mkdtemp())
-        (d / "start_v010.bat").write_text('set "DEEPSEEK_API_KEY=sk-a"\r\nset "OPENROUTER_API_KEY=PASTE-YOUR-KEY-HERE"\r\n'
+        (d / "start_v011.bat").write_text('set "DEEPSEEK_API_KEY=sk-a"\r\nset "OPENROUTER_API_KEY=PASTE-YOUR-KEY-HERE"\r\n'
                                           'set "CODER_API_KEY=sk-c"\r\nset "CODER_MODEL=claude-x"\r\n')
         import os
         for n in zm.KEY_NAMES:
             os.environ.pop(n, None)
-        k = zm.load_keys(d, "start_v010.bat")
+        k = zm.load_keys(d, "start_v011.bat")
         self.assertEqual(k, {"DEEPSEEK_API_KEY": "sk-a", "CODER_API_KEY": "sk-c", "CODER_MODEL": "claude-x"})
 
 

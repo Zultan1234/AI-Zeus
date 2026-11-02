@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v010 as z  # noqa: E402
+import zeus_v011 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus6 import persona as zp  # noqa: E402
 from zeus6.designer import validate_plan  # noqa: E402
@@ -196,7 +196,9 @@ class TestQuietRadio(unittest.TestCase):
 
     def test_word_cap(self):
         long = " ".join(["word"] * 45)
-        self.assertIn("max 30 words", self.h.tools.run("radio", {"message": long}, "chat:hq"))
+        # V011: an over-long line is trimmed and sent, not refused (refusals made HQ go silent in the V010 playtest)
+        self.assertIn("radio sent", self.h.tools.run("radio", {"message": long}, "chat:hq"))
+        self.assertLessEqual(len(self.h.mission.seen[-1].split("word")), 32)
 
     def test_gap_between_unsolicited_calls_and_urgent(self):
         self.assertIn("radio sent", self.h.tools.run("radio", {"message": "Overlord, all stations, op is live."}, "director"))
@@ -216,7 +218,7 @@ class TestQuietRadio(unittest.TestCase):
     def test_pilots_and_gm_cap(self):
         for m in ("Hawk 2-1, wheels up.", "Hawk 2-1, on the ground."):
             self.assertIn("radio sent", self.h.tools.run("radio", {"message": m}, "pilot"))
-        self.assertIn("under 40 words", self.h.tools.run("gm_say", {"message": " ".join(["x"] * 50)}, "chat:gm"))
+        self.assertIn("shown", self.h.tools.run("gm_say", {"message": " ".join(["x"] * 50)}, "chat:gm"))     # V011: trimmed
 
     def test_persona_short_calm_pinned_callsign(self):
         s = zp.hq_system(self.h.cfg, "steady")

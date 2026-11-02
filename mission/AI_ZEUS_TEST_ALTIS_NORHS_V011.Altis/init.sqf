@@ -7,3 +7,4 @@
 [] execVM "aizeus8_init.sqf";
 [] execVM "aizeus9_init.sqf";
 [] execVM "aizeus10_init.sqf";
+[] execVM "aizeus11_init.sqf";

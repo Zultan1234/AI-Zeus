@@ -15,6 +15,7 @@ Facts are never compressed - prompts get a short view built by code (near the pl
 from __future__ import annotations
 
 import json
+import re
 import math
 import os
 import sqlite3
@@ -176,6 +177,26 @@ class Registry:
             return [r["key"] for r in rows]
 
     def lookup(self, text, limit=4) -> list:
+        """V011: the whole phrase first; then any key in it ("Laptop V26" -> V26); then its single words
+        ("Dr. Ilse Varga" -> varga). V010 failed on every compound query and the models concluded things didn't exist."""
+        hits = self._lookup1(text, limit)
+        if hits:
+            return hits
+        seen, out = set(), []
+        keys = re.findall(r"\b[A-Z]{1,3}\d{1,4}\b", str(text))
+        words = [w for w in re.findall(r"[A-Za-z][\w'-]{2,}", str(text))
+                 if w.lower() not in {"the", "and", "with", "near", "dr", "mr", "mrs", "group", "squad", "civilians", "intel"}]
+        for part in keys + sorted(words, key=len, reverse=True):
+            for h in self._lookup1(part, limit):
+                k = (h.get("_type"), h.get("key"), h.get("name"))
+                if k not in seen:
+                    seen.add(k)
+                    out.append(h)
+            if len(out) >= limit:
+                break
+        return out[:limit]
+
+    def _lookup1(self, text, limit=4) -> list:
         """By name / key / description words - characters first."""
         q = f"%{str(text).strip().lower()}%"
         with self._lock:

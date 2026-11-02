@@ -232,6 +232,8 @@ AIZ8_fnc_teleport = {
     if (_o isEqualType grpNull) then { _o = leader _o };
     if (isNull _o) exitWith { createHashMapFromArray [["ok", false], ["code", "TARGET_NOT_FOUND"]] };
     private _v = vehicle _o;
+    private _was = getPosATL _v;
+    _v setVariable ["AIZ11_prev", [_was select 0, _was select 1, 0], true];      // V011: "put it back where it was"
     private _p = [_pos select 0, _pos select 1, 0];
     private _spot = _p findEmptyPosition [0, 40, typeOf _v];
     if (_spot isEqualTo []) then { _spot = _p };

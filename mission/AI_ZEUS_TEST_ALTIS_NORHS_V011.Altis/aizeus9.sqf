@@ -685,7 +685,7 @@ AIZ9_fnc_civOrder = {
     if (isNull _pl) then { private _ps = [allPlayers select { alive _x }, [_u], { _input0 distance _x }, "ASCEND"] call BIS_fnc_sortBy; if (_ps isNotEqualTo []) then { _pl = _ps select 0 } };
     _u setVariable ["AIZ9_err", ""];
     if (animationState _u find "acts_aidlpsitmstpssur" >= 0) then { [_u, ""] remoteExec ["switchMove", 0, _u] };
-    _u enableAI "MOVE"; _u enableAI "PATH"; _u enableAI "ANIM";
+    { [_u, _x] remoteExec ["enableAI", _u] } forEach ["MOVE", "PATH", "ANIM"];
     _u setVariable ["AIZ9_follow", false];
     switch (toLower _order) do {
         case "get_in": {
@@ -696,7 +696,7 @@ AIZ9_fnc_civOrder = {
             if (isNull _v) exitWith { _u setVariable ["AIZ9_err", "NO_VEHICLE_NEAR"] };
             // V010: every free passenger seat (cargo, FFV and other turrets) - the old cargo-only count missed turret seats
             if (([_v] call AIZ10_fnc_freeSeats) isEqualTo []) exitWith { _u setVariable ["AIZ9_err", "VEHICLE_FULL"] };
-            _u allowGetIn true;
+            [[_u], true] remoteExec ["allowGetIn", _u];
             if (_u distance _v < 12) then { [_u, _v] call AIZ10_fnc_seatNow } else {
                 [_u, _v] remoteExec ["assignAsCargo", _u]; [[_u], true] remoteExec ["orderGetIn", _u];
             };

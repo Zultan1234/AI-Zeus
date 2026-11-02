@@ -21,7 +21,7 @@ ROLE_NAME = {"Engineer": "engineer", "Medic": "medic", "ExplosiveSpecialist": "e
 ITEM_NAME = {"ToolKit": "toolkit", "Medikit": "medikit", "FirstAidKit": "first aid kit", "MineDetector": "mine detector"}
 # checked first to last: specific actions before general ones ("put the mortar on the truck" is attach, not place)
 PRIORITY = ["impossible", "defuse_explosive", "plant_explosive", "hack_device", "treat_wounded", "repair_vehicle", "refuel_vehicle",
-            "rearm_vehicle", "flip_vehicle", "push_vehicle", "attach_load", "fortify", "place_object"]
+            "rearm_vehicle", "flip_vehicle", "push_vehicle", "detach_load", "attach_load", "fortify", "place_object"]
 NOT_RULES = {"other"}             # social / search / trolling actions stay with the game master
 
 

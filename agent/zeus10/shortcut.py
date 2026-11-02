@@ -54,9 +54,17 @@ CRATE_KIND = [("launchers", re.compile(r"\b(launchers?|rockets?|rpg|at\s+ammo)\b
               ("medical", re.compile(r"\b(medical|medkits?|first\s+aid)\b", re.I)),
               ("full", re.compile(r"\b(arsenal|weapons?|guns?)\b", re.I))]
 
+# V011: "bring my heli here", "move the car to the road", "clear the map"
+BRING = re.compile(r"\b(?:bring|move|get|put|park)\s+(?:me\s+)?(?:my|the|our|that)\s+(heli\w*|chopper|bird|car|truck|vehicle|boat|plane|jet|ride|"
+                   r"offroad|quad|hunter|ifrit|strider)\b", re.I)
+BRING_TO = [("helipad", re.compile(r"\b(helipad|heli\s*pad|pad)\b", re.I)), ("airstrip", re.compile(r"\b(airstrip|airfield|airport|runway)\b", re.I)),
+            ("road", re.compile(r"\b(road|street)\b", re.I)), ("previous", re.compile(r"\b(back\s+where|where\s+it\s+was|back\s+to\s+where)\b", re.I)),
+            ("parking", re.compile(r"\b(park|parking)\b", re.I))]
+CLEAR_MAP = re.compile(r"\b(clear|remove|delete|wipe|clean)\s+(?:up\s+)?(?:the\s+|all\s+(?:the\s+|your\s+)?|your\s+|those\s+)?(map|markers?)\b", re.I)
+
 DEFAULT_LIMITS = {"vehicle": {"every_s": 300, "alive": 1, "far_m": 1000}, "crate": {"every_s": 180}, "resupply": {"every_s": 180},
                   "medic": {"busy_s": 480}, "engineers": {"busy_s": 480}, "transport": {"busy_s": 600},
-                  "soldiers": {"max_total": 4, "every_s": 120}}
+                  "soldiers": {"max_total": 4, "every_s": 120}, "bring_vehicle": {"every_s": 90}}
 DEFAULT_PERMISSIONS = {"vehicles": "any", "helicopters": True, "crates": True, "resupply": True, "medic": True, "engineers": True,
                        "transport": True, "soldiers": True}
 
@@ -70,8 +78,19 @@ class Request:
 def parse(text: str) -> Request | None:
     """Check 1 + 2: a clear request for one allowed thing, or None (then HQ / the Director handle it)."""
     t = re.sub(r"^\W*(zeus|hq|overlord|command|base)\W*", "", str(text).strip(), flags=re.I).strip()
-    if not t or len(t) > 160 or not REQUEST.search(t) or NEGATION.search(t) or COMPOUND.search(t):
+    if t and len(t) <= 80 and CLEAR_MAP.search(t) and not re.search(r"\b(don'?t|do\s+not|never)\b", t, re.I):
+        return Request("clear_map", {})
+    if not t or len(t) > 160 or not (REQUEST.search(t) or BRING.search(t)) or NEGATION.search(t) or COMPOUND.search(t):
         return None
+    m = BRING.search(t)
+    if m and not HOSTILE.search(t):
+        to = next((k for k, rx in BRING_TO if rx.search(t)), "front")
+        w = m.group(1).lower()
+        kind = "heli" if re.match(r"heli|chopper|bird", w) else ("plane" if w in ("plane", "jet") else "boat" if w == "boat" else
+                                                                 "truck" if w == "truck" else "car" if w != "vehicle" and w != "ride" else "any")
+        if kind in ("heli", "plane") and to == "front":
+            to = "open"                              # a helicopter needs open ground, not the spot in front of you
+        return Request("bring_vehicle", {"kind": kind, "to": to})
     if HOSTILE.search(t):
         return None
     if t.rstrip().endswith("?") and not re.search(r"\b(can|could|would|will)\s+(you|we|i|hq)\b", t, re.I):
@@ -132,8 +151,10 @@ class Shortcut:
         return (self.cfg.get("hq_persona") or {}).get("callsign", "HQ")
 
     def radio(self, who, msg):
-        line = f"{who.split()[0]}, {self.cs()}. {msg}"
-        self.tools.run("radio", {"message": line}, "shortcut")
+        if getattr(self, "_text_reply", False):          # V011: asked in global chat -> answered by Zeus in text
+            self.tools.run("gm_say", {"message": msg, "display": "global", "player": who}, "shortcut")
+        else:
+            self.tools.run("radio", {"message": f"{who.split()[0]}, {self.cs()}. {msg}"}, "shortcut")
         cm = self.ctx.get("comms_memory")
         if cm is not None:
             try:
@@ -167,8 +188,10 @@ class Shortcut:
                 return "no vehicles released for this operation"
             if perm.get("vehicles") == "cars" and req.args.get("kind") != "car":
                 return "only cars are released right now"
-        key = {"vehicle": "vehicles", "crate": "crates"}.get(req.kind, req.kind)
-        if perm.get(key, True) is False:
+        if req.kind == "clear_map":
+            return None
+        key = {"vehicle": "vehicles", "crate": "crates", "bring_vehicle": "vehicles"}.get(req.kind, req.kind)
+        if perm.get(key, True) in (False, "none"):
             return f"command has not released {req.kind} support for this operation"
         # 4. makes sense now
         p = self.player(who)
@@ -228,6 +251,15 @@ class Shortcut:
                                                    "description": f"empty {what} requested by {who}", "reason": f"player request ({who})"}, "shortcut")
             m = re.search(r"key (V\d+)", str(out))
             return m is not None, out, m.group(1) if m else ""
+        if req.kind == "bring_vehicle":
+            out = self.tools.run("move_vehicle", {"vehicle": req.args.get("kind", "any"), "to": req.args.get("to", "front"), "player": who,
+                                                  "near": loc, "reason": f"player asked to bring his vehicle ({who})"}, "shortcut")
+            m = re.search(r"\((V\d+)\)", str(out))
+            req.args["result"] = str(out)
+            return str(out).startswith("MOVED"), out, m.group(1) if m else ""
+        if req.kind == "clear_map":
+            out = self.tools.run("clear_map", {"scope": "all", "reason": f"{who} asked"}, "shortcut")
+            return True, out, ""
         if req.kind == "crate":
             out = self.tools.run("arsenal_box", {"location": loc, "kind": req.args.get("kind", "ammo"), "side": side}, "shortcut")
         elif req.kind == "resupply":
@@ -259,12 +291,17 @@ class Shortcut:
     OK_LINE = {"vehicle": "{what} dropped off next to you. Keys are in it.",
                "crate": "{kind} crate is down next to you.", "resupply": "ammo crate is down next to you.",
                "medic": "help is coming to you - stay put.", "engineers": "engineers are tasked to you - stay with the vehicle.",
-               "transport": "ride requested to {dest}. The pilot will call you.", "soldiers": "{count} {role}{s} joining you now, right behind you."}
+               "transport": "ride requested to {dest}. The pilot will call you.", "soldiers": "{count} {role}{s} joining you now, right behind you.",
+               "bring_vehicle": "{moved}.", "clear_map": "map is cleared."}
 
-    def handle(self, who: str, text: str) -> bool:
-        """True = answered here (done or an honest no). False = not a simple request: HQ / the Director take it."""
+    def handle(self, who: str, text: str, channel: str = "side") -> bool:
+        """True = answered here (done or an honest no). False = not a simple request: HQ / the Director take it.
+        V011: also global chat - then the answer comes as a Zeus text line instead of a radio call."""
         req = parse(text)
+        self._text_reply = channel == "global"
         if req is None:
+            return False
+        if req.kind == "bring_vehicle" and not self.cfg.get("features", {}).get("location_tools", True):
             return False
         why = self.blocked(who, req)
         if why:
@@ -284,7 +321,9 @@ class Shortcut:
             return True
         self.note(who, req.kind, key=key, count=req.args.get("count", 0) if req.kind == "soldiers" else 0)
         what = req.args.get("model") or {"helicopter": "a helicopter", "boat": "a boat"}.get(req.args.get("kind"), "a car")
-        line = self.OK_LINE[req.kind].format(what=what[:1].upper() + what[1:], kind=req.args.get("kind", "ammo").capitalize(),
+        moved = re.sub(r"^MOVED\s+", "", str(req.args.get("result", "")))
+        moved = re.sub(r"\s*\(V\d+\)\s*to\s*\[[^\]]*\]\s*-\s*", " is ", moved).replace(" (fallback spot)", "")
+        line = self.OK_LINE[req.kind].format(moved=moved or "done", what=what[:1].upper() + what[1:], kind=req.args.get("kind", "ammo").capitalize(),
                                              dest=req.args.get("dest", "base"), count=req.args.get("count", 1),
                                              role=req.args.get("role", "rifleman"), s="s" if req.args.get("count", 1) > 1 else "")
         self.radio(who, "Copy, " + line)     # transport / medic / engineers then report real progress themselves

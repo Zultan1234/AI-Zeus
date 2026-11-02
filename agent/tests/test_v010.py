@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import zeus_v010 as z  # noqa: E402
+import zeus_v011 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 
 rt.QUIET = True
@@ -25,10 +25,10 @@ def _find_mission():
             return p
     except (OSError, ValueError):
         pass
-    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V010.Altis", ROOT.parent / "mission"):
+    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V011.Altis", ROOT.parent / "mission"):
         if p.exists():
             return p
-    return ROOT.parent / "AI_ZEUS_TEST_ALTIS_V010.Altis"
+    return ROOT.parent / "AI_ZEUS_TEST_ALTIS_V011.Altis"
 
 
 MISSION = _find_mission()
@@ -148,7 +148,7 @@ class TestBridgeChannels(unittest.TestCase):
 
 
 def build_extension():
-    so = Path(tempfile.gettempdir()) / "aizeus_v010_test.so"
+    so = Path(tempfile.gettempdir()) / "aizeus_v011_test.so"
     src = ROOT / "mod_src" / "aizeus_ext.c"
     if os.name == "nt" or os.system(f"gcc -O2 -shared -fPIC -o '{so}' '{src}' 2>/dev/null") != 0:
         return None
@@ -872,7 +872,7 @@ class TestMissionSqf(unittest.TestCase):
         used = set(re.findall(r"AIZ10_fnc_\w+", s10 + mission_file("aizeus9.sqf") + mission_file("initPlayerLocal.sqf")))
         for u in used:
             self.assertIn(u, names, f"{u} is called but never defined")
-        agent_code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "zeus10").glob("*.py")) + (ROOT / "zeus_v010.py").read_text(encoding="utf-8")
+        agent_code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "zeus10").glob("*.py")) + (ROOT / "zeus_v011.py").read_text(encoding="utf-8")
         for u in set(re.findall(r"AIZ10_fnc_\w+", agent_code)):
             self.assertIn(u, names, f"the agent calls {u} but the mission never defines it")
 
@@ -885,7 +885,7 @@ class TestFastPathBeforeBatching(unittest.TestCase):
         got = []
 
         class SC:
-            def handle(self, who, text):
+            def handle(self, who, text, channel="side"):
                 got.append(text)
                 return text.startswith("give")
         ctx = {"state": rt.WorldState(), "memory": rt.Memory(Path(tempfile.mkdtemp()) / "m.json", 45), "shortcut": SC(), "desk": None}
@@ -895,7 +895,7 @@ class TestFastPathBeforeBatching(unittest.TestCase):
         batch, voices = chat.collect(("Sami", "hq, what's the plan?", "side"), window=0.3)
         self.assertEqual([b[1] for b in batch], ["hq, what's the plan?"])   # the request was answered, not batched
         self.assertEqual(got, ["give me a car"])
-        self.assertFalse(chat.fast_path("Sami", "give me a car", "global"))  # global chat is never a radio request
+        self.assertTrue(chat.fast_path("Sami", "give me a car", "global"))   # V011: global chat requests use the quick path too
 
 
 if __name__ == "__main__":
