@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v011 as z  # noqa: E402
+import zeus_v012 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus8 import models as zm  # noqa: E402
 from zeus8.comms import CommsContext  # noqa: E402

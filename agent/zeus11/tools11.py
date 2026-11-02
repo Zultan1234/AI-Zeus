@@ -146,7 +146,8 @@ class Tools11:
         if note:
             return note, A.reply(note)
         if obj.get("dist", 0) > 12:
-            return "OBJECT_TOO_FAR", A.reply("OBJECT_TOO_FAR")
+            # V012: say which object and how far, so the player knows where to go
+            return "OBJECT_TOO_FAR", f"The {obj.get('name', 'object')} is {int(obj.get('dist', 0))} m away - get within 12 m of it first."
         if car.get("dist", 0) > 25:
             return "NO_VEHICLE_NEARBY", A.reply("NO_VEHICLE_NEARBY")
         people = len([p for p in f.get("players") or [] if p.get("dist", 99) <= 10])

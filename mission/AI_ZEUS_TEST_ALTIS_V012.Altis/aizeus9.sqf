@@ -31,7 +31,9 @@ AIZ9_fnc_xy = { params ["_p"]; [round (_p select 0), round (_p select 1)] };
 AIZ9_fnc_bcat = {
     params ["_b"];
     private _c = toLower (typeOf _b);
-    private _has = { params ["_list"]; (_list findIf { (_c find _x) >= 0 }) >= 0 };
+    // V012 fix: ["a","b"] call _has used to unpack the list (params took only "a", a STRING) -> findIf error,
+    // and every building search / garrison / auto-dressing failed. _this is the whole list.
+    private _has = { (_this findIf { (_c find _x) >= 0 }) >= 0 };
     switch (true) do {
         case (["mosque", "minaret"] call _has): { "mosque" };
         case (["chapel", "church", "cathedral", "orthodox"] call _has): { "church" };

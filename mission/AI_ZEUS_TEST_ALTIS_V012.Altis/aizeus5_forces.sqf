@@ -27,10 +27,12 @@ AIZ5_comp = createHashMapFromArray [
 ];
 AIZ5_civNames = ["Nikos", "Eleni", "Yiannis", "Maria", "Kostas", "Sofia", "Dimitris", "Katerina", "Andreas", "Georgios", "Petros", "Anna"];
 
-// [side, composition, [x,y], posture, radius, count, hidden]
+// [side, composition, [x,y], posture, radius, count, hidden, names]
 // posture: garrison | defend | patrol | hold | ambush | wander
+// V012: names = the names the story gave these people (["Yannis"]): unit 1 gets the first name, and so on. The
+// requested name is set when the unit is created, so the NPC voice, HQ and the map all use the same name.
 AIZ5_fnc_placeGroup = {
-    params ["_sideName", "_compName", "_pos", ["_posture", "defend"], ["_radius", 80], ["_count", 0], ["_hidden", true]];
+    params ["_sideName", "_compName", "_pos", ["_posture", "defend"], ["_radius", 80], ["_count", 0], ["_hidden", true], ["_wantNames", []]];
     private _comp = AIZ5_comp getOrDefault [toLower _compName, createHashMap];
     if ((count _comp) == 0) exitWith { createHashMapFromArray [["ok", false], ["code", "UNKNOWN_COMPOSITION"], ["allowed", keys AIZ5_comp]] };
     private _isCiv = (toLower _compName) == "civilians";
@@ -68,12 +70,18 @@ AIZ5_fnc_placeGroup = {
                 _u setVariable ["AIZ5_owned", true];
                 _u setSkill AIZ3_skill;
                 _made = _made + 1;
+                private _given = if (_made <= count _wantNames) then { _wantNames select (_made - 1) } else { "" };
                 if (_isCiv) then {
-                    private _nm = selectRandom AIZ5_civNames;
-                    _u setVariable ["AIZ5_name", _nm];
+                    private _nm = if (_given isNotEqualTo "") then { _given } else { selectRandom AIZ5_civNames };
+                    _u setVariable ["AIZ5_name", _nm, true];
                     _u setVariable ["AIZ5_npc", true];
                     AIZ5_npcs pushBack _u;
                     _names pushBack [[_u, "N"] call AIZ5_fnc_key, _nm];
+                } else {
+                    if (_given isNotEqualTo "") then {
+                        _u setVariable ["AIZ5_name", _given, true];
+                        _names pushBack [[_u, "N"] call AIZ5_fnc_key, _given];
+                    };
                 };
             };
         };
@@ -121,44 +129,73 @@ AIZ5_fnc_transport = {
         _grp setBehaviour "CARELESS"; _grp setCombatMode "BLUE";
         if (_air) then { _veh flyInHeight 60 };
         private _ev = { params ["_s", ["_x2", ""]]; ["transport", createHashMapFromArray [["task", _tid], ["vehicle", _vk], ["stage", _s], ["note", _x2]]] call AIZ5_fnc_event };
+        // V012: a helicopter only counts as landed when it TOUCHES THE GROUND (V011: "at pickup" while it hovered
+        // 40 m up). It re-tries the landing every 20 s, then its pilot is pinned (MOVE off) so it can't lift off
+        // while people board. Returns [pad, landed].
         private _goLand = {
             params ["_veh", "_grp", "_dest", "_mode", "_air"];
             private _pad = createVehicle ["Land_HelipadEmpty_F", [_dest select 0, _dest select 1, 0], [], 0, "NONE"];
-            if (_air) then { _veh land "NONE" };
+            if (_air) then { (driver _veh) enableAI "MOVE"; _veh land "NONE"; _veh flyInHeight 60 };
             _grp move (getPosATL _pad);
             _veh doMove (getPosATL _pad);
             private _t = time;
             waitUntil { sleep 1; !alive _veh || {(_veh distance2D _pad) < (if (_air) then {180} else {25})} || {time - _t > 600} };
+            private _landed = false;
             if (_air && {alive _veh}) then {
                 _veh land _mode;
-                private _t2 = time;
-                waitUntil { sleep 1; !alive _veh || {((getPosATL _veh) select 2) < 3} || {time - _t2 > 120} };
-            } else { doStop _veh };
-            _pad
+                private _t2 = time; private _tl = time;
+                waitUntil {
+                    sleep 1;
+                    if (time - _tl > 20 && {!isTouchingGround _veh}) then { _tl = time; _veh doMove (getPosATL _pad); _veh land _mode };
+                    !alive _veh || {isTouchingGround _veh && {((getPosATL _veh) select 2) < 1.5}} || {time - _t2 > 150}
+                };
+                _landed = alive _veh && {isTouchingGround _veh};
+                if (_landed && {_mode != "LAND"}) then { (driver _veh) disableAI "MOVE"; _veh engineOn true };
+            } else { doStop _veh; _landed = alive _veh && {(_veh distance2D _pad) < 40} };
+            _veh setVariable ["AIZ12_landed", _landed, true];
+            [_pad, _landed]
+        };
+        // V012: while people board, a pinned helicopter that lifts off anyway is put down again
+        private _keepDown = {
+            params ["_veh", "_pad"];
+            if (alive _veh && {_veh isKindOf "Air"} && {!isTouchingGround _veh} && {((getPosATL _veh) select 2) > 2}) then {
+                (driver _veh) enableAI "MOVE"; _veh doMove (getPosATL _pad); _veh land "GET IN";
+                _veh setVariable ["AIZ12_landed", false, true];
+            };
+            if (alive _veh && {_veh isKindOf "Air"} && {isTouchingGround _veh}) then {
+                (driver _veh) disableAI "MOVE";
+                if !(_veh getVariable ["AIZ12_landed", false]) then { ["touchdown", "on the ground"] call _ev };
+                _veh setVariable ["AIZ12_landed", true, true];
+            };
         };
         ["enroute_pickup"] call _ev;
-        private _padA = [_veh, _grp, _pickup, "GET IN", _air] call _goLand;
+        ([_veh, _grp, _pickup, "GET IN", _air] call _goLand) params ["_padA", "_landedA"];
         if (!alive _veh) exitWith { ["failed", "vehicle destroyed before pickup"] call _ev };
-        ["at_pickup"] call _ev;
+        if (_air && {!_landedA}) then { ["hovering", "could not set down at the pickup yet - trying again"] call _ev };
+        ["at_pickup", if (_air) then { if (_veh getVariable ["AIZ12_landed", false]) then {"on the ground"} else {"NOT on the ground yet"} } else {""}] call _ev;
         private _pax = allPlayers select { alive _x && {_names isEqualTo [] || {(name _x) in _names}} && {(_x distance2D _veh) < 1500} };
+        // V012: people who follow a player (freed hostages, escorts) board too
+        { private _f = _x; if (alive _f && {(_f getVariable ["AIZ10_escort", objNull]) in _pax || {(_f getVariable ["AIZ12_follow", objNull]) in _pax}}) then { _pax pushBackUnique _f } } forEach allUnits;
         private _t = time;
-        waitUntil { sleep 2; !alive _veh || {({ vehicle _x == _veh } count _pax) == (count _pax) && {(count _pax) > 0}} || {time - _t > 300} };
+        waitUntil { sleep 2; [_veh, _padA] call _keepDown; _pax = _pax select { alive _x }; !alive _veh || {({ vehicle _x == _veh } count _pax) == (count _pax) && {(count _pax) > 0}} || {time - _t > 300} };
+        if (_air) then { (driver _veh) enableAI "MOVE" };
         if (!alive _veh) exitWith { ["failed", "vehicle destroyed at pickup"] call _ev };
         private _aboard = { vehicle _x == _veh } count _pax;
         ["boarded", format ["%1 of %2 passengers aboard", _aboard, count _pax]] call _ev;
         if (_aboard == 0) exitWith {
             ["failed", "nobody boarded within 5 minutes - returning"] call _ev;
-            [_veh, _grp, _ret, "LAND", _air] call _goLand;
-            deleteVehicle _padA;
+            ([_veh, _grp, _ret, "LAND", _air] call _goLand) params ["_padR"];
+            { deleteVehicle _x } forEach [_padA, _padR];
         };
-        private _padB = [_veh, _grp, _drop, "GET OUT", _air] call _goLand;
+        ([_veh, _grp, _drop, "GET OUT", _air] call _goLand) params ["_padB", "_landedB"];
         if (!alive _veh) exitWith { ["failed", "vehicle destroyed en route"] call _ev };
-        ["at_dropoff"] call _ev;
+        ["at_dropoff", if (_air) then { if (_landedB) then {"on the ground"} else {"NOT on the ground yet"} } else {""}] call _ev;
         _t = time;
-        waitUntil { sleep 2; !alive _veh || {({ vehicle _x == _veh } count _pax) == 0} || {time - _t > 120} };
+        waitUntil { sleep 2; [_veh, _padB] call _keepDown; !alive _veh || {({ vehicle _x == _veh } count _pax) == 0} || {time - _t > 120} };
+        if (_air) then { (driver _veh) enableAI "MOVE" };
         ["complete", "passengers delivered"] call _ev;
         sleep 5;
-        private _padC = [_veh, _grp, _ret, "LAND", _air] call _goLand;
+        ([_veh, _grp, _ret, "LAND", _air] call _goLand) params ["_padC"];
         { deleteVehicle _x } forEach [_padA, _padB, _padC];
         ["returned"] call _ev;
     };

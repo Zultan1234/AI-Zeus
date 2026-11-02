@@ -287,6 +287,7 @@ AIZ8_fnc_rename = {
 // ------------------------------------------------------------------ real events: who died / what was destroyed
 addMissionEventHandler ["EntityKilled", {
     params ["_unit", "_killer", "_instigator"];
+    if (!isNil "AIZ12_journalOn") exitWith {};          // V012: the combat journal reports kills (with weapon, range, hit)
     if (isNull _instigator) then { _instigator = _killer };
     private _key = _unit getVariable ["AIZ5_key", ""];
     private _isMan = _unit isKindOf "CAManBase";

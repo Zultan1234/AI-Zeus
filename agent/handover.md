@@ -1,10 +1,10 @@
-# AI Zeus for Arma 3: handover (V1 to V011)
+# AI Zeus for Arma 3: handover (V1 to V012)
 
-As of 2026-11-01
+As of 2026-11-03
 
 ## Overview
 
-AI Zeus replaces the human Zeus in Arma 3 multiplayer. It got there in 13 versions: V1 to V011, plus the V009b DLL bridge. The final build is **Agent_V011** with the mission **AI_ZEUS_TEST_ALTIS_V011**, plus a no-RHS copy of that mission.
+AI Zeus replaces the human Zeus in Arma 3 multiplayer. It got there in 14 versions: V1 to V012, plus the V009b DLL bridge. The current build is **Agent_V012** with the mission **AI_ZEUS_TEST_ALTIS_V012**, plus a no-RHS copy of that mission.
 
 A Python agent runs several DeepSeek roles: Director, HQ radio officer, Zeus in global chat, NPCs, task officers and the decoration officer. It reads the mission's `.rpt` log to see chat and events, and sends SQF commands back into the game.
 
@@ -19,13 +19,13 @@ Rules kept throughout:
 
 | What | Path |
 | --- | --- |
-| Current agent | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\Agent_V011` |
-| Mission (RHS) | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_V011.Altis` |
-| Mission (no RHS) | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_NORHS_V011.Altis` |
-| Older versions | `Agent_V5` to `Agent_V010` and their missions, kept untouched |
+| Current agent | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\Agent_V012` |
+| Mission (RHS) | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_V012.Altis` |
+| Mission (no RHS) | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_NORHS_V012.Altis` |
+| Older versions | `Agent_V5` to `Agent_V011` and their missions, kept untouched |
 | DLL command folder | `%LOCALAPPDATA%\AIZeus\bridge\` |
 | Arma log | `%LOCALAPPDATA%\Arma 3\Arma3_x64_<date>.rpt` |
-| Agent logs | `Agent_V011\logs\console_<date>.log` |
+| Agent logs | `Agent_V012\logs\console_<date>.log` |
 | Project notes | Claude project "Arma AI zeus": `so far 1-13`, the playtest notes, this summary |
 
 ## Version timeline
@@ -34,6 +34,7 @@ Each version fixed what the last playtest showed. Newest first; dates are when e
 
 | Built | Version | What changed | Why |
 | --- | --- | --- | --- |
+| 3 Nov 2026 | **V012** | Eyes (sitreps, combat journal, map knowledge, placement by code, truth check), puppet controller for civilians/hostages, commander plays for enemy groups, sets with people and poses, named people, structured ops + content check, twist deck, clean memory, helicopters that really land | The V011 playtest: invented enemies, empty vehicles as enemies, AA next to HQ, empty checkpoint, "Yannis" was Petros, intel in the street, hovering helicopter called landed, building search broken, Arma crash |
 | 29 Oct 2026 | **V011** | Location knowledge (find_spot, move_vehicle, "bring my heli here"), decoration v3 presets, map drawing, attach anything, no exact enemy numbers, Greek civilians on Altis, surrender by talking | The V010 playtest: helicopter moved far away, decoration never ran, "Ya Allah" on Altis, HQ gave exact counts |
 | 27 Oct 2026 | **V010** | Stateless DLL in the game folder (4 delivery channels, no mod), chat from every player, rescue flow, action rulebook, checked shortcut, tactics officer (LAMBS), decoration v2, 14 prebuilt skills | Fix alt-tab for good; consistent actions; fast simple requests; smarter enemies |
 | 25 Oct 2026 | **V009b** | First @AIZeus DLL bridge, file bridge kept as fallback, diagnostics | Replies only arrived after alt-tab |
@@ -46,10 +47,11 @@ Each version fixed what the last playtest showed. Newest first; dates are when e
 
 ## Playtests and what they led to
 
-The best score so far is 6/10, for V008. The V010 playtest proved the delivery fix works and produced the V011 list.
+The best score so far is 6/10, for V008. The V010 playtest proved the delivery fix works; the V011 playtest produced the V012 list.
 
 | Playtest | Result | Main problems | Led to |
 | --- | --- | --- | --- |
+| V011 (2 Nov, 74 min, 2 players, $0.24, RHS) | DLL bridge solid; Telos assault, intel chain, diversion, liaison rescue worked | Building search broken (script error); invented enemies; empty vehicles as enemies; AA next to HQ; checkpoint with nothing; "Yannis" was Petros; civilian never walked; intel in the street; hovering helicopter called landed; designer cut off; Arma crash (tbb4malloc) | V012 |
 | V010 (28 Oct, 85 min, 2 players, $0.25) | No alt-tab problem; chat from both players arrived | allowGetIn crash (civilians never boarded); hostage op built from plain civilians + a laptop prop; "Telos is clear" before anyone went; 18 min to move one helicopter; requests on global chat missed the shortcut; enemy replies failed; respawn treated as dead; non-admin bypassed the rulebook; "Ya Allah" on Altis; exact enemy counts | V011 fixes + new features |
 | V009b | DLL blocked with BattlEye on; heartbeat died with it off | Alt-tab still needed | V010 stateless DLL in the game folder |
 | V008 | **6/10** | Good enemy layout; weak locations and immersion; skill builder failures | V009 buildings, ambience, default tools |
@@ -92,7 +94,8 @@ A request goes to the code-first layer first; only what it can't rule reaches th
 - `zeus9/`: buildings, hostages, intel, compositions, ambience officer, cost rules.
 - `zeus10/`: DLL delivery, action rulebook and desk, checked shortcut, tactics officer, 14 skills.
 - `zeus11/`: presets (`presets.json`), decoration officer, map drawer, enemy-number blur, culture guard, attach rules, V011 tools.
-- Mission: `aizeus*.sqf` by version; `aizeus11.sqf` holds the V011 functions; `init.sqf` loads them in order.
+- `zeus12/`: eyes (sitreps, journal, truth check), tools12 (place_for, build_set, pose, puppet, group_play + fixes), sets (`sets.json`), commander, twists, ops, memory12, decor12.
+- Mission: `aizeus*.sqf` by version; `aizeus11.sqf` holds the V011 functions, `aizeus12*.sqf` the V012 ones; `init.sqf` loads them in order.
 
 ## What's in V011
 
@@ -114,11 +117,39 @@ Playtest fixes: civilians board vehicles again, script errors are no longer repo
 
 New config switches (all on by default): `fuzzy_enemy_info`, `map_draw`, `location_tools`, `surrender_talk`, `auto_decorate`.
 
+## What's in V012 (built 3 Nov 2026, not played yet)
+
+Built from the V011 playtest of 2 Nov (`claude/playtest_V011_2026-11-02.md` in the Claude project) and the V012
+proposals. New code: `zeus12/` (agent) and `aizeus12.sqf`, `aizeus12_eyes.sqf`, `aizeus12_cmd.sqf` (mission).
+
+| Part | What it does | Decided by |
+| --- | --- | --- |
+| Eyes | Sitreps per player every 8 s (place, building, vehicle seat, looks at, who sees whom, health/ammo, activity, parked vs crewed vehicles); combat journal (weapon, range, headshot, aware); map survey; `place_for` spots with reports | Code (SQF) |
+| Truth check | No invented enemies, no "wheels down" while hovering, no "team down" while alive; danger hints only with a real unseen enemy within 150 m | Code |
+| Puppet controller | Civilians / hostages / prisoners: follow, lead, goto, board, hands up, captive... clean transitions; movement confirmed before an NPC may promise it | Code (SQF loop) |
+| Commander | Enemy groups near players: bound, flank, ambush, hunt, fall back, sniper relocate, clear building - from what they know | Code |
+| Sets | 12 compositions with posed people and manned guns (`zeus12/sets.json`), placed on roads / ridges / cover; `pose` tool; decoration officer adds people | Code + LLM for decoration |
+| Structure | Op types + arc, short designer answer, content check, twist deck (~1 per 15 min) | LLM for the design, code for the rest |
+| Fixes | Building search (aizeus9 l.34), group keys for people (aizeus5_effects l.59), names at spawn, one transport per pickup, intel on tables, HQ exclusion 1200 m, clean memory, newest-message answers, legacy importer off, mission folder auto-check | Code |
+
+New config sections: `eyes`, `placement`, `commander`, `twists`, `puppet`; features `eyes`, `truth_gate`,
+`puppet_gate`, `commander` (on), `tactics` (off - the commander replaces it).
+
+Check first in the V012 playtest:
+- [ ] `mission: V012 loaded` appears; no script errors from aizeus12*.sqf
+- [ ] /eyes shows sensible sitreps; empty vehicles listed as parked
+- [ ] A civilian told to lead/follow really walks; a freed hostage follows and boards
+- [ ] A checkpoint set stands across the road, guards posed, the MG manned
+- [ ] A helicopter transport lands and stays down while you board; HQ waits for touchdown
+- [ ] The commander's plays (`/plays`) look fair - flanks and ambushes, not wall-hacks
+- [ ] Twists come rarely and fit (`/twists`)
+- [ ] Arma stays stable (the V011 crash was in tbb4malloc; the 10,000-warning spam is gone now)
+
 ## How to run it
 
 1. In the Arma 3 Launcher: untick the old @AIZeus mod, turn **BattlEye off** (host only; other players can keep it on), keep `-filePatching`, and close Arma.
-2. Run `Agent_V011\start_v011.bat` first. It copies the DLL into the Arma 3 folder and links the command folder.
-3. Start Arma and host `AI_ZEUS_TEST_ALTIS_V011` or `AI_ZEUS_TEST_ALTIS_NORHS_V011` (match `mission_dir` in `config.json`).
+2. Run `Agent_V012\start_v012.bat` first. It copies the DLL into the Arma 3 folder and links the command folder.
+3. Start Arma and host `AI_ZEUS_TEST_ALTIS_V012` or `AI_ZEUS_TEST_ALTIS_NORHS_V012` (match `mission_dir` in `config.json`).
 4. The console should say `bridge: orders now arrive via the aizeus DLL`.
 
 In game:
@@ -142,6 +173,6 @@ The V011 mission scripts are lint-checked and tested offline, but have never run
 - [ ] Civilians and freed hostages board vehicles
 - [ ] No-RHS mission: with no vehicles at base, transports spawn a helicopter instead
 
-After a playtest, collect the console log from `Agent_V011\logs` (and the `.rpt` if possible) for review.
+After a playtest, collect the console log from `Agent_V012\logs` (and the `.rpt` if possible) for review.
 
 Ideas noted but not built yet: persistent player profiles and reputation (play style, skill, what they did before), speech-to-text, and more tools from `wishlist.json` after each playtest.

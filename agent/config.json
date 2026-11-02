@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_NORHS_V011.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V012.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v011.db",
+  "db_path": "zeus_v012.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -70,12 +70,16 @@
     "thinking_on_demand": true,
     "action_rules": true,
     "shortcut": true,
-    "tactics": true,
+    "tactics": false,
     "auto_decorate": true,
     "fuzzy_enemy_info": true,
     "map_draw": true,
     "location_tools": true,
-    "surrender_talk": true
+    "surrender_talk": true,
+    "eyes": true,
+    "truth_gate": true,
+    "puppet_gate": true,
+    "commander": true
   },
   "governor": {
     "max_active_tasks": 3,
@@ -106,7 +110,7 @@
       "thinking": true
     },
     "designer": {
-      "thinking": true
+      "thinking": false
     },
     "_help": "roles: director (orders/escalations, thinking) director_fast (quiet follow-ups) consult officer designer ambience hq gm npc compress coder. e.g. \"hq\": {\"provider\": \"openrouter\", \"model\": \"...\"}",
     "director_fast": {
@@ -117,12 +121,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v011.db",
+  "world_db": "world_v012.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v011.bat",
+  "start_bat": "start_v012.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -197,5 +201,32 @@
     "max_markers": 6,
     "spacing_m": 80,
     "follow_moved_m": 300
+  },
+  "designer_max_tokens": 3500,
+  "eyes": {
+    "_help": "every_s = how often the sitreps are refreshed; danger_hint_gap_s = min gap between 'gut feeling' danger hints",
+    "every_s": 8,
+    "danger_hint_gap_s": 600
+  },
+  "placement": {
+    "_help": "hq_exclusion_m = enemy forces / sets stay this far from HQ unless the order is an attack on the base",
+    "hq_exclusion_m": 1200
+  },
+  "commander": {
+    "_help": "enemy groups near the players get plays (bound, flank, ambush, hunt, fall back, sniper relocate, clear building). difficulty 0..1 = how often the clever play is chosen. tactics (V010 officer) runs only if the commander is off.",
+    "every_s": 10,
+    "difficulty": 0.6,
+    "max_attacking": 2,
+    "recovery_s": 60,
+    "range_m": 1500
+  },
+  "twists": {
+    "_help": "level off | low (every ~25 min) | normal (~15) | high (~9). Only in the field / during an operation; /twists <level> in the console.",
+    "level": "normal",
+    "first_after_min": 8
+  },
+  "puppet": {
+    "_help": "confirm_s = how long the agent waits to see a civilian really move before he may say so",
+    "confirm_s": 2.5
   }
 }

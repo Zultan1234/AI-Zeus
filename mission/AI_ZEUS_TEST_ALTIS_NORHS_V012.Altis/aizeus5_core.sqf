@@ -108,14 +108,20 @@ AIZ5_fnc_context = {
     params [["_name", ""]];
     private _p = [_name] call AIZ5_fnc_player;
     if (isNull _p) exitWith { createHashMapFromArray [["ok", false], ["code", "PLAYER_NOT_FOUND"]] };
-    private _ps = side group _p;
+    private _ps = if (isNil "AIZ12_fnc_sideOfPlayer") then { side group _p } else { [_p] call AIZ12_fnc_sideOfPlayer };
     private _pos = getPosATL _p;
     private _enemies = [];
+    // V012: an EMPTY vehicle has no group (side unknown) - it used to count as an enemy ("hostiles left and right of
+    // you" at the motor pool). Only living men and CREWED vehicles count, and the side is the crew's side.
     {
-        _enemies pushBack [round (_p distance _x), [_p, _x] call AIZ5_fnc_relDir, (_p knowsAbout _x) > 1.5, [_x] call AIZ5_fnc_dispName];
-    } forEach ((_p nearEntities [["CAManBase", "LandVehicle"], 400]) select {
-        alive _x && {!isPlayer _x} && {((side group _x) getFriend _ps) < 0.6} && {(side group _x) != civilian}
-    });
+        private _cr = if (_x isKindOf "CAManBase") then { [_x] } else { (crew _x) select { alive _x } };
+        if (_cr isNotEqualTo []) then {
+            private _s = side group (_cr select 0);
+            if (_s != civilian && {_s != sideUnknown} && {(_s getFriend _ps) < 0.6}) then {
+                _enemies pushBack [round (_p distance _x), [_p, _x] call AIZ5_fnc_relDir, (_p knowsAbout _x) > 1.5, [_x] call AIZ5_fnc_dispName];
+            };
+        };
+    } forEach ((_p nearEntities [["CAManBase", "LandVehicle"], 400]) select { alive _x && {!isPlayer _x} });
     _enemies sort true;
     private _civs = [];
     // V010: allUnits also returns people sitting in vehicles (nearEntities ["CAManBase"] skipped them, so a rescued
@@ -135,7 +141,8 @@ AIZ5_fnc_context = {
         _vehs pushBack createHashMapFromArray [
             ["vehicle", [_x, "V"] call AIZ5_fnc_key], ["name", [_x] call AIZ5_fnc_dispName],
             ["kind", if (_x isKindOf "Helicopter") then {"helicopter"} else { if (_x isKindOf "Plane") then {"plane"} else { if (_x isKindOf "Ship") then {"boat"} else {"car"} } }],
-            ["dist", round (_p distance _x)], ["crew", { alive _x } count (crew _x)], ["alive", alive _x]];
+            ["dist", round (_p distance _x)], ["crew", { alive _x } count (crew _x)], ["alive", alive _x],
+            ["empty", ({ alive _x } count (crew _x)) == 0]];
     } forEach ((_p nearEntities [["LandVehicle", "Air", "Ship"], 40]) select { _x != vehicle _p });
     private _things = [];
     {

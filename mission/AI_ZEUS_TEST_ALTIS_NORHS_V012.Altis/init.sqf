@@ -1,3 +1,5 @@
+// V012: the old V2/V3 file importers stay off (the agent uses the DLL / V5 channels). true = old behaviour.
+AIZ12_legacyImport = false;
 [] execVM "aizeus_init.sqf";
 [] execVM "aizeus3_init.sqf";
 [] execVM "aizeus4_init.sqf";
@@ -8,3 +10,4 @@
 [] execVM "aizeus9_init.sqf";
 [] execVM "aizeus10_init.sqf";
 [] execVM "aizeus11_init.sqf";
+[] execVM "aizeus12_init.sqf";

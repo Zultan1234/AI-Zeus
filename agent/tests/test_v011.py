@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v011 as z  # noqa: E402
+import zeus_v012 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus10.shortcut import parse  # noqa: E402
 from zeus11 import attach as A  # noqa: E402
@@ -26,7 +26,7 @@ z.cprint = lambda *a, **k: None
 SENT11 = []
 MISSION = ROOT.parent / "mission"
 if not MISSION.exists():
-    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V011.Altis"
+    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V012.Altis"
 
 FACTS = {"ok": True, "player": "mahdi", "players": [{"name": "mahdi", "dist": 0}, {"name": "Sami", "dist": 3}],
          "vehicles": [{"key": "V20", "name": "HEMTT Transport", "kind": "truck", "dist": 6, "mass": 9000, "repair": False, "mine": False},
@@ -435,7 +435,7 @@ class TestMission11(unittest.TestCase):
         names = re.findall(r"^(AIZ11_fnc_\w+) = \{", s11, re.M)
         self.assertEqual(len(names), len(set(names)))
         code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "zeus11").glob("*.py"))
-        code += (ROOT / "zeus_v011.py").read_text(encoding="utf-8") + (ROOT / "zeus9" / "tools9.py").read_text(encoding="utf-8")
+        code += (ROOT / "zeus_v012.py").read_text(encoding="utf-8") + (ROOT / "zeus9" / "tools9.py").read_text(encoding="utf-8")
         for u in set(re.findall(r"AIZ11_fnc_\w+", code + s11)):
             self.assertIn(u, names, f"{u} is used but never defined")
 

@@ -1,16 +1,70 @@
-# AI Zeus V011
+# AI Zeus V012
 
-An AI game master for Arma 3. V011 is V010 plus the fixes from the V010 playtest and the V011 ideas (location
-knowledge, decoration v3, map drawing, attach anything). It pairs with the mission **AI_ZEUS_TEST_ALTIS_V011**.
-The start order is the same as V010.
+An AI game master for Arma 3. V012 is V011 plus everything from the first V011 playtest (2 Nov 2026): much better
+EYES for Zeus, DIRECT CONTROL of civilians, hostages and enemy groups, compositions with people, structured operations
+and a twist deck. It pairs with the mission **AI_ZEUS_TEST_ALTIS_V012** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V012**.
 
 ## Start order (important)
-1. **Untick the old @AIZeus mod** in the Arma 3 Launcher. V010 doesn't need a mod.
-2. Arma 3 Launcher: **BattlEye OFF**, keep `-filePatching`. **Close Arma.**
-3. Start **start_v011.bat** (or the background version) FIRST. It copies `extension\aizeus_x64.dll` into the Arma 3
-   folder and links `<Arma 3>\aizeus_cmd` to the command folder. (If it can't find the Arma 3 folder, put it in
-   `config.json` -> `"arma_dir"`.)
-4. Start Arma and host **AI_ZEUS_TEST_ALTIS_V011**. The console says `bridge: orders now arrive via the aizeus DLL`.
+1. **Untick the old @AIZeus mod** in the Arma 3 Launcher (no mod needed).
+2. Arma 3 Launcher: **BattlEye OFF** (host only), keep `-filePatching`. **Close Arma.**
+3. Start **start_v012.bat** (or start_v012_background.bat) FIRST. It copies `extension\aizeus_x64.dll` into the Arma 3
+   folder and links the command folder.
+4. Start Arma and host **AI_ZEUS_TEST_ALTIS_V012** (RHS). The console says `bridge: orders now arrive via the aizeus DLL`,
+   then `mission: V012 loaded` and `mission running: AI_ZEUS_TEST_ALTIS_V012 (matches config)`. If you host the no-RHS
+   mission instead, the agent notices and switches to its folder by itself.
+
+## What's new in V012
+**Eyes (Zeus sees what really happens)**
+- **Sitreps:** every 8 s, one mission call gives the truth about each player: town / distance, inside which building,
+  vehicle and seat, stance, what he is doing (running, driving, flying, in a firefight), what he looks at, health and
+  ammo, the enemies he knows and the ones he doesn't, who can see whom, and the vehicles around him - **empty vehicles
+  are "parked", never enemies** (V011 called the motor pool "hostiles left and right").
+- **Combat journal:** every kill with weapon, range, headshot, whether the victim saw it coming, shot from a building /
+  prone; players hit and from which direction; how much each player shoots and with what. Zeus and HQ see HOW you fight.
+- **Map knowledge:** `survey` (helipads, airfields, checkpoint-ready roads, hilltops, open ground, tables indoors) and
+  `place_for` (aa / sniper / overwatch / checkpoint / roadblock / ambush / lz / mortar / intel / camp / hostage) - code
+  judges the spot and reports it ("AA on a ridge 2.1 km from HQ, out of the players' sight").
+- **Truth check:** HQ, Zeus and the hint box can't say "enemy behind you" without a real enemy within 300 m, "wheels
+  down" while the helicopter hovers, or "the AA team is down" while it lives. Gut-feeling hints only when a real enemy
+  you haven't seen is within 150 m (max once per 10 min) - otherwise mood lines or nothing.
+- Enemies stay **1200 m from HQ** (config `placement.hq_exclusion_m`) unless the order is an attack on the base; an AA
+  team ordered near HQ is moved to a ridge away from it.
+
+**Direct control**
+- **Puppet controller** for civilians, hostages, freed prisoners and surrendering soldiers: follow (boards and leaves
+  vehicles with you), lead (walks ahead, waits for you), goto, board, disembark, hands up, captive, kneel, cower, flee,
+  sit, talk, pose, release. Arma's group AI no longer moves them; one mission loop does, with clean transitions (no
+  stuck surrender animations), stuck detection and quiet catching-up. An NPC may only say "I'll walk ahead" after the
+  controller confirms he is MOVING.
+- **Commander:** enemy groups near you get PLAYS from what they KNOW (never where you really are): bound, flank,
+  ambush (hold fire until close), hunt (your last seen position), fall back (heavy losses), sniper relocate, suppress,
+  clear building. Human aim and reaction, max 2 groups attacking at once, a recovery window when you're hurt.
+  `config.json` -> `commander`. (The V010 tactics officer runs only if the commander is off.)
+
+**Sets: compositions with people, where they belong** (`zeus12/sets.json`, edit freely)
+- checkpoint (bar gate, concrete chicane, sandbag bunker, manned MG, guards checking traffic - across a real road),
+  roadblock, aa_site (ridge, manned launcher, spotter), mortar_pit (behind cover), mg_nest, observation_post,
+  command_post (officer briefing), camp (men around a fire), supply_cache, field_helipad, medical_point, market_life.
+- Decoration controls animations: `pose` (guard, watch, sit on a chair / the ground / at a table, lean, briefing,
+  listen, kneel, repair, wounded, medic treating, civilians idling / sitting...), and the decoration officer can add a
+  few posed people. Helicopters for players go on a real helipad, or a field helipad is built.
+
+**Story and structure**
+- People are **named when they spawn** (`place_units names=["Yannis"]`) - the NPC, HQ and the map use the same name.
+- Operations have a type (raid, rescue, hvt, convoy_ambush, defend, recon, sabotage, csar) and an arc; the designer's
+  answer is short (no more cut-offs); every objective gets something physical at it (content check).
+- **Twist deck:** an AA team on your flight route, a QRF, mortars, an IED ahead, a sniper, a radio intercept, a downed
+  pilot, a convoy, the weather turning, a defector... about one every 15 min in the field (`/twists off|low|normal|high`).
+- Intel goes on a table indoors / into a building / next to a body - never the street.
+- One transport per pickup; helicopters really land (retry every 20 s, pilot pinned while you board) and the pilot only
+  says "skids on the ground" when they are.
+- Every game starts with **clean memory** (last session is one line marked as the past) - no more "Amir?". Zeus
+  answers only your newest message and drops topics that came up empty twice.
+- Fixes: the building search (aizeus9.sqf line 34 - buildings, garrisons and decoration work again), group keys for
+  people (aizeus5_effects.sqf line 59, the "Kyle Wood" rename), the old file importers (10,000 "script not found"
+  warnings per session) are off.
+
+New console commands: `/eyes` (live sitreps), `/journal`, `/plays` (commander), `/twists [level]`.
 
 ## What's new in V011
 - **Location knowledge:** `find_spot` / `move_vehicle` put a vehicle where it fits, sized to it: in front of you, at
@@ -62,15 +116,15 @@ The start order is the same as V010.
 
 ## How to run
 
-1. Put your key(s) in **start_v011.bat** (only `DEEPSEEK_API_KEY` is required).
+1. Put your key(s) in **start_v012.bat** (only `DEEPSEEK_API_KEY` is required).
 2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V011** on Altis.
-3. Double-click **start_v011.bat**, wait for `mission connected`, then type orders in the console.
+3. Double-click **start_v012.bat**, wait for `mission connected`, then type orders in the console.
    Console orders are **god mode**: carried out literally, never blocked by the pacing limits.
 
-**Background mode (nothing to keep in front, no alt-tab):** double-click **start_v011_background.bat** instead.
+**Background mode (nothing to keep in front, no alt-tab):** double-click **start_v012_background.bat** instead.
 The AI runs with no window and keeps answering chat while you play. Open **zeus_console.bat** to type orders:
 it opens a live log window, and what you type is passed on through `orders_inbox.txt`. It's a separate program,
-so clicking it or leaving it can never freeze the AI. **stop_v011.bat** shuts it down. If it ever doesn't start,
+so clicking it or leaving it can never freeze the AI. **stop_v012.bat** shuts it down. If it ever doesn't start,
 see `logs\crash.log`. Only one AI Zeus should run at a time; it warns if it finds another.
 
 `run_tests.bat` runs the offline tests (200+). New console commands: `/wishlist` (what the AI couldn't do)

@@ -187,7 +187,10 @@ AIZEUS_fnc_logEvent = {
 AIZEUS_fnc_playerSide = {
     private _pl = allPlayers select {alive _x};
     if (_pl isEqualTo []) exitWith { west };
-    side (_pl select 0)
+    // V012: the GROUP's side - a player's own side turns ENEMY after team-kills (negative rating), and then every
+    // friendly unit was counted as a hostile
+    if (!isNil "AIZ12_fnc_sideOfPlayer") exitWith { [_pl select 0] call AIZ12_fnc_sideOfPlayer };
+    side group (_pl select 0)
 };
 
 addMissionEventHandler ["EntityKilled", {
@@ -352,6 +355,9 @@ if (_probe isEqualTo "") then {
     call compile _probe;
 };
 
+// V012: the V2 file importer is off unless AIZ12_legacyImport is true (init.sqf). The agent has not written
+// aizeus\cmd_N.sqf files since V5; polling them made ~5,000 "Script not found" warnings per session.
+if (missionNamespace getVariable ["AIZ12_legacyImport", true]) then {
 [] spawn {
     AIZEUS_n = 1;
     // Skip past anything left over from a previous session.
@@ -377,6 +383,7 @@ if (_probe isEqualTo "") then {
         };
     };
 };
+} else { diag_log "AIZEUS: V2 file importer off (V012)" };
 
 // ──────────────────────────────────────────────────────────────────────
 // HELPER STUBS  (safe defaults; real implementations are in legacy/content)

@@ -10,5 +10,9 @@
  "load boat next to me ontop of the hummer": {
   "object": null,
   "type": "attach_load"
+ },
+ "west": {
+  "object": null,
+  "type": "other"
  }
 }

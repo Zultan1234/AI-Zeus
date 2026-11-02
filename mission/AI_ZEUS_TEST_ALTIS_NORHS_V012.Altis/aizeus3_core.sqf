@@ -536,6 +536,13 @@ AIZ3_fnc_setLimits = {
 // one command can never kill the importer loop.
 // =====================================================================
 AIZ3_fnc_startImporter = {
+    // V012: the V3 file importer is off unless AIZ12_legacyImport is true (init.sqf): the agent writes no
+    // aizeus3\c_N.sqf files any more, and polling them made ~10,000 "Script not found" warnings per session.
+    // The V3 heartbeat line stays.
+    if !(missionNamespace getVariable ["AIZ12_legacyImport", true]) exitWith {
+        [] spawn { AIZ3_seq = 1; while { true } do { sleep 10; diag_log format ["AIZ3_HB %1 %2 %3", AIZ3_seq, round time, if (AIZ3_busy isEqualTo "") then {"-"} else {AIZ3_busy}] } };
+        diag_log "AIZ3: file importer off (V012)";
+    };
     [] spawn {
         AIZ3_seq = 1;
         while { (preprocessFileLineNumbers (AIZ3_dir + "c_" + (str AIZ3_seq) + ".sqf")) isNotEqualTo "" } do {

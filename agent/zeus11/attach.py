@@ -40,11 +40,16 @@ def where_of(text: str) -> str:
     return ""
 
 
+CRATE_WORDS = ("box", "boxes", "crate", "crates", "case", "wooden", "ammo", "supplies", "supply", "chest")
+
+
 def _matches(word: str, ent: dict) -> bool:
     w = word.lower().strip()
     if not w or len(w) < 3:
         return False
     name, kind = str(ent.get("name", "")).lower(), str(ent.get("kind", "")).lower()
+    if w in CRATE_WORDS:                 # V012: "wooden box" / "crate" = any crate-like object (V011: "Which one? Engine Crane")
+        return kind == "crate" or any(x in name for x in ("box", "crate", "case", "ammo", "supply"))
     if w in name or (kind and w.startswith(kind[:4])):
         return True
     return any(w.startswith(x) or x.startswith(w) for x in KIND_WORDS.get(kind, ()))
