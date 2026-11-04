@@ -34,6 +34,7 @@ KINDS = {
     "search_area": ("ELLIPSE", "", "ColorYellow", "Search area"),
 }
 ENEMY_KINDS = {"suspected_enemy"}
+MUST_KINDS = {"objective", "extraction", "lz"}          # V013: always drawn (only exact duplicates are dropped)
 DRAW_SYS = """You draw a CLEAR, CONCISE briefing map for Arma 3 players from a short description.
 Use ONLY the ids in POINTS (or a place name from PLACES). Draw only what the players need: usually 2-4 markers.
 Kinds: objective, lz, extraction, rally, friendly, start, route, caution, search_area, suspected_enemy.
@@ -79,10 +80,11 @@ def layout(items: list, intel_known: bool, owner: str, start_n: int = 1, max_mar
         shape, mtype, colour, dtext = KINDS[kind]
         if kind in ENEMY_KINDS:
             pos = fuzz(pos, f"{owner}|{round(pos[0], -2)}|{round(pos[1], -2)}")
-        if len(out) >= max_markers:
+        must = kind in MUST_KINDS                      # V013: "mark everything" skipped objectives as "too close"
+        if len(out) >= max_markers and not must:
             notes.append(f"{kind}: over {max_markers} markers - keep it simple")
             continue
-        if any(math.dist(pos, q) < spacing for q in placed):
+        if any(math.dist(pos, q) < (25 if must else spacing) for q in placed):
             notes.append(f"{kind}: too close to another marker - skipped")
             continue
         size = [250, 250] if kind in ENEMY_KINDS else ([200, 200] if kind == "search_area" else [1, 1])

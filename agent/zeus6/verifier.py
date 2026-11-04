@@ -13,6 +13,7 @@ Criteria (dicts):
   {"type": "players_aboard",  "vehicle": "V7", "players": ["mahdi"]}       (players optional = all)
   {"type": "group_at",        "group": "P3",   "pos": [x, y], "radius": 80}
   {"type": "group_alive",     "group": "P3",   "min": 1}
+  {"type": "group_cleared",   "group": "P3"}            (V013: the enemy group is dead / gone = success)
   {"type": "player_at",       "player": "mahdi", "pos": [x, y], "radius": 100}
   {"type": "objective_state", "objective": "OBJ1", "state": "captured"}
 """
@@ -23,7 +24,7 @@ import threading
 import time
 
 CRITERIA_TYPES = {"transport_stage", "support_stage", "vehicle_at", "vehicle_landed", "players_aboard",
-                  "group_at", "group_alive", "player_at", "objective_state"}
+                  "group_at", "group_alive", "group_cleared", "player_at", "objective_state"}
 TRANSPORT_ORDER = ["tasked", "enroute_pickup", "at_pickup", "boarded", "at_dropoff", "complete", "returned"]
 SUPPORT_ORDER = ["tasked", "enroute", "stuck", "arrived", "working", "done"]
 TRANSPORT_TEXT = {"tasked": "tasked, getting airborne", "enroute_pickup": "en route to the pickup LZ",
@@ -49,6 +50,12 @@ def normalise(criteria, resolve, known=None) -> tuple[list, list]:
             errs.append(f"unknown criterion {c!r} (types: {', '.join(sorted(CRITERIA_TYPES))})")
             continue
         c = dict(c)
+        if c["type"] == "transport_stage" and c.get("location") is not None and c.get("pos") is None:
+            p = resolve(c["location"])                 # V013: a ride is checked against WHERE it was meant to go
+            if p is not None:
+                c["pos"] = [round(p[0]), round(p[1])]
+                c["radius"] = float(c.get("radius") or 400)
+            c.pop("location", None)
         if c["type"] in ("vehicle_at", "group_at", "player_at"):
             loc = c.get("pos", c.get("location"))
             p = resolve(loc) if loc is not None else None
@@ -60,14 +67,15 @@ def normalise(criteria, resolve, known=None) -> tuple[list, list]:
             c["radius"] = float(c.get("radius") or 80)
         need = {"transport_stage": ("transport", "stage"), "support_stage": ("support", "stage"),
                 "vehicle_at": ("vehicle",), "vehicle_landed": ("vehicle",), "players_aboard": ("vehicle",),
-                "group_at": ("group",), "group_alive": ("group",), "player_at": ("player",),
+                "group_at": ("group",), "group_alive": ("group",), "group_cleared": ("group",), "player_at": ("player",),
                 "objective_state": ("objective", "state")}[c["type"]]
         miss = [k for k in need if not c.get(k)]
         if miss:
             errs.append(f"{c['type']}: missing {', '.join(miss)}")
             continue
         if c["type"] == "group_alive" and int(c.get("min", 1) or 0) < 1:
-            c["min"] = 1                       # V011: "min 0" passed instantly and meant nothing
+            c["type"] = "group_cleared"        # V013: "min 0" on a clear task = the group is wiped out (V012 counted that as a FAILURE)
+            c.pop("min", None)
         if c["type"] == "transport_stage" and c["stage"] not in TRANSPORT_ORDER:
             errs.append(f"transport_stage: unknown stage {c['stage']!r} (use one of {', '.join(TRANSPORT_ORDER[1:])})")
             continue
@@ -121,6 +129,11 @@ def evaluate(task, status: dict, world) -> dict:
             ok = any(TRANSPORT_ORDER.index(s) >= TRANSPORT_ORDER.index(c["stage"]) for s in reached if s in TRANSPORT_ORDER) \
                 if c["stage"] in TRANSPORT_ORDER else st == c["stage"]
             detail = f"transport stage {st}"
+            if ok and c.get("pos") and c["stage"] in ("at_dropoff", "complete", "returned") and tr.get("drop_pos"):
+                dist = math.dist(tr["drop_pos"][:2], c["pos"][:2])     # V013: T2/T3 were "done" by a ride that went to HQ
+                if dist > float(c.get("radius") or 400):
+                    ok = False
+                    detail += f", but its dropoff is {int(dist)} m from where this task needs it"
         elif ty == "support_stage":
             sp = sups.get(c["support"]) or {}
             st = sp.get("stage", "unknown")
@@ -147,6 +160,11 @@ def evaluate(task, status: dict, world) -> dict:
                 want = [n.lower() for n in (c.get("players") or list(players))]
                 ok = bool(want) and all(any(w == a or w in a for a in aboard) for w in want)
                 detail = f"aboard: {', '.join(it.get('players') or []) or 'nobody'}"
+        elif ty == "group_cleared":
+            it = item(c["group"])
+            alive = it.get("alive", 0) if it.get("exists") else 0
+            ok = alive <= 0
+            detail = "cleared" if ok else f"{alive} still alive"
         elif ty in ("group_at", "group_alive"):
             it = item(c["group"])
             alive = it.get("alive", 0) if it.get("exists") else 0

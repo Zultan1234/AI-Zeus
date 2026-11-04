@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AI ZEUS V012
+AI ZEUS V013
 ============
 V011 + the first V011 playtest (2 Nov 2026) + Mahdi's notes ("give Zeus much better eyes and direct control"):
   * EYES (zeus12/eyes.py, aizeus12_eyes.sqf): a true sitrep per player (place, building, vehicle seat, what he looks at,
@@ -139,9 +139,18 @@ from zeus12.decor12 import DecorationOfficer12  # noqa: E402
 from zeus12.memory12 import NEWEST_RULE, Memory12, TopicGuard  # noqa: E402
 from zeus12.ops import DESIGNER_V12, PhaseRunner12, validate_plan12  # noqa: E402
 from zeus12.tools12 import META12, OBSERVE12, T12, Tools12, patch_schemas12  # noqa: E402
-from zeus12.twists import TwistDeck  # noqa: E402
+from zeus12.twists import TwistDeck  # noqa: E402,F401
+from zeus13 import tools13 as ztools13  # noqa: E402
+from zeus13.commander13 import Commander13  # noqa: E402
+from zeus13.decor13 import DecorationOfficer13  # noqa: E402
+from zeus13.life import TownLife  # noqa: E402
+from zeus13.ops13 import DESIGNER_V13, PhaseRunner13, validate_plan13  # noqa: E402
+from zeus13.quick import Shortcut13  # noqa: E402
+from zeus13.tools13 import T13, Tools13, patch_schemas13  # noqa: E402
+from zeus13.truth13 import PromiseGuard, TruthGate13  # noqa: E402
+from zeus13.twists13 import TwistDeck13  # noqa: E402
 
-VERSION = "V012"
+VERSION = "V013"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -251,10 +260,11 @@ T = {
                    "input_schema": sch({"group": {"type": "string"}, "to": LOC, "mode": {"type": "string", "enum": ["move", "hold", "follow"]},
                                         "player": {"type": "string"}, "reason": {"type": "string"}}, ["group", "mode", "reason"])},
     "set_criteria": {"description": "TASK OFFICER: how code verifies your task is done. List of checks: "
-                                    "{type: transport_stage, transport, stage} | {type: support_stage, support, stage} | "
+                                    "{type: transport_stage, transport, stage, location?} (location = where it must drop them) | {type: support_stage, support, stage} | "
                                     "{type: vehicle_at, vehicle, location, radius} | {type: vehicle_landed, vehicle} | "
                                     "{type: players_aboard, vehicle, players?} | {type: group_at, group, location, radius} | "
-                                    "{type: group_alive, group, min} | {type: player_at, player, location, radius} | "
+                                    "{type: group_alive, group, min} | {type: group_cleared, group} (a CLEAR / kill task: the group is dead or gone) | "
+                                    "{type: player_at, player, location, radius} | "
                                     "{type: objective_state, objective, state}.",
                      "input_schema": sch({"criteria": {"type": "array", "items": {"type": "object"}}}, ["criteria"])},
     "task_note": {"description": "TASK OFFICER: one line for HQ with details players need (LZ location, which road, what vehicle).",
@@ -409,6 +419,8 @@ T.update(T11)                                           # V011: find_spot, move_
 patch_schemas(T)                                        # V011: place_composition = presets with keep / remove / add
 T.update(T12)                                           # V012: eyes, place_for, build_set, pose, puppet, group_play
 patch_schemas12(T)                                      # V012: place_units names, place_intel on
+T.update(T13)                                           # V013: town_life, scatter_props
+patch_schemas13(T)                                      # V013: spawn_units civilian + names, build_set scatter
 OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"} | OBSERVE9 | OBSERVE12
 META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
         "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9 | META10 | META11 | META12
@@ -418,7 +430,8 @@ CONSULT_TOOLS = ["answer_comms", "assign_task", "cancel_task", "find_vehicles", 
                  "find_class", "spawn_vehicle", "set_properties", "teleport",
                  "set_environment", "arsenal_box", "set_pylons", "civilian_order", "player_state",
                  "move_vehicle", "find_spot", "delete_object", "clear_map", "draw_map",          # V011
-                 "sitrep", "journal", "place_for", "build_set", "puppet", "pose"]               # V012
+                 "sitrep", "journal", "place_for", "build_set", "puppet", "pose",                # V012
+                 "town_life", "scatter_props"]                                                     # V013
 NOT_DIRECTOR = NOT_DIRECTOR | {"soldier_order"}
 DIRECTOR_TOOLS = [n for n in T if n not in NOT_DIRECTOR]          # full set (used by tests / when officers are off)
 ROLE_TOOLS = {
@@ -560,7 +573,32 @@ V012 - EYES AND HANDS:
 - ENEMY GROUPS: the commander already gives groups near the players plays (bound, flank, ambush, hunt, fall back...)
   from what they KNOW. group_play(group, play) to override one.
 - OPERATIONS have a type and an arc (design_operation); a twist deck adds a complication now and then by itself -
-  build on it (TWIST events) instead of adding your own."""
+  build on it (TWIST events) instead of adding your own.
+
+V013 - SAY ONLY WHAT EXISTS, A WORLD THAT LIVES:
+- PROMISES: radio / gm_say / tell_comms may only describe things that EXIST in the game (registry). Captives, a mortar,
+  AA, a convoy, an informant, a flank team: CREATE them first (hostage_situation / build_set / place_units names=[...])
+  or don't mention them - a promise check refuses lines about things that aren't there. Hostages exist ONLY through
+  hostage_situation. A mortar pit / roadblock / AA site / MG nest is a SET (build_set), never plain units.
+- ONE STORY PERSON = ONE PERSON: a name that already exists is refused - move / puppet / teleport that one.
+- Narrate fights ONLY with what the journal says (weapon, range, inside, prone...). Never add details ("he had the
+  window covered") that aren't there.
+- Damage reports: lookup shows a vehicle's real state (can't move, weapons out, crew got out). Use it, never guess.
+- TOWNS LIVE: towns near the players have people by default (calm, low). Set the operation's towns with town_life
+  (or "towns" in design_operation): an enemy-held village = low + fearful (no police, no market); the contact's
+  village = normal + calm; an evacuated town = none. Parked civilian cars are props (locked / empty tank) - a few can
+  be taken. Civilians run and hide when shooting starts; killed civilians are remembered (TOWNS line).
+- DRESSING is spread out: sets get props scattered around them; scatter_props(near, theme) for any other spot.
+  Sets are always built on clear ground next to buildings, never inside them.
+- QUICK REQUESTS: before an operation or at HQ the players get cars / helicopters / crates fast. DURING an operation,
+  away from HQ, HQ says no to new vehicles and soldiers (with a real alternative when there is one), sends ammo as a
+  delayed supply drop, and transport requests come to YOU as part of the operation. Respect that: don't hand out
+  vehicles mid-operation unless the story gives a reason (a captured vehicle, a planned exfil).
+- TWISTS ON THE WAY: the deck plays complications on the road / flight path AHEAD of travelling players (checkpoint,
+  ambush, IED, stranded civilian - sometimes bait, a herd crossing, a wreck, ground fire under a helicopter). They are
+  real; don't announce them - let the players find them.
+- TASK CHECKS: a CLEAR task = {{type: group_cleared, group}}; a ride = {{type: transport_stage, transport, stage,
+  location}} (the location is where it must drop them)."""
 
 CONSULT_ADDON = """
 
@@ -1220,13 +1258,13 @@ class ToolsBase(Tools11, Tools10, Tools9):
                    "hq": self.state.base}
         t0 = time.time()
         try:
-            plan, usage = self.ctx["client"].json_call("role:designer", DESIGNER_SYS + (v9.DESIGNER_V9 if self.feat("buildings") else "") + DESIGNER_V12,
+            plan, usage = self.ctx["client"].json_call("role:designer", DESIGNER_SYS + (v9.DESIGNER_V9 if self.feat("buildings") else "") + DESIGNER_V12 + DESIGNER_V13,
                                                        payload, self.cfg.get("designer_max_tokens", 3500),
                                                        temperature=self.cfg.get("temperatures", {}).get("designer"))
         except Exception as e:
             # V012: one retry with a hard size limit (V011: "reply truncated even at 16000 tokens")
             try:
-                plan, usage = self.ctx["client"].json_call("role:designer", DESIGNER_SYS + DESIGNER_V12 + "\nHARD LIMIT: 3 phases, 8 elements, "
+                plan, usage = self.ctx["client"].json_call("role:designer", DESIGNER_SYS + DESIGNER_V12 + DESIGNER_V13 + "\nHARD LIMIT: 3 phases, 8 elements, "
                                                            "no descriptions longer than 10 words.", payload, 2500, temperature=0.6)
             except Exception as e2:
                 return (f"FAILED: designer call failed ({e}; retry: {e2}) - set it up by hand: place_for + build_set + place_units + "
@@ -1235,7 +1273,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
                                  usage.get("output_tokens", 0), usage.get("model", "deepseek-flash"), cached=usage.get("cache_read_input_tokens", 0))
         try:
             start = self.state.resolve("players") or self.state.base
-            plan, warns = validate_plan12(plan, self.state.resolve, budget,
+            plan, warns = validate_plan13(plan, self.state.resolve, budget,
                                           route_from=start if self.feat("encounters") else None, route_to=area_pos)
         except PlanError as e:
             return f"FAILED: plan unusable ({e}) - set it up by hand"
@@ -1526,7 +1564,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
         return "holding"
 
 
-class Tools(Tools12, ToolsBase):
+class Tools(Tools13, Tools12, ToolsBase):
     """V012: eyes, sets, poses, puppets, commander plays + fixes to the older tools (zeus12/tools12.py)."""
 
 
@@ -1541,12 +1579,13 @@ def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens
     acted = nudged = False
     used, t0, tin, tout, tcache, used_model = [], time.time(), 0, 0, 0, model
     meta = {}
+    last_text, spoke = "", False                     # V013: a chat reply written as text (no speech tool) is still delivered
     for _ in range(rounds + 1):
         try:
             resp = client.create(model, max_tokens, system, msgs, defs, temperature=temperature)
         except Exception as e:
             cprint("warn", f"[{agent}] API: {e}")
-            return
+            return {"text": "", "spoke": spoke, "used": used, "error": str(e)}
         content = resp.get("content", [])
         u = resp.get("usage", {})
         tin += u.get("input_tokens", 0)
@@ -1559,6 +1598,7 @@ def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens
             if b.get("type") == "text" and b.get("text", "").strip():
                 cprint("think", f"[{agent}] {b['text'].strip()[:240]}")
         uses = [b for b in content if b.get("type") == "tool_use"]
+        last_text = " ".join(b.get("text", "").strip() for b in content if b.get("type") == "text" and b.get("text", "").strip())
         if not uses:
             if must_act and not acted and not nudged:
                 nudged = True
@@ -1587,6 +1627,8 @@ def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens
             cprint(agent if agent in ("director",) else ("director" if agent.startswith(("officer", "consult")) else "chat"),
                    f"{'' if agent in ('director',) else '[' + agent + '] '}tool: {nm} {short(inp)}")
             out = tools.run(nm, inp, agent)
+            if nm in ("radio", "gm_say", "npc_say") and not str(out).startswith(("REFUSED", "INVALID", "FAILED", "tool error", "skipped")):
+                spoke = True
             if nm not in OBSERVE:
                 bad = out.startswith(("REFUSED", "INVALID", "FAILED", "NOT", "UNKNOWN", "tool error", "TOO_HEAVY", "NO_", "WHICH"))
                 cprint("warn" if bad else "game", f"  -> {out[:300]}")
@@ -1597,6 +1639,7 @@ def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens
     if must_act and not acted:
         cprint("warn", f"[{agent}] ended without acting (stop={meta.get('stop')}, blocks={meta.get('blocks')})")
     trace.record(agent, "cycle", used, time.time() - t0, tin, tout, used_model, meta, cached=tcache)
+    return {"text": last_text, "spoke": spoke, "used": used}
 
 
 # ===================================================================== DIRECTOR
@@ -1753,6 +1796,14 @@ class DirectorAgent(threading.Thread):
         hist = (getattr(self.ctx.get("commander"), "history", None) or [])[-3:] + (getattr(self.ctx.get("twists"), "history", None) or [])[-2:]
         if hist:
             parts.append("CODE DID (commander plays / twist deck): " + " | ".join(hist))
+        life = self.ctx.get("life")
+        if life is not None:
+            try:
+                tb = life.brief()
+                if tb:
+                    parts.append("TOWNS (town life, built only near players): " + tb)
+            except Exception:  # noqa: BLE001
+                pass
         orders = self.memory.open_orders()
         oc = self.ctx.get("order_cost") if self.cfg.get("features", {}).get("cost_rules", True) else None
         over = []
@@ -2086,9 +2137,28 @@ class ChatAgent(threading.Thread):
                 f"COMMS CONTEXT:\n{cm.render() if cm is not None else ''}\n"
                 f"Players on the net: {', '.join(p.get('name', '') for p in self.state.players())}. Use player=\"<name>\" when a tool takes one.")
         self.ctx["replying"] = {"t": time.time(), "calls": 0 - max(0, len(speakers) - 1), "who": speakers[0]}
-        run_llm(self.ctx, self.cfg, f"chat:{role}", f"role:{'hq' if role == 'hq' else 'gm'}", system, user, role_tools(role, self.cfg), 3,
-                self.cfg["chat_max_tokens"], rounds=3, temperature=self.temp("hq" if role == "hq" else "gm"))
+        res = run_llm(self.ctx, self.cfg, f"chat:{role}", f"role:{'hq' if role == 'hq' else 'gm'}", system, user, role_tools(role, self.cfg), 3,
+                      self.cfg["chat_max_tokens"], rounds=3, temperature=self.temp("hq" if role == "hq" else "gm"))
+        self.deliver_unsent("hq" if role == "hq" else "zeus", speakers[0], res)
         self.ctx["replying"] = None
+
+    def deliver_unsent(self, role, who, res, npc=None):
+        """V013: the model wrote its answer as plain text and never called a speech tool ("facing south" after a sitrep -
+        the players never got it). A short, answer-like text is sent the way this role speaks."""
+        text = unsent_reply(res)
+        if not text:
+            return False
+        tools = self.ctx["tools"]
+        if role == "hq":
+            out = tools.run("radio", {"message": text[:380]}, "chat:hq")
+        elif role in ("npc", "soldier") and npc:
+            out = tools.run("npc_say", {"npc": npc["npc"], "message": text[:300], "player": who}, f"chat:{role}")
+        elif role in ("zeus", "gm"):
+            out = tools.run("gm_say", {"message": text[:300], "display": "global", "player": who}, f"chat:{role}")
+        else:
+            return False
+        cprint("chat", f"[{role}] text-only reply delivered: {text[:120]} -> {str(out)[:60]}")
+        return True
 
     def eyes_view(self, who) -> dict:
         """V012: what this player really sees / does (enemies only as he knows them)."""
@@ -2221,9 +2291,10 @@ class ChatAgent(threading.Thread):
         user = (f"PLAYER {who} on {channel} chat: \"{text}\"\nWORLD around {who}: {world}\n{'' if enemy else self.facts()}\n"
                 f"RECENT CHAT:\n{hist or '(none)'}\nAlways pass player=\"{who}\" where a tool takes a player"
                 + (f"; the person you play is npc {npc['npc']}" + (f" (group {npc.get('group')})" if npc.get("group") else "") if npc else "") + ".")
-        run_llm(self.ctx, self.cfg, f"chat:{role}", f"role:{ {'soldier': 'npc', 'npc': 'npc'}.get(role, role)}", system, user, tool_names, 3,
-                self.cfg["chat_max_tokens"], rounds=3 if role in ("hq", "gm") else 2,
-                temperature=self.temp("npc" if role == "soldier" else role))
+        res = run_llm(self.ctx, self.cfg, f"chat:{role}", f"role:{ {'soldier': 'npc', 'npc': 'npc'}.get(role, role)}", system, user, tool_names, 3,
+                      self.cfg["chat_max_tokens"], rounds=3 if role in ("hq", "gm") else 2,
+                      temperature=self.temp("npc" if role == "soldier" else role))
+        self.deliver_unsent(role, who, res, npc)
         self.ctx["replying"] = None
         self.history.append(f"{who} [{channel}]: {text}")
 
@@ -2370,6 +2441,24 @@ AIZ_CHUNK = re.compile(r"^(AIZ5_(?:RES|EVT)|AIZ3_(?:ACT|SNAP|EVT))\s+(\S+)\s+(\d
 MARK_RE = re.compile(r"^AIZ5_(BEGIN|END|DONE)\s+(\d+)")
 HB_RE = re.compile(r"^AIZ5_(?:HB|READY)\s+(\d+)(?:\s+(dll|root|inbox|file|files|none))?")
 BRIDGE_RE = re.compile(r"^AIZ5_BRIDGE\s+(dll|root|inbox|file|files)\s*(.*)$")
+REPLY_META = re.compile(r"^(i'?ll|i will|i am going|i'?m going|let me|let'?s|i need|i should|i must|we need|we should|the player|the players|"
+                        r"they|he |she |checking|looking|now i|first|ok,? so|okay,? so|so the|based on|according to|the sitrep|the tool|"
+                        r"i have|i've|i can see|calling|using|hmm|wait|thinking)\b", re.I)
+
+
+def unsent_reply(res) -> str:
+    """-> the text to deliver when a chat model answered in text without a speech tool, else ''."""
+    if not isinstance(res, dict) or res.get("spoke") or not res.get("text"):
+        return ""
+    if any(u in ("hold", "ask_director", "forward_to_zeus", "answer_comms") for u in res.get("used") or []):
+        return ""
+    t = re.sub(r"[*_`#>]+", "", str(res["text"])).strip().strip('"').strip()
+    t = re.sub(r"^(radio|gm_say|npc_say|reply|answer|response)\s*[:\-]\s*", "", t, flags=re.I).strip().strip('"')
+    if not t or len(t) > 400 or REPLY_META.match(t) or re.search(r"\b(tool|function|json|sitrep\(|registry)\b", t, re.I):
+        return ""
+    return t
+
+
 def wview(wctx: dict, k: str, cfg: dict):
     """V011: what a chat agent sees of the world - enemies only as the player knows them, without numbers."""
     v = wctx.get(k)
@@ -2626,6 +2715,11 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
                         world.push_event({"text": txt})
                         if jr is not None:
                             jr.add(txt, "play")
+            elif data.get("type") == "life":                                       # V013 town life spawned / removed
+                if d.get("stage") == "spawned":
+                    cprint("game", f"town life: {d.get('town', '')[2:]} is alive now ({d.get('people')} people, {d.get('level')}, {d.get('mood')})")
+                else:
+                    cprint("hb", f"town life: {d.get('town', '')[2:]} {d.get('stage')}")
             elif data.get("type") == "support":
                 stage = d.get("stage")
                 with world._lock:
@@ -2737,6 +2831,7 @@ HELP = """
   radio requests (a car, a crate, ammo, a medic, a ride...) -> the checked shortcut (per-player limits).
   /status /orders /op /tasks /plan /features /skills /wishlist /ambience /auto /trace /quit
   V012: /eyes (live sitreps) /journal (how the fight went) /plays (commander) /twists [off|low|normal|high]
+  V013: /life [town level mood] (town life) /quick (quick requests during an operation)
 """
 
 
@@ -2771,14 +2866,34 @@ def build(cfg, client):
     ctx["chat"] = chat
     wire_v010(ctx, cfg)
     wire_v012(ctx, cfg)
+    wire_v013(ctx, cfg)
     if cfg["features"].get("mission_designer", True):
-        ctx["phases"] = PhaseRunner12(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res),
-                                      deck=ctx.get("twists"))
+        ctx["phases"] = PhaseRunner13(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res),
+                                      deck=ctx.get("twists"), life=ctx.get("life"))
         ctx["phases"].decorate = cfg["features"].get("auto_decorate", True) and cfg["features"].get("ambience", True)
         ctx["phases"].voice = lambda line: chat.push_voice("line", {"text": line, "identity": "HQ"})
     if cfg["features"].get("ambience", True):
         # V011 decoration v3: preset compositions (keep / remove / add) + code-only dressing of every created site
-        ctx["ambience"] = DecorationOfficer12(ctx, cfg, cprint)      # V012: + people and poses
+        ctx["ambience"] = DecorationOfficer13(ctx, cfg, cprint)      # V012: + people and poses; V013: + scattered props
+    return ctx
+
+
+def wire_v013(ctx, cfg):
+    """V013: truth gate fixes + promise check, cover-first commander, travel twists, town life, quick requests in ops."""
+    f = cfg["features"]
+    ztools13.LOG[0] = cprint
+    if ctx.get("truth") is not None:
+        ctx["truth"] = TruthGate13(ctx, cfg)
+    if f.get("promise_guard", True):
+        ctx["promises"] = PromiseGuard(ctx, cfg)
+    if ctx.get("commander") is not None:
+        ctx["commander"] = Commander13(ctx, cfg, cprint)
+    if ctx.get("twists") is not None:
+        ctx["twists"] = TwistDeck13(ctx, cfg, cprint)
+    if f.get("town_life", True) and (cfg.get("life") or {}).get("enabled", True):
+        ctx["life"] = TownLife(ctx, cfg, cprint)
+    if ctx.get("shortcut") is not None:
+        ctx["shortcut"] = Shortcut13(ctx, cfg, log=cprint)
     return ctx
 
 
@@ -3084,7 +3199,7 @@ def run_app(cfg):
         ctx["livesync"] = LiveSync(ctx["registry"], lambda e: bridge.query(e, timeout=8), float(cfg.get("livesync_every_s", 10)), cprint)
         ctx["livesync"].start()
     threading.Thread(target=heartbeat, args=(ctx,), daemon=True).start()
-    for k in ("eyes", "commander", "twists"):                       # V012: eyes, commander plays, twist deck
+    for k in ("eyes", "commander", "twists", "life"):               # V012: eyes, commander plays, twist deck; V013: town life
         if ctx.get(k) is not None:
             ctx[k].start()
     if cfg["features"].get("tactics", True) and ctx.get("commander") is None:
@@ -3175,6 +3290,18 @@ def run_app(cfg):
                             cprint("system", f"twists: {tw.level}")
                         else:
                             cprint("system", (f"twists {tw.level}: " + (" | ".join(tw.history[-8:]) or "none yet")) if tw else "twists off")
+                    elif cmd == "life":                                                       # V013
+                        lf = ctx.get("life")
+                        parts_ = text.split()
+                        if lf and len(parts_) >= 3:
+                            cprint("system", lf.set(parts_[1], parts_[2], parts_[3] if len(parts_) > 3 else "calm", by="operator"))
+                        else:
+                            cprint("system", ("TOWNS: " + (lf.brief() or "none registered yet") + "\n/life <town> <none|low|normal|busy> "
+                                              "[calm|tense|fearful]") if lf else "town life off")
+                    elif cmd == "quick":                                                      # V013
+                        sc = ctx.get("shortcut")
+                        cprint("system", (f"quick requests: in-op rules {getattr(sc, 'q', {}).get('in_op')}, used this op "
+                                          f"{getattr(sc, 'op_count', {})}") if sc else "quick path off")
                     elif cmd == "trace":
                         cprint("system", json.dumps(ctx["trace"].summary(), indent=2))
                     elif cmd in ("quit", "exit"):

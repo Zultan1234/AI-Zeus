@@ -1,172 +1,1385 @@
 {
-  "_doc": "V012 SETS = compositions WITH PEOPLE. Item: [class, [right, forward, up], dirOffset, mode, core, label, pose]. mode: static | sim | lit | top (on the last table) | actor (a person of the set's side, playing 'pose') | manned (a static weapon with its gunner). Coordinates are relative to the set's anchor: on a road 'forward' runs ALONG the road and 'right' crosses it; elsewhere 'forward' points at the target. %MAN %OFFICER %AA_MAN %AT_MAN %GUNNER %HMG %AA %MORTAR %BOX %NET %FLAG %CAR %CIV become the side's classes. Poses: guard watch idle sit_ground sit_chair sit_table sit_high lean lean_table briefing briefing_point listen kneel repair repair_prone injured medic civ_idle civ_sit civ_sit_chair sad (an empty pose = the person fights normally). 'placement' = how the spot is found (placeFor kind). Edit freely.",
-  "sets": {
-    "checkpoint": {
-      "desc": "proper military checkpoint across a road: bar gate, concrete chicane, a sandbag bunker, an MG nest, guards checking traffic",
-      "anchor": "road", "placement": "checkpoint", "hostile": true,
-      "items": [
-        ["Land_BarGate_F", [0, 0, 0], 0, "sim", true, "bar gate", ""],
-        ["Land_CncBarrierMedium4_F", [2.6, 9, 0], 0, "static", true, "concrete barrier (chicane)", ""],
-        ["Land_CncBarrierMedium4_F", [-2.6, 15, 0], 0, "static", true, "concrete barrier (chicane)", ""],
-        ["Land_CncBarrierMedium4_F", [-2.6, -9, 0], 0, "static", false, "concrete barrier (far side)", ""],
-        ["Land_CncBarrierMedium4_F", [2.6, -15, 0], 0, "static", false, "concrete barrier (far side)", ""],
-        ["Land_BagBunker_Small_F", [8.5, 2, 0], 270, "static", true, "sandbag bunker", ""],
-        ["Land_BagFence_Round_F", [-7, 3.5, 0], 180, "static", true, "round sandbags (MG nest)", ""],
-        ["%HMG", [-7, 2.5, 0], 0, "manned", true, "heavy machine gun (manned)", ""],
-        ["Land_Sign_WarningMilitaryArea_F", [5.5, 20, 0], 180, "static", false, "military-area sign", ""],
-        ["RoadCone_F", [1.2, 6, 0], 0, "static", false, "road cone", ""],
-        ["RoadCone_F", [-1.2, 6, 0], 0, "static", false, "road cone", ""],
-        ["Land_PortableLight_single_F", [6.5, -1, 0], 270, "sim", false, "work lamp", ""],
-        ["Land_CampingChair_V1_F", [10.5, -2, 0], 200, "static", false, "camping chair", ""],
-        ["%CAR", [11, -10, 0], 0, "sim", false, "parked vehicle", ""],
-        ["%MAN", [1.6, 3.5, 0], 0, "actor", true, "gate guard (checks vehicles)", "guard"],
-        ["%MAN", [-1.4, -1.5, 0], 180, "actor", true, "gate guard (far side)", "watch"],
-        ["%MAN", [10.5, -2, 0], 20, "actor", false, "off-duty guard on a chair", "sit_chair"],
-        ["%OFFICER", [7.5, -3.5, 0], 300, "actor", false, "checkpoint officer", "idle"]
-      ]
-    },
-    "roadblock": {
-      "desc": "hasty roadblock: concrete blocks and a wreck across the road, razor wire, a man with a launcher in cover",
-      "anchor": "road", "placement": "roadblock", "hostile": true,
-      "items": [
-        ["Land_CncBarrierMedium_F", [-3, 0, 0], 0, "static", true, "concrete barrier", ""],
-        ["Land_CncBarrierMedium_F", [0, 0, 0], 0, "static", true, "concrete barrier", ""],
-        ["Land_CncBarrierMedium_F", [3, 0, 0], 0, "static", true, "concrete barrier", ""],
-        ["Land_Razorwire_F", [0, 5, 0], 0, "static", false, "razor wire", ""],
-        ["Land_Wreck_Car_F", [5, -6, 0], 35, "static", false, "car wreck", ""],
-        ["Land_BagFence_Long_F", [-7, -2, 0], 0, "static", false, "sandbag wall", ""],
-        ["%AT_MAN", [-7, -3, 0], 0, "actor", true, "rifleman with a launcher behind sandbags", "kneel"],
-        ["%MAN", [7, 1, 0], 180, "actor", true, "lookout", "watch"]
-      ]
-    },
-    "aa_site": {
-      "desc": "anti-air position on high ground: a manned AA launcher under a camo net, sandbags, a spotter and a missile team",
-      "anchor": "open", "placement": "aa", "hostile": true,
-      "items": [
-        ["%AA", [0, 0, 0], 0, "manned", true, "AA launcher (manned)", ""],
-        ["%NET", [0, -1, 0], 0, "static", false, "camo net", ""],
-        ["Land_BagFence_Round_F", [0, 2.6, 0], 180, "static", false, "round sandbags", ""],
-        ["Land_BagFence_Round_F", [-2.6, 0, 0], 90, "static", false, "round sandbags", ""],
-        ["Land_BagFence_Round_F", [2.6, 0, 0], 270, "static", false, "round sandbags", ""],
-        ["%BOX", [-3, -2.5, 0], 0, "sim", false, "ammo crate", ""],
-        ["%MAN", [2.5, -2.5, 0], 20, "actor", true, "spotter with binoculars", "watch"],
-        ["%AA_MAN", [-2, -4, 0], 0, "actor", false, "missile man (shoulder launcher)", ""]
-      ]
-    },
-    "mortar_pit": {
-      "desc": "mortar pit behind cover: a manned mortar ringed by sandbags, ammo, a loader",
-      "anchor": "open", "placement": "mortar", "hostile": true,
-      "items": [
-        ["%MORTAR", [0, 0, 0], 0, "manned", true, "mortar (manned)", ""],
-        ["Land_BagFence_Round_F", [0, 2.2, 0], 180, "static", false, "round sandbags", ""],
-        ["Land_BagFence_Round_F", [-2.2, 0, 0], 90, "static", false, "round sandbags", ""],
-        ["Land_BagFence_Round_F", [2.2, 0, 0], 270, "static", false, "round sandbags", ""],
-        ["%BOX", [-1.5, -2, 0], 0, "sim", false, "ammo crate", ""],
-        ["Land_Ammobox_rounds_F", [1.2, -1.8, 0], 30, "static", false, "ammo rounds", ""],
-        ["%MAN", [1.6, -1.6, 0], 200, "actor", false, "loader", "kneel"]
-      ]
-    },
-    "mg_nest": {
-      "desc": "sandbagged machine-gun nest facing the target, gunner and a loader",
-      "anchor": "any", "placement": "overwatch", "hostile": true,
-      "items": [
-        ["Land_BagFence_Round_F", [0, 1.4, 0], 180, "static", true, "round sandbags", ""],
-        ["Land_BagFence_Round_F", [-1.6, 0.2, 0], 120, "static", false, "round sandbags", ""],
-        ["Land_BagFence_Round_F", [1.6, 0.2, 0], 240, "static", false, "round sandbags", ""],
-        ["%HMG", [0, 0, 0], 0, "manned", true, "heavy machine gun (manned)", ""],
-        ["%MAN", [1.4, -1.2, 0], 0, "actor", false, "loader", "kneel"]
-      ]
-    },
-    "observation_post": {
-      "desc": "small observation post on high ground: sandbags, camo net, a map table, two men watching",
-      "anchor": "open", "placement": "overwatch", "hostile": true,
-      "items": [
-        ["Land_BagFence_Round_F", [0, 1.6, 0], 180, "static", true, "round sandbags", ""],
-        ["%NET", [0, 0.5, 0], 0, "static", false, "camo net", ""],
-        ["Land_CampingTable_small_F", [1.5, -0.8, 0], 0, "static", false, "small table", ""],
-        ["Land_Map_F", [0, 0, 0], 0, "top", false, "map", ""],
-        ["%MAN", [0, 0.6, 0], 0, "actor", true, "observer with binoculars", "watch"],
-        ["%MAN", [-1.2, -0.5, 0], 30, "actor", false, "radio man", "kneel"]
-      ]
-    },
-    "command_post": {
-      "desc": "command post: a table with a laptop and maps, an officer briefing, men listening, a guard",
-      "anchor": "building", "placement": "camp", "hostile": true,
-      "items": [
-        ["Land_CampingTable_F", [0, 1.5, 0], 0, "static", true, "camping table", ""],
-        ["Land_Laptop_unfolded_F", [-0.4, 0, 0], 180, "top", false, "laptop", ""],
-        ["Land_Map_F", [0.4, 0, 0], 0, "top", false, "map", ""],
-        ["Land_SatellitePhone_F", [0.1, 0.1, 0], 0, "top", false, "satellite phone", ""],
-        ["%NET", [0, 1.5, 0], 0, "static", false, "camo net", ""],
-        ["Land_PortableLight_single_F", [1.8, 2.5, 0], 200, "sim", false, "work lamp", ""],
-        ["%FLAG", [-3, 3, 0], 0, "static", false, "flag", ""],
-        ["%OFFICER", [0, 2.4, 0], 180, "actor", true, "officer briefing at the table", "briefing"],
-        ["%MAN", [1.2, 0.2, 0], 20, "actor", false, "soldier listening", "listen"],
-        ["%MAN", [-1.1, 0.3, 0], 340, "actor", false, "soldier listening", "listen"],
-        ["%MAN", [4, -2, 0], 180, "actor", false, "guard", "guard"]
-      ]
-    },
-    "camp": {
-      "desc": "hidden camp: tents, a campfire with men sitting around it, a sentry",
-      "anchor": "open", "placement": "camp", "hostile": true,
-      "items": [
-        ["Land_TentA_F", [0, 4, 0], 0, "static", true, "tent", ""],
-        ["Land_TentA_F", [4, 4, 0], 10, "static", false, "tent", ""],
-        ["Land_Campfire_F", [2, 0, 0], 0, "lit", true, "campfire", ""],
-        ["Land_Sleeping_bag_F", [-1, 0, 0], 80, "static", false, "sleeping bag", ""],
-        ["%BOX", [-3, 3, 0], 0, "sim", false, "ammo crate", ""],
-        ["%MAN", [2, -1.4, 0], 0, "actor", true, "man by the fire", "sit_ground"],
-        ["%MAN", [3.3, 0.6, 0], 250, "actor", false, "man by the fire", "sit_ground"],
-        ["%MAN", [7, -4, 0], 180, "actor", true, "sentry", "guard"]
-      ]
-    },
-    "supply_cache": {
-      "desc": "supply cache: crates and pallets under a camo net, one guard",
-      "anchor": "any", "placement": "camp", "hostile": true,
-      "items": [
-        ["Land_Pallet_MilBoxes_F", [0, 0, 0], 0, "static", true, "pallet of military boxes", ""],
-        ["%BOX", [-2, 1, 0], 0, "sim", true, "ammo crate", ""],
-        ["%BOX", [-2, -1, 0], 15, "sim", false, "ammo crate", ""],
-        ["Land_PaperBox_closed_F", [0, 2.5, 0], 0, "static", false, "paper boxes", ""],
-        ["%NET", [0, 1, 0], 0, "static", false, "camo net", ""],
-        ["%MAN", [3, -2, 0], 180, "actor", true, "guard", "guard"]
-      ]
-    },
-    "field_helipad": {
-      "desc": "a real helipad on open ground: the pad, edge lights and a windsock (so pilots and players have an actual pad)",
-      "anchor": "open", "placement": "lz", "hostile": false,
-      "items": [
-        ["Land_HelipadSquare_F", [0, 0, 0], 0, "static", true, "helipad", ""],
-        ["Land_Flush_Light_green_F", [7, 7, 0], 0, "static", false, "pad light", ""],
-        ["Land_Flush_Light_green_F", [-7, 7, 0], 0, "static", false, "pad light", ""],
-        ["Land_Flush_Light_green_F", [7, -7, 0], 0, "static", false, "pad light", ""],
-        ["Land_Flush_Light_green_F", [-7, -7, 0], 0, "static", false, "pad light", ""],
-        ["Windsock_01_F", [11, 0, 0], 0, "static", false, "windsock", ""]
-      ]
-    },
-    "medical_point": {
-      "desc": "casualty collection point: stretchers, a medic treating a wounded man",
-      "anchor": "any", "placement": "camp", "hostile": false,
-      "items": [
-        ["Land_Stretcher_01_F", [0, 0, 0], 0, "static", true, "stretcher", ""],
-        ["Land_IntravenStand_01_1bag_F", [0.8, 0.6, 0], 0, "static", false, "IV stand", ""],
-        ["Land_FirstAidKit_01_closed_F", [-0.8, 0.4, 0], 0, "static", false, "first aid kit", ""],
-        ["%MAN", [0, 0, 0], 0, "actor", true, "wounded soldier", "injured"],
-        ["%MAN", [1, -0.8, 0], 300, "actor", true, "medic", "medic"]
-      ]
-    },
-    "market_life": {
-      "desc": "street life for a town: a market table, people standing and sitting, chatting",
-      "anchor": "road", "placement": "checkpoint", "hostile": false, "side": "civilian",
-      "items": [
-        ["Land_Market_DED_Market_01_F", [6, 0, 0], 270, "static", false, "market stall", ""],
-        ["Land_WoodenTable_small_F", [5.5, 3, 0], 0, "static", true, "small table", ""],
-        ["Land_Basket_F", [5.2, 4, 0], 0, "static", false, "basket", ""],
-        ["Land_ChairPlastic_F", [7, 4, 0], 200, "static", false, "plastic chair", ""],
-        ["%CIV", [5, 1, 0], 90, "actor", true, "stall keeper", "civ_idle"],
-        ["%CIV", [7, 4, 0], 200, "actor", false, "old man on a chair", "civ_sit_chair"],
-        ["%CIV", [4, -3, 0], 30, "actor", false, "passer-by", "civ_idle"]
-      ]
-    }
+ "_doc": "V012 SETS = compositions WITH PEOPLE. Item: [class, [right, forward, up], dirOffset, mode, core, label, pose]. mode: static | sim | lit | top (on the last table) | actor (a person of the set's side, playing 'pose') | manned (a static weapon with its gunner). Coordinates are relative to the set's anchor: on a road 'forward' runs ALONG the road and 'right' crosses it; elsewhere 'forward' points at the target. %MAN %OFFICER %AA_MAN %AT_MAN %GUNNER %HMG %AA %MORTAR %BOX %NET %FLAG %CAR %CIV become the side's classes. Poses: guard watch idle sit_ground sit_chair sit_table sit_high lean lean_table briefing briefing_point listen kneel repair repair_prone injured medic civ_idle civ_sit civ_sit_chair sad (an empty pose = the person fights normally). 'placement' = how the spot is found (placeFor kind). Edit freely. V013: 'scatter' = [theme, count]: single props and small piles spread 2-30 m around the set (themes military | camp | civil | farm | junk).",
+ "sets": {
+  "checkpoint": {
+   "desc": "proper military checkpoint across a road: bar gate, concrete chicane, a sandbag bunker, an MG nest, guards checking traffic",
+   "anchor": "road",
+   "placement": "checkpoint",
+   "hostile": true,
+   "items": [
+    [
+     "Land_BarGate_F",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "sim",
+     true,
+     "bar gate",
+     ""
+    ],
+    [
+     "Land_CncBarrierMedium4_F",
+     [
+      2.6,
+      9,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "concrete barrier (chicane)",
+     ""
+    ],
+    [
+     "Land_CncBarrierMedium4_F",
+     [
+      -2.6,
+      15,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "concrete barrier (chicane)",
+     ""
+    ],
+    [
+     "Land_CncBarrierMedium4_F",
+     [
+      -2.6,
+      -9,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "concrete barrier (far side)",
+     ""
+    ],
+    [
+     "Land_CncBarrierMedium4_F",
+     [
+      2.6,
+      -15,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "concrete barrier (far side)",
+     ""
+    ],
+    [
+     "Land_BagBunker_Small_F",
+     [
+      8.5,
+      2,
+      0
+     ],
+     270,
+     "static",
+     true,
+     "sandbag bunker",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -7,
+      3.5,
+      0
+     ],
+     180,
+     "static",
+     true,
+     "round sandbags (MG nest)",
+     ""
+    ],
+    [
+     "%HMG",
+     [
+      -7,
+      2.5,
+      0
+     ],
+     0,
+     "manned",
+     true,
+     "heavy machine gun (manned)",
+     ""
+    ],
+    [
+     "Land_Sign_WarningMilitaryArea_F",
+     [
+      5.5,
+      20,
+      0
+     ],
+     180,
+     "static",
+     false,
+     "military-area sign",
+     ""
+    ],
+    [
+     "RoadCone_F",
+     [
+      1.2,
+      6,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "road cone",
+     ""
+    ],
+    [
+     "RoadCone_F",
+     [
+      -1.2,
+      6,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "road cone",
+     ""
+    ],
+    [
+     "Land_PortableLight_single_F",
+     [
+      6.5,
+      -1,
+      0
+     ],
+     270,
+     "sim",
+     false,
+     "work lamp",
+     ""
+    ],
+    [
+     "Land_CampingChair_V1_F",
+     [
+      10.5,
+      -2,
+      0
+     ],
+     200,
+     "static",
+     false,
+     "camping chair",
+     ""
+    ],
+    [
+     "%CAR",
+     [
+      11,
+      -10,
+      0
+     ],
+     0,
+     "sim",
+     false,
+     "parked vehicle",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      1.6,
+      3.5,
+      0
+     ],
+     0,
+     "actor",
+     true,
+     "gate guard (checks vehicles)",
+     "guard"
+    ],
+    [
+     "%MAN",
+     [
+      -1.4,
+      -1.5,
+      0
+     ],
+     180,
+     "actor",
+     true,
+     "gate guard (far side)",
+     "watch"
+    ],
+    [
+     "%MAN",
+     [
+      10.5,
+      -2,
+      0
+     ],
+     20,
+     "actor",
+     false,
+     "off-duty guard on a chair",
+     "sit_chair"
+    ],
+    [
+     "%OFFICER",
+     [
+      7.5,
+      -3.5,
+      0
+     ],
+     300,
+     "actor",
+     false,
+     "checkpoint officer",
+     "idle"
+    ]
+   ],
+   "scatter": [
+    "military",
+    5
+   ]
+  },
+  "roadblock": {
+   "desc": "hasty roadblock: concrete blocks and a wreck across the road, razor wire, a man with a launcher in cover",
+   "anchor": "road",
+   "placement": "roadblock",
+   "hostile": true,
+   "items": [
+    [
+     "Land_CncBarrierMedium_F",
+     [
+      -3,
+      0,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "concrete barrier",
+     ""
+    ],
+    [
+     "Land_CncBarrierMedium_F",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "concrete barrier",
+     ""
+    ],
+    [
+     "Land_CncBarrierMedium_F",
+     [
+      3,
+      0,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "concrete barrier",
+     ""
+    ],
+    [
+     "Land_Razorwire_F",
+     [
+      0,
+      5,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "razor wire",
+     ""
+    ],
+    [
+     "Land_Wreck_Car_F",
+     [
+      5,
+      -6,
+      0
+     ],
+     35,
+     "static",
+     false,
+     "car wreck",
+     ""
+    ],
+    [
+     "Land_BagFence_Long_F",
+     [
+      -7,
+      -2,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "sandbag wall",
+     ""
+    ],
+    [
+     "%AT_MAN",
+     [
+      -7,
+      -3,
+      0
+     ],
+     0,
+     "actor",
+     true,
+     "rifleman with a launcher behind sandbags",
+     "kneel"
+    ],
+    [
+     "%MAN",
+     [
+      7,
+      1,
+      0
+     ],
+     180,
+     "actor",
+     true,
+     "lookout",
+     "watch"
+    ]
+   ],
+   "scatter": [
+    "junk",
+    4
+   ]
+  },
+  "aa_site": {
+   "desc": "anti-air position on high ground: a manned AA launcher under a camo net, sandbags, a spotter and a missile team",
+   "anchor": "open",
+   "placement": "aa",
+   "hostile": true,
+   "items": [
+    [
+     "%AA",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "manned",
+     true,
+     "AA launcher (manned)",
+     ""
+    ],
+    [
+     "%NET",
+     [
+      0,
+      -1,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "camo net",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      0,
+      2.6,
+      0
+     ],
+     180,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -2.6,
+      0,
+      0
+     ],
+     90,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      2.6,
+      0,
+      0
+     ],
+     270,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "%BOX",
+     [
+      -3,
+      -2.5,
+      0
+     ],
+     0,
+     "sim",
+     false,
+     "ammo crate",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      2.5,
+      -2.5,
+      0
+     ],
+     20,
+     "actor",
+     true,
+     "spotter with binoculars",
+     "watch"
+    ],
+    [
+     "%AA_MAN",
+     [
+      -2,
+      -4,
+      0
+     ],
+     0,
+     "actor",
+     false,
+     "missile man (shoulder launcher)",
+     ""
+    ]
+   ],
+   "scatter": [
+    "military",
+    4
+   ]
+  },
+  "mortar_pit": {
+   "desc": "mortar pit behind cover: a manned mortar ringed by sandbags, ammo, a loader",
+   "anchor": "open",
+   "placement": "mortar",
+   "hostile": true,
+   "items": [
+    [
+     "%MORTAR",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "manned",
+     true,
+     "mortar (manned)",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      0,
+      2.2,
+      0
+     ],
+     180,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -2.2,
+      0,
+      0
+     ],
+     90,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      2.2,
+      0,
+      0
+     ],
+     270,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "%BOX",
+     [
+      -1.5,
+      -2,
+      0
+     ],
+     0,
+     "sim",
+     false,
+     "ammo crate",
+     ""
+    ],
+    [
+     "Land_Ammobox_rounds_F",
+     [
+      1.2,
+      -1.8,
+      0
+     ],
+     30,
+     "static",
+     false,
+     "ammo rounds",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      1.6,
+      -1.6,
+      0
+     ],
+     200,
+     "actor",
+     false,
+     "loader",
+     "kneel"
+    ]
+   ],
+   "scatter": [
+    "military",
+    4
+   ]
+  },
+  "mg_nest": {
+   "desc": "sandbagged machine-gun nest facing the target, gunner and a loader",
+   "anchor": "any",
+   "placement": "overwatch",
+   "hostile": true,
+   "items": [
+    [
+     "Land_BagFence_Round_F",
+     [
+      0,
+      1.4,
+      0
+     ],
+     180,
+     "static",
+     true,
+     "round sandbags",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      -1.6,
+      0.2,
+      0
+     ],
+     120,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "Land_BagFence_Round_F",
+     [
+      1.6,
+      0.2,
+      0
+     ],
+     240,
+     "static",
+     false,
+     "round sandbags",
+     ""
+    ],
+    [
+     "%HMG",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "manned",
+     true,
+     "heavy machine gun (manned)",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      1.4,
+      -1.2,
+      0
+     ],
+     0,
+     "actor",
+     false,
+     "loader",
+     "kneel"
+    ]
+   ],
+   "scatter": [
+    "military",
+    3
+   ]
+  },
+  "observation_post": {
+   "desc": "small observation post on high ground: sandbags, camo net, a map table, two men watching",
+   "anchor": "open",
+   "placement": "overwatch",
+   "hostile": true,
+   "items": [
+    [
+     "Land_BagFence_Round_F",
+     [
+      0,
+      1.6,
+      0
+     ],
+     180,
+     "static",
+     true,
+     "round sandbags",
+     ""
+    ],
+    [
+     "%NET",
+     [
+      0,
+      0.5,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "camo net",
+     ""
+    ],
+    [
+     "Land_CampingTable_small_F",
+     [
+      1.5,
+      -0.8,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "small table",
+     ""
+    ],
+    [
+     "Land_Map_F",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "top",
+     false,
+     "map",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      0,
+      0.6,
+      0
+     ],
+     0,
+     "actor",
+     true,
+     "observer with binoculars",
+     "watch"
+    ],
+    [
+     "%MAN",
+     [
+      -1.2,
+      -0.5,
+      0
+     ],
+     30,
+     "actor",
+     false,
+     "radio man",
+     "kneel"
+    ]
+   ],
+   "scatter": [
+    "camp",
+    3
+   ]
+  },
+  "command_post": {
+   "desc": "command post: a table with a laptop and maps, an officer briefing, men listening, a guard",
+   "anchor": "building",
+   "placement": "camp",
+   "hostile": true,
+   "items": [
+    [
+     "Land_CampingTable_F",
+     [
+      0,
+      1.5,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "camping table",
+     ""
+    ],
+    [
+     "Land_Laptop_unfolded_F",
+     [
+      -0.4,
+      0,
+      0
+     ],
+     180,
+     "top",
+     false,
+     "laptop",
+     ""
+    ],
+    [
+     "Land_Map_F",
+     [
+      0.4,
+      0,
+      0
+     ],
+     0,
+     "top",
+     false,
+     "map",
+     ""
+    ],
+    [
+     "Land_SatellitePhone_F",
+     [
+      0.1,
+      0.1,
+      0
+     ],
+     0,
+     "top",
+     false,
+     "satellite phone",
+     ""
+    ],
+    [
+     "%NET",
+     [
+      0,
+      1.5,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "camo net",
+     ""
+    ],
+    [
+     "Land_PortableLight_single_F",
+     [
+      1.8,
+      2.5,
+      0
+     ],
+     200,
+     "sim",
+     false,
+     "work lamp",
+     ""
+    ],
+    [
+     "%FLAG",
+     [
+      -3,
+      3,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "flag",
+     ""
+    ],
+    [
+     "%OFFICER",
+     [
+      0,
+      2.4,
+      0
+     ],
+     180,
+     "actor",
+     true,
+     "officer briefing at the table",
+     "briefing"
+    ],
+    [
+     "%MAN",
+     [
+      1.2,
+      0.2,
+      0
+     ],
+     20,
+     "actor",
+     false,
+     "soldier listening",
+     "listen"
+    ],
+    [
+     "%MAN",
+     [
+      -1.1,
+      0.3,
+      0
+     ],
+     340,
+     "actor",
+     false,
+     "soldier listening",
+     "listen"
+    ],
+    [
+     "%MAN",
+     [
+      4,
+      -2,
+      0
+     ],
+     180,
+     "actor",
+     false,
+     "guard",
+     "guard"
+    ]
+   ],
+   "scatter": [
+    "military",
+    6
+   ]
+  },
+  "camp": {
+   "desc": "hidden camp: tents, a campfire with men sitting around it, a sentry",
+   "anchor": "open",
+   "placement": "camp",
+   "hostile": true,
+   "items": [
+    [
+     "Land_TentA_F",
+     [
+      0,
+      4,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "tent",
+     ""
+    ],
+    [
+     "Land_TentA_F",
+     [
+      4,
+      4,
+      0
+     ],
+     10,
+     "static",
+     false,
+     "tent",
+     ""
+    ],
+    [
+     "Land_Campfire_F",
+     [
+      2,
+      0,
+      0
+     ],
+     0,
+     "lit",
+     true,
+     "campfire",
+     ""
+    ],
+    [
+     "Land_Sleeping_bag_F",
+     [
+      -1,
+      0,
+      0
+     ],
+     80,
+     "static",
+     false,
+     "sleeping bag",
+     ""
+    ],
+    [
+     "%BOX",
+     [
+      -3,
+      3,
+      0
+     ],
+     0,
+     "sim",
+     false,
+     "ammo crate",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      2,
+      -1.4,
+      0
+     ],
+     0,
+     "actor",
+     true,
+     "man by the fire",
+     "sit_ground"
+    ],
+    [
+     "%MAN",
+     [
+      3.3,
+      0.6,
+      0
+     ],
+     250,
+     "actor",
+     false,
+     "man by the fire",
+     "sit_ground"
+    ],
+    [
+     "%MAN",
+     [
+      7,
+      -4,
+      0
+     ],
+     180,
+     "actor",
+     true,
+     "sentry",
+     "guard"
+    ]
+   ],
+   "scatter": [
+    "camp",
+    6
+   ]
+  },
+  "supply_cache": {
+   "desc": "supply cache: crates and pallets under a camo net, one guard",
+   "anchor": "any",
+   "placement": "camp",
+   "hostile": true,
+   "items": [
+    [
+     "Land_Pallet_MilBoxes_F",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "pallet of military boxes",
+     ""
+    ],
+    [
+     "%BOX",
+     [
+      -2,
+      1,
+      0
+     ],
+     0,
+     "sim",
+     true,
+     "ammo crate",
+     ""
+    ],
+    [
+     "%BOX",
+     [
+      -2,
+      -1,
+      0
+     ],
+     15,
+     "sim",
+     false,
+     "ammo crate",
+     ""
+    ],
+    [
+     "Land_PaperBox_closed_F",
+     [
+      0,
+      2.5,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "paper boxes",
+     ""
+    ],
+    [
+     "%NET",
+     [
+      0,
+      1,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "camo net",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      3,
+      -2,
+      0
+     ],
+     180,
+     "actor",
+     true,
+     "guard",
+     "guard"
+    ]
+   ],
+   "scatter": [
+    "military",
+    4
+   ]
+  },
+  "field_helipad": {
+   "desc": "a real helipad on open ground: the pad, edge lights and a windsock (so pilots and players have an actual pad)",
+   "anchor": "open",
+   "placement": "lz",
+   "hostile": false,
+   "items": [
+    [
+     "Land_HelipadSquare_F",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "helipad",
+     ""
+    ],
+    [
+     "Land_Flush_Light_green_F",
+     [
+      7,
+      7,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "pad light",
+     ""
+    ],
+    [
+     "Land_Flush_Light_green_F",
+     [
+      -7,
+      7,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "pad light",
+     ""
+    ],
+    [
+     "Land_Flush_Light_green_F",
+     [
+      7,
+      -7,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "pad light",
+     ""
+    ],
+    [
+     "Land_Flush_Light_green_F",
+     [
+      -7,
+      -7,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "pad light",
+     ""
+    ],
+    [
+     "Windsock_01_F",
+     [
+      11,
+      0,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "windsock",
+     ""
+    ]
+   ],
+   "scatter": [
+    "military",
+    3
+   ]
+  },
+  "medical_point": {
+   "desc": "casualty collection point: stretchers, a medic treating a wounded man",
+   "anchor": "any",
+   "placement": "camp",
+   "hostile": false,
+   "items": [
+    [
+     "Land_Stretcher_01_F",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "stretcher",
+     ""
+    ],
+    [
+     "Land_IntravenStand_01_1bag_F",
+     [
+      0.8,
+      0.6,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "IV stand",
+     ""
+    ],
+    [
+     "Land_FirstAidKit_01_closed_F",
+     [
+      -0.8,
+      0.4,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "first aid kit",
+     ""
+    ],
+    [
+     "%MAN",
+     [
+      0,
+      0,
+      0
+     ],
+     0,
+     "actor",
+     true,
+     "wounded soldier",
+     "injured"
+    ],
+    [
+     "%MAN",
+     [
+      1,
+      -0.8,
+      0
+     ],
+     300,
+     "actor",
+     true,
+     "medic",
+     "medic"
+    ]
+   ],
+   "scatter": [
+    "military",
+    4
+   ]
+  },
+  "market_life": {
+   "desc": "street life for a town: a market table, people standing and sitting, chatting",
+   "anchor": "road",
+   "placement": "checkpoint",
+   "hostile": false,
+   "side": "civilian",
+   "items": [
+    [
+     "Land_Market_DED_Market_01_F",
+     [
+      6,
+      0,
+      0
+     ],
+     270,
+     "static",
+     false,
+     "market stall",
+     ""
+    ],
+    [
+     "Land_WoodenTable_small_F",
+     [
+      5.5,
+      3,
+      0
+     ],
+     0,
+     "static",
+     true,
+     "small table",
+     ""
+    ],
+    [
+     "Land_Basket_F",
+     [
+      5.2,
+      4,
+      0
+     ],
+     0,
+     "static",
+     false,
+     "basket",
+     ""
+    ],
+    [
+     "Land_ChairPlastic_F",
+     [
+      7,
+      4,
+      0
+     ],
+     200,
+     "static",
+     false,
+     "plastic chair",
+     ""
+    ],
+    [
+     "%CIV",
+     [
+      5,
+      1,
+      0
+     ],
+     90,
+     "actor",
+     true,
+     "stall keeper",
+     "civ_idle"
+    ],
+    [
+     "%CIV",
+     [
+      7,
+      4,
+      0
+     ],
+     200,
+     "actor",
+     false,
+     "old man on a chair",
+     "civ_sit_chair"
+    ],
+    [
+     "%CIV",
+     [
+      4,
+      -3,
+      0
+     ],
+     30,
+     "actor",
+     false,
+     "passer-by",
+     "civ_idle"
+    ]
+   ],
+   "scatter": [
+    "civil",
+    5
+   ]
   }
+ }
 }

@@ -11,8 +11,8 @@
   "object": null,
   "type": "attach_load"
  },
- "west": {
+ "load this portable cabinet into the idap truck": {
   "object": null,
-  "type": "other"
+  "type": "attach_load"
  }
 }

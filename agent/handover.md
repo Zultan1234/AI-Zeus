@@ -1,178 +1,275 @@
-# AI Zeus for Arma 3: handover (V1 to V012)
+# AI Zeus for Arma 3: handover (V1 to V013)
 
-As of 2026-11-03
+As of 2026-11-07. **Read this first** in any new session. It replaces the older handovers (`AI_Zeus_HANDOVER.md`,
+`Another text`, the V011/V012 `handover.md`). Playtest notes and build notes live in the Claude project "Ai_zeus"
+under `claude/`.
 
-## Overview
+---
 
-AI Zeus replaces the human Zeus in Arma 3 multiplayer. It got there in 14 versions: V1 to V012, plus the V009b DLL bridge. The current build is **Agent_V012** with the mission **AI_ZEUS_TEST_ALTIS_V012**, plus a no-RHS copy of that mission.
+## 1. What the project is
 
-A Python agent runs several DeepSeek roles: Director, HQ radio officer, Zeus in global chat, NPCs, task officers and the decoration officer. It reads the mission's `.rpt` log to see chat and events, and sends SQF commands back into the game.
+AI Zeus is an AI game master for Arma 3 multiplayer. It replaces the human "Zeus" player, the person who normally
+spawns enemies, runs missions and plays characters live.
 
-Rules kept throughout:
+- **Agent:** a Python program on the host's Windows PC, next to Arma.
+- **Arma → agent:** the mission writes chat, events and a heartbeat to Arma's `.rpt` log (`diag_log`). The agent tails
+  that log. Events are JSON lines tagged `AIZ5_EVT`, chunked when long.
+- **Agent → Arma:** the agent writes SQF. It reaches the game through a stateless DLL (`aizeus_x64.dll`) in the Arma 3
+  folder (`callExtension`), via the command folder `%LOCALAPPDATA%\AIZeus\bridge\`. The mission polls every 0.2 s.
+  Replies come back through `bridge.query(expr)`. The old `-filePatching` file bridge is the fallback.
+- **Brain:** DeepSeek roles (`deepseek-flash`):
+  - **Director:** plans, orders and escalations; thinking is on only here.
+  - **HQ:** the radio officer, Captain Lena Varga, callsign "Overlord".
+  - **Zeus:** global chat, texts like a human ("u", "wym").
+  - **NPCs:** answer on direct chat.
+  - Also: task officers, the mission designer, the decoration officer and the map drawer.
+- **Design rule:** use code first ($0) and call a model only where judgement is needed. Less is more. Zeus must feel like
+  a human player, not a spawner.
 
-- Every version gets a new agent folder and a matching mission folder.
-- The API key lives only in the agent's own `start_*.bat`. It never goes in other files or on GitHub.
-- Use light DeepSeek models (`deepseek-flash`) and keep it efficient: code first, model calls only where judgement is needed.
-- Less is more: Zeus should feel like a human player, not a spawner.
+## 2. The user and his rules (always follow)
 
-## Where everything is
+- The user is Mahdi, in Beirut (UTC+2), on Windows. His PC is "legion5". He plays with a friend, "amsid".
+- **Every version gets a new agent folder and a matching mission folder** (`Agent_V0NN` + `AI_ZEUS_TEST_ALTIS_V0NN`
+  + `..._NORHS_V0NN`). Old versions stay untouched.
+- **The API key lives only in the agent's own `start_*.bat`.** Never read it out, print it, copy it into other files,
+  logs, docs or GitHub. To make a new version's start bats, copy the old ones on the PC with `sed` (v012→v013); never
+  pass their content through the conversation. Check with `grep -rnoE "sk-[A-Za-z0-9]{16,}"` before packaging.
+- Use light DeepSeek models (`deepseek-flash`). The user wants to stay on DeepSeek.
+- Keep the prompt prefix stable (caching), use thinking only for new orders and escalations, and skip idle cycles.
+- **When the user says "just analyze / take notes / don't do anything", don't change code.** Write the notes to the
+  project (`claude/playtest_<version>_<date>.md`) and reply.
+- Only one agent runs at a time.
 
-| What | Path |
+## 3. Current state
+
+- **Latest build: V013** (built 3 Nov 2026), **not played yet.**
+  - Agent: `Agent_V013`.
+  - Missions: `AI_ZEUS_TEST_ALTIS_V013.Altis` (RHS) and `AI_ZEUS_TEST_ALTIS_NORHS_V013.Altis` (vanilla; only `mission.sqm`
+    differs).
+- **Tests:** 313 offline tests pass (4 skipped). The V013 mission scripts are sqflint-clean.
+- `config.json` `mission_dir` points at the RHS V013 mission. If the other mission is hosted, the agent notices from
+  the `AIZ12_MISSION` log line and switches folders by itself.
+- **Best playtest score so far:** 6/10, for V008.
+- **Bridge:** solid since V010. The host needs BattlEye **off**; other players can keep it on.
+- **Next step:** a V013 playtest (checklist in section 9). Then analyse the logs → notes → V014.
+
+## 4. Paths
+
+| What | Where |
 | --- | --- |
-| Current agent | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\Agent_V012` |
-| Mission (RHS) | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_V012.Altis` |
-| Mission (no RHS) | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_NORHS_V012.Altis` |
-| Older versions | `Agent_V5` to `Agent_V011` and their missions, kept untouched |
+| Agents root | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\` |
+| Current agent | `...\Agents\Agent_V013` (`zeus_v013.py`, `start_v013.bat`, `start_v013_background.bat`, `stop_v013.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
+| Missions | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\` |
+| Arma log | `%LOCALAPPDATA%\Arma 3\Arma3_x64_<date>.rpt` (`C:\Users\mahdi\AppData\Local\Arma 3`) |
 | DLL command folder | `%LOCALAPPDATA%\AIZeus\bridge\` |
-| Arma log | `%LOCALAPPDATA%\Arma 3\Arma3_x64_<date>.rpt` |
-| Agent logs | `Agent_V012\logs\console_<date>.log` |
-| Project notes | Claude project "Arma AI zeus": `so far 1-13`, the playtest notes, this summary |
+| Runtime files (per agent, not code) | `zeus_memory.json`, `zeus_tasks.json`, `comms_memory.json`, `zeus_trace.jsonl`, `world_v0NN.db`, `zeus_v0NN.db`, `wishlist.json`, `orders_inbox.txt`, `zeus.pid` |
+| Old GitHub-ready copy | `Agents\AI-Zeus-GitHub` (V007 era, no key) |
 
-## Version timeline
+## 5. How Claude has been working on it (workflow)
 
-Each version fixed what the last playtest showed. Newest first; dates are when each version was built (blank = before the dated notes).
+- **Reaching the PC:** the session is linked to the user's computer through the Claude desktop app. The device shell sees
+  connected folders under `$HOME/mnt/<name>`: `Agents`, `mpmissions`, `Arma 3` (the AppData log folder), `Agent_V011`,
+  and `AI_ZEUS_TEST_ALTIS_V011.Altis`.
+  - If the folders are missing, ask for access to them (`device_request_folder_access`).
+  - Deleting needs `device_request_delete_permission` (ask once per session).
+- **Working copy:**
+  - `/home/claude/w` in the cloud container is a git repo holding `Agent_V0NN` and `AI_ZEUS_TEST_ALTIS_V0NN.Altis`
+    (RHS only). The container is reclaimed when idle, so it may be gone in a new session.
+  - Before building, **compare hashes** of the PC copy against the container copy. The PC is the source of truth; the
+    user may have edited files.
+  - If the container copy is gone, stage the files from the PC (`device_stage_files`, max 50 per call), or tar them on
+    the PC into a connected folder and stage the tar.
+- **Building a new version:**
+  - Copy the folders, rename `zeus_v0NN.py` and the bats, and update `config.json`: `mission_dir`, `db_path`,
+    `world_db`, `start_bat`.
+  - Fix the test imports and mission names in `tests/`.
+  - Put new agent code in a `zeus<NN>/` package that subclasses or wraps older ones. Put new mission code in
+    `aizeus<NN>*.sqf`, loaded last from `init.sqf` by `aizeus<NN>_init.sqf`.
+- **Delivery to the PC:**
+  1. In the container, `tar -czf /mnt/user-data/outputs/x.tgz` the clean folder (no `__pycache__`, `.db`, logs or
+     runtime JSON).
+  2. `device_commit_files` it into a connected folder.
+  3. On the PC, `mkdir` + `tar -xzf`, create the start bats with `sed` from the previous version's, and copy the NORHS
+     `mission.sqm` from the previous NORHS mission.
+  4. Remove the temporary tars, then verify the md5s of a few files.
+- **Tests:** `cd Agent_V0NN && python -m pytest -q tests`. Each version adds `tests/test_v0NN.py`, which reuses the
+  previous version's harness (`H12` / `H13`, fake mission handler, `SENT` list of SQF sent).
+- **SQF lint:** `bash /home/claude/tools/lint.sh file.sqf` wraps `sqflint`, filters noise, and reports "LINT CRASH" if
+  sqflint itself dies.
+  - sqflint doesn't know newer commands. They were added to
+    `/usr/local/lib/python3.13/site-packages/sqf/database.py`: `addonfiles`, `alladdonsinfo` (as `NullExpression`) and
+    `getmodelinfo`. Earlier sessions also added others (e.g. `checkAIFeature`, `getMissionPath`, `diag_tickTime`).
+  - The container resets, so re-add them and recreate `lint.sh` when needed. Test that a deliberate syntax error is
+    caught.
+- **Logs from a playtest:**
+  - The agent console log is in `Agent_V0NN\logs\`. The `.rpt` is in the `Arma 3` folder.
+  - Read them on the PC with grep/sed through the device shell; the files are large.
+
+## 6. Architecture
+
+```
+Arma 3 mission (server)                      Python agent (zeus_v013.py)
+-----------------------                      ----------------------------
+Chat + events (journal, puppet, play,  --.rpt-->  Code first ($0): quick requests (Shortcut13), action rulebook,
+  transport, life...) -> .rpt log                  commander plays, twist deck, town life, decoration auto-dress,
+                                                   truth gate + promise check, verifier
+Command importer (DLL, 0.2 s)          <--DLL---  Chat agent: HQ (radio), Zeus (global), NPCs (direct)
+Eyes: sitreps every 8 s, combat journal            Director: orders, operations (designer + PhaseRunner), escalations
+Puppet controller loop (1 s)                       Task officers -> verifier checks the game
+Commander loop (1.5 s), dig-in loop (6 s)          Decoration officer, map drawer
+Sets on clear ground, scatter                      Registry (SQLite): entities, characters, events
+Town life manager (8 s)                            Memory (clean start), TopicGuard, trace / cost
+```
+
+### Code map (agent)
+
+| Module | What |
+| --- | --- |
+| `zeus_v013.py` | Tool schemas `T`, `ToolsBase`, `run_llm` (the model loop; returns `{text, spoke, used}`), Director, ChatAgent, dispatch of mission events, `build()` + `wire_v0NN()`, `run_app`, console. Final class: `class Tools(Tools13, Tools12, ToolsBase)` (MRO matters: newest mixin first). `DIRECTOR_SYS` is `.format()`ed, so **braces in it must be doubled** `{{ }}`. |
+| `zeus5/` | Runtime: Bridge, RptTail, WorldState (`players()`, `places`, `resolve`, `base`), Memory, Trace, config; skill DSL (`dsl.sqf_value/sqf_str`). |
+| `zeus6/` | Task board, verifier (criteria types incl. `group_cleared`, `transport_stage` + location), governor, task officers, designer (`validate_plan`, `PhaseRunner`), persona. |
+| `zeus8/` | Model router, registry (`entities`, `characters`, `events`; `lookup`, `add_character`), comms context, voices. |
+| `zeus9/` | Buildings, hostages (`hostage_situation`), intel, hold actions, compositions, ambience officer (cleanup), cost rules / wishlist. |
+| `zeus10/` | DLL delivery, action rulebook/desk, shortcut (quick path), tactics officer (off), skills. |
+| `zeus11/` | Presets (`presets.json`), decoration v3, map drawer (`MUST_KINDS` always drawn), enemy-number blur, culture guard, attach, location tools. |
+| `zeus12/` | Eyes (sitreps, journal, TruthGate), tools12 (`place_for`, `build_set`, `pose`, `puppet`, `group_play`, name injection via thread-local `_q`), `sets.json` (12 sets), commander, twist deck, ops (op types + content check), memory12, decor12. |
+| `zeus13/` | V013: `quick.py` (Shortcut13), `twists13.py` (travel twists), `life.py` (TownLife), `truth13.py` (TruthGate13 + PromiseGuard), `tools13.py` (Tools13 mixin), `commander13.py`, `decor13.py`, `ops13.py` (DESIGNER_V13, validate_plan13, PhaseRunner13). |
+
+### Code map (mission)
+
+- `aizeus_*` (V2 legacy), `aizeus3_*` (runtime/telemetry), `aizeus4` (chat), `aizeus5_*` (importer, effects, forces,
+  context).
+- `aizeus6`–`aizeus11.sqf`: one per version.
+- V012:
+  - `aizeus12.sqf`: puppets, poses, buildSet, overrides.
+  - `aizeus12_eyes.sqf`: journal, sitreps, scanArea, placeFor.
+  - `aizeus12_cmd.sqf`: plays, known, groupsBrief.
+- V013:
+  - `aizeus13.sqf`: clear ground, buildSet wrapper, scatter, teleport/nearbyHelp overrides, vehState, travel/aheadRoad,
+    stranded car/herd/wreck/flat tyre, cover/takeCover/dig-in, playTick override.
+  - `aizeus13_life.sqf`: town life and sounds.
+- `init.sqf` loads everything in order; `aizeus12_init.sqf` and then `aizeus13_init.sqf` are last.
+  `initPlayerLocal.sqf` hooks chat.
+- `sounds/README.txt` lists the optional `.ogg` files (prayer call, bells, and the V013 town sounds).
+
+### Chat routing in game
+
+- Side or group chat goes to HQ; global chat goes to Zeus; direct chat goes to the nearest person (enemy soldiers can
+  answer).
+- `*action*` is ruled by code when it is physical.
+- `@zeus <order>` goes to the Director, which can't bypass the rulebook.
+- Quick requests (a car, a crate, a medic, "bring my heli", "clear the map") go through code in about a second.
+  **During an operation, away from HQ, they are restricted** (V013).
+- Console orders and the admins in `config.json` are **god mode**: carried out literally and allowed to repeat.
+
+### Console commands
+
+`/status /orders /op /tasks /plan /features /skills /auto /wishlist /ambience /eyes /journal /plays /twists [off|low|normal|high] /life [town level mood] /quick /trace /quit`
+
+### Config sections (config.json)
+
+- **Core:** `models` (default `deepseek-flash`; director thinking on), `features` (all on except `tactics`), `admins`,
+  `governor`, `limits`, `ambience`, `map_draw`, `map_culture` (Altis = Greek Orthodox).
+- **V012:** `eyes`, `placement` (`hq_exclusion_m` **600** since V013), `commander`, `twists` (+ `travel_gap_min`,
+  `travel_min_s`, `flat_tire`), `puppet`.
+- **V013:** `quick` (in-op rules per request kind), `life` (`default_level` low, `auto_radius_m` 2500).
+- **Cost rules:** above $0.02 per order the Director is told "OVER BUDGET"; above $0.045 the order is dropped to
+  `wishlist.json`.
+- **Price (deepseek-flash):** $0.30 / M input, $0.006 / M cached input, $1.20 / M output. Playtests cost about
+  $0.20–0.25 per hour.
+
+## 7. Version history
 
 | Built | Version | What changed | Why |
 | --- | --- | --- | --- |
-| 3 Nov 2026 | **V012** | Eyes (sitreps, combat journal, map knowledge, placement by code, truth check), puppet controller for civilians/hostages, commander plays for enemy groups, sets with people and poses, named people, structured ops + content check, twist deck, clean memory, helicopters that really land | The V011 playtest: invented enemies, empty vehicles as enemies, AA next to HQ, empty checkpoint, "Yannis" was Petros, intel in the street, hovering helicopter called landed, building search broken, Arma crash |
-| 29 Oct 2026 | **V011** | Location knowledge (find_spot, move_vehicle, "bring my heli here"), decoration v3 presets, map drawing, attach anything, no exact enemy numbers, Greek civilians on Altis, surrender by talking | The V010 playtest: helicopter moved far away, decoration never ran, "Ya Allah" on Altis, HQ gave exact counts |
-| 27 Oct 2026 | **V010** | Stateless DLL in the game folder (4 delivery channels, no mod), chat from every player, rescue flow, action rulebook, checked shortcut, tactics officer (LAMBS), decoration v2, 14 prebuilt skills | Fix alt-tab for good; consistent actions; fast simple requests; smarter enemies |
-| 25 Oct 2026 | **V009b** | First @AIZeus DLL bridge, file bridge kept as fallback, diagnostics | Replies only arrived after alt-tab |
-| ~23 Oct 2026 | **V009** | Buildings first, ambience officer, hostages / intel / hold actions, default tool library, cost rules, wishlist, thinking only when needed, background mode | V008: weak locations and immersion, skill builder failures |
-| after 18 Oct 2026 | **V008** | SQLite world registry, general tools (spawn anything, properties, teleport, smite), god mode, model router, comms batching and compression, Zeus that texts like a human | V007: hallucinated places, callouts |
-| | **V007** | Duplicate guard, nearby help, en-route encounters, map markers, quiet radio, any AI answers on direct chat | V006: duplicate medic, overloading |
-| | **V006** | Task board, code verifier, task officers, pacing governor, mission designer, human HQ persona | V5: comms didn't reach the Director, empty promises |
-| | **V5** | Fast EachFrame importer, roles (HQ, Zeus, NPC, game master), D&D-style actions | Speed and roles |
-| | **V1-V4** | Basic Zeus, file bridge, skills DSL, chat | First working loop (V1 on Claude, V2 onward on DeepSeek) |
+| 3 Nov 2026 | **V013** | Sets on clear ground + scattered props; town life (walkers, market, cafe, beggar, mechanic, workers, police, parked cars, animals, sounds, panic, casualties remembered); twists on the way; quick requests limited mid-op; promise check; negation-aware truth gate; one story person; set pieces only as sets; hostages only via hostage_situation; civilian spawns with names; vehicle state in lookup; text-only chat replies delivered; enemies use cover (dig-in, bound cover-to-cover); teleport moves people; no civilian medics; clean-up keeps story dressing; god-mode repeats; objectives always marked; `group_cleared`; ride checked at dropoff; HQ exclusion 600 m; armed little bird | Both V012 playtests + user wishes |
+| 3 Nov 2026 | **V012** | Eyes (sitreps, combat journal, map knowledge, place_for, truth gate), puppet controller, commander plays, sets with posed people / manned guns, named people at spawn, op types + arc + content check, twist deck, clean memory, helicopters really land, field helipads | V011 playtest |
+| 29 Oct 2026 | **V011** | Location tools, decoration v3 presets, map drawing, attach anything, fuzzy enemy counts, Greek culture, surrender by talking, no-RHS mission | V010 playtest |
+| 27 Oct 2026 | **V010** | Stateless DLL (no mod), chat from every player, rescue flow, action rulebook, shortcut, tactics officer (LAMBS), 14 skills | Alt-tab fix, consistency, speed |
+| 25 Oct 2026 | **V009b** | First DLL bridge | Replies only after alt-tab |
+| ~23 Oct 2026 | **V009** | Buildings, ambience officer, hostages/intel/hold actions, cost rules, wishlist, background mode | V008 |
+| after 18 Oct | **V008** | SQLite registry, general tools, god mode, model router, comms batching | V007 |
+| | **V007** | Duplicate guard, nearby help, encounters, markers, quiet radio | V006 |
+| | **V006** | Task board, verifier, officers, governor, designer, HQ persona | V5 |
+| | **V5** | Fast importer, roles | Speed |
+| | **V1–V4** | Basic Zeus, file bridge, skills DSL, chat (V1 Claude, then DeepSeek) | First loop |
 
-## Playtests and what they led to
+## 8. Playtests (notes in the project under `claude/`)
 
-The best score so far is 6/10, for V008. The V010 playtest proved the delivery fix works; the V011 playtest produced the V012 list.
-
-| Playtest | Result | Main problems | Led to |
+| Playtest | Worked | Problems | Led to |
 | --- | --- | --- | --- |
-| V011 (2 Nov, 74 min, 2 players, $0.24, RHS) | DLL bridge solid; Telos assault, intel chain, diversion, liaison rescue worked | Building search broken (script error); invented enemies; empty vehicles as enemies; AA next to HQ; checkpoint with nothing; "Yannis" was Petros; civilian never walked; intel in the street; hovering helicopter called landed; designer cut off; Arma crash (tbb4malloc) | V012 |
-| V010 (28 Oct, 85 min, 2 players, $0.25) | No alt-tab problem; chat from both players arrived | allowGetIn crash (civilians never boarded); hostage op built from plain civilians + a laptop prop; "Telos is clear" before anyone went; 18 min to move one helicopter; requests on global chat missed the shortcut; enemy replies failed; respawn treated as dead; non-admin bypassed the rulebook; "Ya Allah" on Altis; exact enemy counts | V011 fixes + new features |
-| V009b | DLL blocked with BattlEye on; heartbeat died with it off | Alt-tab still needed | V010 stateless DLL in the game folder |
-| V008 | **6/10** | Good enemy layout; weak locations and immersion; skill builder failures | V009 buildings, ambience, default tools |
-| V007 | Callouts reached HQ | Hallucinated places | V008 registry |
-| V006 | 5/10 | Duplicate medic, overloading | V007 duplicate guard, quiet radio |
-| V5 | - | Comms didn't talk to the Director; empty promises | V006 task board + verifier |
+| V012 #2 (3 Nov, 45 min, RHS): `playtest_V012_2026-11-03b.md` | No crash; puppets followed/boarded; heli landed; field helipad; journal; bearings; Zeus good under trolling / prompt injection | Captive camp built inside a ruined house; captives promised but never made; roadblock = squad in Gravia; 1200 m HQ rule starved the op; "mortar pit" = 2 riflemen; enemies in the open; truth gate false alarms (C14); wrong BDA; two hostages (Angelos/Dimitris); teleport moved the Ghost Hawk; hostage as medic; clean-up removed the camp; dup guard blocked god-mode bolts | V013 |
+| V012 #1 (3 Nov, 20 min, RHS): `playtest_V012_2026-11-03.md` | Eyes passed the players' test; journal detailed | Text answers never sent; shortcut 2nd helicopter; touch-and-go landing; wrong direction; tasks verified by wrong ride; cleared group = failure; empty briefing promises; made-up "window"; Arma crash in xaudio2_9 (probably not our code) | V013 |
+| V011 (2 Nov, 74 min): `playtest_V011_2026-11-02.md` | DLL solid; assault, intel chain, rescue | Building search error; invented enemies; empty vehicles as enemies; AA by HQ; empty checkpoint; Yannis/Petros; intel in the street; hover called landed; crash (tbb4malloc) | V012 |
+| V010 (28 Oct, 85 min) | No alt-tab problem | allowGetIn crash; plain-civilian hostage op; premature "clear"; slow heli move | V011 |
+| V008 | **6/10** | Weak locations/immersion | V009 |
+| V006 | 5/10 | Duplicate medic, overloading | V007 |
 
-The friend's v9.1 build was also analysed (why it is fast). Its shortcut and per-player limits went into V010, but every shortcut request still passes code checks.
+**Known harmless noise:**
+- The RHS "HitEngine" script error comes from an RHS model, not our code.
+- About 50 "not found" warnings appear at start.
 
-## How the final version works
+## 9. Check first in the V013 playtest
 
-The mission writes chat and events to its log; the agent reads it and sends SQF back through the DLL in the game folder. Code answers most things for free, and the DeepSeek roles step in only for conversation, planning and judgement.
+- [ ] Console: `mission: V013 loaded`; no script errors from `aizeus13*.sqf`. The `.rpt` has
+  `V013 town sounds found (kind:files) ...`.
+- [ ] A camp / checkpoint is never inside a building ("moved N m to clear ground" in the log); props are spread around
+  it, not one heap.
+- [ ] A town near the players has people, cars and a market at normal level; they run when shooting starts; `/life`
+  shows it; frame rate is OK in a busy town.
+- [ ] A 1–2 minute drive during an op brings one twist on the road ahead, out of sight, not in their face.
+- [ ] "Give me a car" mid-op far from HQ gets refused in character; at HQ it works; ammo comes as a delayed drop.
+- [ ] HQ never mentions captives / mortars / contacts that don't exist (log: `promise check`).
+- [ ] Aware enemies take cover instead of standing in the open (play events `dig_in` / `take_cover`).
+- [ ] Damage reports match reality; one person per name; teleport of a person doesn't move vehicles.
 
-```
-Arma 3 mission (server)                      Python agent (zeus_v011.py)
------------------------                      ----------------------------
-Chat and game events     -- reads the log -->  Code first ($0)
-  written to the .rpt log                        shortcut, action rulebook, tactics officer
-                                                 auto-dressing, enemy-number and culture guard
-                                               Chat agent
-                                                 HQ on the radio, Zeus in global chat, NPCs nearby
-Command importer         <-- via the DLL ----  Director
-  runs agent commands,                           orders, operations and escalations
-  polled every 0.2 s                           Task officers and verifier
-                                                 plan where, act, then code measures it in game
-V011 mission scripts                           Decoration officer and map drawer
-  spots, presets, map,                           presets with keep, remove or add; briefing markers
-  attach, surrender check                      World registry (SQLite)
-                                                 who and what exists, characters, events
-```
+## 10. Open risks / not verified in Arma
 
-A request goes to the code-first layer first; only what it can't rule reaches the chat agent, the Director or a task officer, and the verifier then checks the result in the game.
+- **Classes:** police uniforms and cars need Apex; without them police look like civilians. Prop and goods class lists
+  are filtered with `isClass` at runtime, so missing ones are skipped silently.
+- **Sounds:** vanilla sound files are found by keyword through `addonFiles`; it's unknown what they match. Adding
+  `.ogg` files to the mission's `sounds\` (see its README) is the reliable path.
+- **Performance:** the clear-ground search in dense towns (it pre-filters blockers per candidate), and town life
+  spawning in a busy town.
+- **Dig-in:** it applies to any idle hostile group that becomes aware (knowsAbout ≥ 0.7, COMBAT, or a player within
+  250 m), and frees posed guards when it triggers.
+- **Promise check false positives:** if HQ keeps getting refused for something real, the claim's keywords in
+  `zeus13/truth13.py` `CLAIMS` need to match the registry description.
+- **Quick-request in-op detection:** an op counts as running when `memory.operation` is set or the task board has an
+  active task. "At HQ" means within 600 m of `state.base`.
 
-### Key code
+## 11. SQF and code pitfalls learned (save time)
 
-- `zeus_v011.py`: tools, model loop, Director, chat agent, dispatch, app.
-- `zeus5/`: runtime (bridge, log reader, world state, config), skill DSL and library.
-- `zeus6/`: task board, verifier, governor, task officers, mission designer, persona.
-- `zeus8/`: model router, registry, comms context, voices.
-- `zeus9/`: buildings, hostages, intel, compositions, ambience officer, cost rules.
-- `zeus10/`: DLL delivery, action rulebook and desk, checked shortcut, tactics officer, 14 skills.
-- `zeus11/`: presets (`presets.json`), decoration officer, map drawer, enemy-number blur, culture guard, attach rules, V011 tools.
-- `zeus12/`: eyes (sitreps, journal, truth check), tools12 (place_for, build_set, pose, puppet, group_play + fixes), sets (`sets.json`), commander, twists, ops, memory12, decor12.
-- Mission: `aizeus*.sqf` by version; `aizeus11.sqf` holds the V011 functions, `aizeus12*.sqf` the V012 ones; `init.sqf` loads them in order.
+- **`forEach [..] select {..}`** parses as `(forEach ..) select ..`. Always parenthesise: `forEach ([..] select {..})`.
+- **`_forEachIndex`** doesn't exist inside `select {}` / `apply {}`. Use a `forEach` with an `if`.
+- **`exitWith`** inside nested `if ... then {}` blocks in a loop: avoid it; restructure with `if`.
+- **`params` on `call`** unpacks array arguments. Pass `[[...]]` when a function takes one array.
+- **Keys:** `AIZ5_fnc_obj` returns a **Group** for `P` keys and units for `N` keys. An empty vehicle's `side` is
+  sideUnknown. `side unit` turns ENEMY after team-kills, so use the group side / `AIZ12_fnc_sideOfPlayer`.
+- **`DIRECTOR_SYS` is `.format()`ed:** literal braces must be `{{ }}` (a V013 test checks this).
+- **Overriding a mission function:** save the old one (`AIZ13_fnc_xV12 = AIZ12_fnc_x;`), then redefine. Loops that
+  call functions by name pick up the override.
+- **Passing extra SQF arguments from a Python mixin:** use a thread-local flag and a regex on the expression in `_q`
+  (see `Tools13._q` for `buildSet`, `Tools12._q` for names).
+- **Device shell:**
+  - `tar` on OneDrive files can fail with "file changed"; copy instead.
+  - Without delete permission, `mv` and `rm` fail in connected folders.
 
-## What's in V011
+## 12. Ideas noted, not built
 
-V011 is V010 plus the playtest fixes and six new features. 244 offline tests pass; it has not been played in Arma yet.
+- Persistent player profiles and reputation (play style, skill, history).
+- Speech-to-text.
+- More tools from `wishlist.json` after each playtest.
+- Reverting town moods after an operation ends.
+- Market buyers walking between stalls.
 
-| Feature | What it does | Decided by |
-| --- | --- | --- |
-| Location knowledge | Puts a vehicle in front of a player, by a road, on a free helipad, at the airfield, parked by a building, on open ground, or back where it was. Spots more than 1.6 km away are refused. | Code (SQF spot finder) |
-| Decoration v3 | 27 preset compositions in `zeus11/presets.json`. The officer keeps a preset, or removes optional items / adds up to 3 props. Hostage sites, garrisons, defended spots and objectives are dressed automatically, with guards animated. | LLM for an ambience call; code for auto-dressing ($0) |
-| Map drawing | Up to 6 markers, 80 m apart, fixed colours, no numbers. Suspected enemy areas only after intel, broad and offset. Removed when the task or operation ends, the target moves, or a player says "clear the map". | One small LLM call + code rules |
-| No exact enemy counts | "6 enemies" becomes "a group of enemies" in every radio, Zeus and NPC line. Agents see only enemies the players know about. | Code |
-| Greek civilians | Altis, Stratis and Malden locals are Greek Orthodox; phrases like "Ya Allah" are rewritten. | Prompt + code |
-| Attach anything | Any object or vehicle, upside down or sideways, on top, behind, or under a helicopter. Weight decides who can: 1 person up to 150 kg, 2 up to 400 kg, 4 or a truck up to 1.5 t, a repair truck or helicopter up to 12 t. | Code |
-| Surrender by talking | An enemy group gives up when it is half dead or outnumbered and under pressure. | Code |
+## 13. Project docs (Claude project "Ai_zeus")
 
-Playtest fixes: civilians board vehicles again, script errors are no longer reported as "paused", hostages and intel must use the real tools, set-up tasks aren't called cleared, enemy soldiers can answer and don't hear HQ's radio, respawns are noticed, long lines are trimmed, the rulebook can't be bypassed with `@zeus`, startup warnings are one line, and the shortcut now covers global chat.
-
-**No-RHS mission.** `AI_ZEUS_TEST_ALTIS_NORHS_V011.Altis` holds all the V011 scripts with your own vanilla `mission.sqm` (4 players, Zeus module, a shelter). Nothing in the agent or scripts needs RHS. `config.json` now points `mission_dir` at it; change it back to `AI_ZEUS_TEST_ALTIS_V011.Altis` for the RHS mission.
-
-New config switches (all on by default): `fuzzy_enemy_info`, `map_draw`, `location_tools`, `surrender_talk`, `auto_decorate`.
-
-## What's in V012 (built 3 Nov 2026, not played yet)
-
-Built from the V011 playtest of 2 Nov (`claude/playtest_V011_2026-11-02.md` in the Claude project) and the V012
-proposals. New code: `zeus12/` (agent) and `aizeus12.sqf`, `aizeus12_eyes.sqf`, `aizeus12_cmd.sqf` (mission).
-
-| Part | What it does | Decided by |
-| --- | --- | --- |
-| Eyes | Sitreps per player every 8 s (place, building, vehicle seat, looks at, who sees whom, health/ammo, activity, parked vs crewed vehicles); combat journal (weapon, range, headshot, aware); map survey; `place_for` spots with reports | Code (SQF) |
-| Truth check | No invented enemies, no "wheels down" while hovering, no "team down" while alive; danger hints only with a real unseen enemy within 150 m | Code |
-| Puppet controller | Civilians / hostages / prisoners: follow, lead, goto, board, hands up, captive... clean transitions; movement confirmed before an NPC may promise it | Code (SQF loop) |
-| Commander | Enemy groups near players: bound, flank, ambush, hunt, fall back, sniper relocate, clear building - from what they know | Code |
-| Sets | 12 compositions with posed people and manned guns (`zeus12/sets.json`), placed on roads / ridges / cover; `pose` tool; decoration officer adds people | Code + LLM for decoration |
-| Structure | Op types + arc, short designer answer, content check, twist deck (~1 per 15 min) | LLM for the design, code for the rest |
-| Fixes | Building search (aizeus9 l.34), group keys for people (aizeus5_effects l.59), names at spawn, one transport per pickup, intel on tables, HQ exclusion 1200 m, clean memory, newest-message answers, legacy importer off, mission folder auto-check | Code |
-
-New config sections: `eyes`, `placement`, `commander`, `twists`, `puppet`; features `eyes`, `truth_gate`,
-`puppet_gate`, `commander` (on), `tactics` (off - the commander replaces it).
-
-Check first in the V012 playtest:
-- [ ] `mission: V012 loaded` appears; no script errors from aizeus12*.sqf
-- [ ] /eyes shows sensible sitreps; empty vehicles listed as parked
-- [ ] A civilian told to lead/follow really walks; a freed hostage follows and boards
-- [ ] A checkpoint set stands across the road, guards posed, the MG manned
-- [ ] A helicopter transport lands and stays down while you board; HQ waits for touchdown
-- [ ] The commander's plays (`/plays`) look fair - flanks and ambushes, not wall-hacks
-- [ ] Twists come rarely and fit (`/twists`)
-- [ ] Arma stays stable (the V011 crash was in tbb4malloc; the 10,000-warning spam is gone now)
-
-## How to run it
-
-1. In the Arma 3 Launcher: untick the old @AIZeus mod, turn **BattlEye off** (host only; other players can keep it on), keep `-filePatching`, and close Arma.
-2. Run `Agent_V012\start_v012.bat` first. It copies the DLL into the Arma 3 folder and links the command folder.
-3. Start Arma and host `AI_ZEUS_TEST_ALTIS_V012` or `AI_ZEUS_TEST_ALTIS_NORHS_V012` (match `mission_dir` in `config.json`).
-4. The console should say `bridge: orders now arrive via the aizeus DLL`.
-
-In game:
-
-- Side or group chat goes to HQ, global chat goes to Zeus, and direct chat goes to the nearest person.
-- `*action*` is ruled by code when it is physical.
-- `@zeus <order>` sends an order to the Director.
-- Simple requests (a car, a crate, a medic, "bring my heli here", "clear the map") are answered by code in about a second.
-
-Run only one agent at a time; `run_tests.bat` runs the offline tests.
-
-## Open risks and what to test next
-
-The V011 mission scripts are lint-checked and tested offline, but have never run in Arma. Check these first in the next playtest:
-
-- [ ] Attach offsets on odd models, and upside-down vehicles on truck beds
-- [ ] Helipad and airfield spots found on Altis (helipad objects, secondary airports)
-- [ ] Auto-dressing next to garrisons doesn't block doors
-- [ ] The map drawer picks good points and clears them on time
-- [ ] Enemy soldiers answer on direct chat; a surrender call works
-- [ ] Civilians and freed hostages board vehicles
-- [ ] No-RHS mission: with no vehicles at base, transports spawn a helicopter instead
-
-After a playtest, collect the console log from `Agent_V012\logs` (and the `.rpt` if possible) for review.
-
-Ideas noted but not built yet: persistent player profiles and reputation (play style, skill, what they did before), speech-to-text, and more tools from `wishlist.json` after each playtest.
+| Doc | Content |
+| --- | --- |
+| `claude/project_context.md` | Older summary (as of V011). This handover supersedes it. |
+| `claude/V012_proposals.md` | The V012 design proposals (eyes, direct control, ops, twists...). |
+| `claude/V012_build.md`, `claude/V013_build.md` | What each build contains and what to check. |
+| `claude/playtest_V011_2026-11-02.md`, `claude/playtest_V012_2026-11-03.md`, `claude/playtest_V012_2026-11-03b.md` | Playtest analyses. |
+| `handover.md` | This file (project copy). |
+| `AI_Zeus_HANDOVER.md`, `Another text` | Old V009b handover (duplicates of each other); superseded. |

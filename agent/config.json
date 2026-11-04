@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V012.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V013.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v012.db",
+  "db_path": "zeus_v013.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -79,7 +79,9 @@
     "eyes": true,
     "truth_gate": true,
     "puppet_gate": true,
-    "commander": true
+    "commander": true,
+    "promise_guard": true,
+    "town_life": true
   },
   "governor": {
     "max_active_tasks": 3,
@@ -121,12 +123,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v012.db",
+  "world_db": "world_v013.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v012.bat",
+  "start_bat": "start_v013.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -209,8 +211,8 @@
     "danger_hint_gap_s": 600
   },
   "placement": {
-    "_help": "hq_exclusion_m = enemy forces / sets stay this far from HQ unless the order is an attack on the base",
-    "hq_exclusion_m": 1200
+    "_help": "hq_exclusion_m = enemy forces / sets stay this far from HQ unless the order is an attack on the base (V012 used 1200 m: an op near Gravia, 1 km from HQ, could not place anything)",
+    "hq_exclusion_m": 600
   },
   "commander": {
     "_help": "enemy groups near the players get plays (bound, flank, ambush, hunt, fall back, sniper relocate, clear building). difficulty 0..1 = how often the clever play is chosen. tactics (V010 officer) runs only if the commander is off.",
@@ -221,12 +223,45 @@
     "range_m": 1500
   },
   "twists": {
-    "_help": "level off | low (every ~25 min) | normal (~15) | high (~9). Only in the field / during an operation; /twists <level> in the console.",
+    "_help": "level off | low (every ~25 min) | normal (~15) | high (~9). Only in the field / during an operation; /twists <level> in the console. V013: twists ON THE WAY - while players drive / fly, at most one per trip, at least travel_gap_min after the last twist; flat_tire false = never their own car.",
     "level": "normal",
-    "first_after_min": 8
+    "first_after_min": 8,
+    "travel_gap_min": 7,
+    "travel_min_s": 45,
+    "flat_tire": true
   },
   "puppet": {
     "_help": "confirm_s = how long the agent waits to see a civilian really move before he may say so",
     "confirm_s": 2.5
+  },
+  "quick": {
+    "_help": "V013 quick requests (HQ's fast path). Before an operation / at HQ (base_radius_m): as before. During an operation away from HQ: in_op rules per request kind (deny | near | director | drop | allow), at most max_per_op for the team, team_gap_s between them; ammo comes as a delayed supply drop (drop_delay_s, drop_every_s). Admins / god mode skip it.",
+    "base_radius_m": 600,
+    "max_per_op": 3,
+    "team_gap_s": 240,
+    "drop_delay_s": [
+      150,
+      270
+    ],
+    "drop_every_s": 1200,
+    "bring_near_m": 300,
+    "in_op": {
+      "vehicle": "deny",
+      "soldiers": "deny",
+      "transport": "director",
+      "bring_vehicle": "near",
+      "crate": "drop",
+      "resupply": "drop",
+      "medic": "allow",
+      "engineers": "allow",
+      "clear_map": "allow"
+    }
+  },
+  "life": {
+    "_help": "V013 town life: towns within auto_radius_m of a player live at default_level (none | low | normal | busy) unless the operation / town_life says otherwise. The mission builds a town only while a player is within ~1.1 km.",
+    "enabled": true,
+    "default_level": "low",
+    "auto_radius_m": 2500,
+    "every_s": 45
   }
 }

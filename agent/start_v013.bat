@@ -1,5 +1,5 @@
 @echo off
-title AI Zeus V012
+title AI Zeus V013
 cd /d "%~dp0"
 rem ==== API keys: kept ONLY in this file. Leave a line as it is if you do not use that service. ====
 rem Main key (DeepSeek) - required
@@ -13,5 +13,5 @@ set "CODER_PROVIDER=anthropic"
 set "CODER_MODEL="
 echo Start this BEFORE Arma: it installs the aizeus DLL in the Arma 3 folder. BattlEye OFF, old @AIZeus mod unticked.
 rem ==== start (above-normal priority so Windows does not slow the agent while Arma has focus) ====
-start "" /b /wait /abovenormal python zeus_v012.py %*
+start "" /b /wait /abovenormal python zeus_v013.py %*
 pause

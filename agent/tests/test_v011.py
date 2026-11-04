@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v012 as z  # noqa: E402
+import zeus_v013 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus10.shortcut import parse  # noqa: E402
 from zeus11 import attach as A  # noqa: E402
@@ -26,7 +26,7 @@ z.cprint = lambda *a, **k: None
 SENT11 = []
 MISSION = ROOT.parent / "mission"
 if not MISSION.exists():
-    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V012.Altis"
+    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V013.Altis"
 
 FACTS = {"ok": True, "player": "mahdi", "players": [{"name": "mahdi", "dist": 0}, {"name": "Sami", "dist": 3}],
          "vehicles": [{"key": "V20", "name": "HEMTT Transport", "kind": "truck", "dist": 6, "mass": 9000, "repair": False, "mine": False},
@@ -230,16 +230,17 @@ class TestDecoration(unittest.TestCase):
 class TestMapDraw(unittest.TestCase):
     def test_layout_rules(self):
         items = [{"kind": "objective", "pos": [1000, 1000], "text": "Objective"},
-                 {"kind": "lz", "pos": [1030, 1000], "text": "LZ"},               # too close
+                 {"kind": "lz", "pos": [1030, 1000], "text": "LZ"},               # V013: objectives / LZ are always drawn
+                 {"kind": "friendly", "pos": [1040, 1010], "text": "Friendly"},   # too close
                  {"kind": "suspected_enemy", "pos": [1500, 1500], "text": "6 enemies"},
                  {"kind": "rally", "pos": [2000, 1000], "text": "Rally point alpha bravo"},
                  {"kind": "bogus", "pos": [3000, 3000]}]
         specs, notes = mapdraw.layout(items, intel_known=False, owner="op")
         kinds = [s["kind"] for s in specs]
-        self.assertEqual(kinds, ["objective", "rally"])
+        self.assertEqual(kinds, ["objective", "lz", "rally"])
         self.assertTrue(any("no intel" in n for n in notes))
         self.assertTrue(any("too close" in n for n in notes))
-        self.assertEqual(specs[1]["spec"][6], "Rally point alpha")         # max 3 words
+        self.assertEqual(specs[2]["spec"][6], "Rally point alpha")         # max 3 words
         self.assertEqual(specs[0]["spec"][3], "ColorYellow")
         self.assertTrue(all(s["name"].startswith("aiz11_op_") for s in specs))
 
@@ -435,7 +436,7 @@ class TestMission11(unittest.TestCase):
         names = re.findall(r"^(AIZ11_fnc_\w+) = \{", s11, re.M)
         self.assertEqual(len(names), len(set(names)))
         code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "zeus11").glob("*.py"))
-        code += (ROOT / "zeus_v012.py").read_text(encoding="utf-8") + (ROOT / "zeus9" / "tools9.py").read_text(encoding="utf-8")
+        code += (ROOT / "zeus_v013.py").read_text(encoding="utf-8") + (ROOT / "zeus9" / "tools9.py").read_text(encoding="utf-8")
         for u in set(re.findall(r"AIZ11_fnc_\w+", code + s11)):
             self.assertIn(u, names, f"{u} is used but never defined")
 

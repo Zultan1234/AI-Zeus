@@ -125,7 +125,7 @@ class Tools12:
         return list(b[:2]) if b else None
 
     def _hq_min(self):
-        return float((self.cfg.get("placement") or {}).get("hq_exclusion_m", 1200))
+        return float((self.cfg.get("placement") or {}).get("hq_exclusion_m", 600))
 
     @staticmethod
     def _hostile(side):

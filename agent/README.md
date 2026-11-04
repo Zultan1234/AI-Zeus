@@ -1,17 +1,86 @@
-# AI Zeus V012
+# AI Zeus V013
 
-An AI game master for Arma 3. V012 is V011 plus everything from the first V011 playtest (2 Nov 2026): much better
-EYES for Zeus, DIRECT CONTROL of civilians, hostages and enemy groups, compositions with people, structured operations
-and a twist deck. It pairs with the mission **AI_ZEUS_TEST_ALTIS_V012** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V012**.
+An AI game master for Arma 3. V013 is V012 plus everything from the two V012 playtests (3 Nov 2026): sets built on clear
+ground (never inside houses), scattered props, living towns, twists on the way, quick requests that respect a running
+operation, enemies that use cover, and Zeus only talking about things that exist. It pairs with the mission
+**AI_ZEUS_TEST_ALTIS_V013** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V013**.
 
 ## Start order (important)
 1. **Untick the old @AIZeus mod** in the Arma 3 Launcher (no mod needed).
 2. Arma 3 Launcher: **BattlEye OFF** (host only), keep `-filePatching`. **Close Arma.**
-3. Start **start_v012.bat** (or start_v012_background.bat) FIRST. It copies `extension\aizeus_x64.dll` into the Arma 3
+3. Start **start_v013.bat** (or start_v013_background.bat) FIRST. It copies `extension\aizeus_x64.dll` into the Arma 3
    folder and links the command folder.
-4. Start Arma and host **AI_ZEUS_TEST_ALTIS_V012** (RHS). The console says `bridge: orders now arrive via the aizeus DLL`,
-   then `mission: V012 loaded` and `mission running: AI_ZEUS_TEST_ALTIS_V012 (matches config)`. If you host the no-RHS
+4. Start Arma and host **AI_ZEUS_TEST_ALTIS_V013** (RHS). The console says `bridge: orders now arrive via the aizeus DLL`,
+   then `mission: V013 loaded` and `mission running: AI_ZEUS_TEST_ALTIS_V013 (matches config)`. If you host the no-RHS
    mission instead, the agent notices and switches to its folder by itself.
+
+## What's new in V013
+**Placement that looks hand-made**
+- **Sets on clear ground:** the mission checks a set's whole footprint against houses, ruins, walls, fences (and trees,
+  rocks, bushes for camps) and moves it to the nearest clear, flat spot - up to 70 m, or along the road for checkpoints.
+  Pieces that still don't fit are left out; people step out of walls. (V012: the captives' camp was built into a ruined
+  house, because `place_for hostage` returns the house itself.) The answer says "moved 23 m to clear ground".
+- **Scattered props:** every set gets single objects and small piles spread 2-30 m around it (crates, barrel piles,
+  tyres, a sandbag pair, garbage, firewood, sleeping bags...) - themes military / camp / civil / farm / junk, per set in
+  `zeus12/sets.json` ("scatter"). The decoration officer scatters too, and `scatter_props` does it anywhere.
+- Enemies stay **600 m from HQ** now (V012's 1200 m blocked a whole op near Gravia, 1 km from HQ).
+
+**Living towns** (`zeus13/life.py`, `aizeus13_life.sqf`, config `life`)
+- Towns near the players live by default (low, calm). An operation sets its towns (designer "towns", or `town_life`):
+  level none / low / normal / busy, mood calm / tense / fearful, police, market, parked cars.
+- Walkers doing errands, two men talking, a market with sellers behind their stalls and buyers, a cafe table, a beggar
+  by a wall, a mechanic at a car, workers, police by their car (gendarmerie uniforms when installed), parked civilian
+  cars (locked or an empty tank - a few can be taken), dogs, hens, a herd of goats outside town.
+- Sounds at the right spots (market, cafe, workshop, animals): from the mission's `sounds` folder (see
+  `sounds\README.txt`) or matching game sound files - the .rpt lists what it found.
+- Shooting nearby: poses end, people run into houses and get down; calm returns after a few minutes. Killed civilians are
+  remembered: the town comes back emptier and fearful, and the Director sees "2 CIVILIANS KILLED".
+- Built only while a player is within ~1.1 km, removed when everyone is 1.7 km away and can't see it - cheap.
+- Console: `/life` (status), `/life Kavala busy calm`.
+
+**Twists on the way** (`zeus13/twists13.py`, config `twists`)
+- A drive or flight is a trip: after ~45 s there is a chance every 20 s that something happens ON THE WAY (one per trip,
+  at least 7 min after the last twist). It's placed on the road AHEAD (the mission follows the road network, out of sight):
+  a hostile checkpoint (sometimes the drone warns you), an ambush team beside the road, an IED, a stranded civilian with a
+  broken-down car (sometimes bait), goats crossing with their shepherd, a burnt-out wreck, a flat tyre (rare,
+  `flat_tire: false` to disable), an MG nest firing under a helicopter's path, an AA site on the route.
+- The designer can put a twist "on": "travel" into a plan - it waits until you're moving.
+
+**Quick requests vs. a running operation** (`zeus13/quick.py`, config `quick`)
+- Before an operation, at HQ (600 m) or just for fun: as before.
+- During an operation away from HQ: no new vehicles or soldiers ("nothing spare out there" - with a real alternative,
+  like a parked civilian car in a town nearby), your own vehicle only if it's close, ammo as a **supply drop in a few
+  minutes** (one per 20 min), transport goes to HQ / the Director as part of the op, at most 3 quick answers per op for
+  the team. Admins / god mode skip it. `/quick` shows the state.
+- "An attack little bird / heli with rockets" gives the armed one (AH-9 Pawnee).
+
+**Truth and promises**
+- **Promise check:** HQ, Zeus and the Director can't say "two captives are held at the camp", "the mortar pit wakes up",
+  "our informant" or "a convoy" when nothing like that exists in the game. They must create it first or not say it.
+  (V012: the players searched 10 min for captives that were never made.)
+- Hostages only through `hostage_situation`; a "mortar pit" / "roadblock" / "AA site" / "MG nest" of plain units is
+  refused until the set exists (V012's "mortar pit" was two riflemen).
+- **One story person = one person:** a second "Dimitris" is refused - use the one that exists.
+- `spawn_units` side civilian works and takes names (V012 made an independent soldier "Angelos" instead).
+- **Damage reports:** `lookup` shows a vehicle's live state - can't move, weapons out, wheels shot, crew got out
+  (V012: "no damage" for two disabled Ifrits).
+- Truth gate fixed: "nothing hostile near you" is not a claim; "the camp crew's down" is checked against the crew, not
+  the camp objects.
+- Chat answers written as plain text (no speech tool) are sent anyway (V012: "facing south" never reached the players).
+
+**Enemies use cover** (`aizeus13.sqf`, `zeus13/commander13.py`)
+- Defenders that become aware of you take cover behind trees, rocks and walls facing you, crouched or prone.
+- "bound" moves from cover to cover; a group in a plain fight takes cover and suppresses; 3 men don't bound.
+
+**Smaller fixes**
+- Teleporting a person / group moves the people (out of any vehicle), never the vehicle they sit in (V012 teleported the
+  crewed Ghost Hawk).
+- Nearby help never sends a civilian, hostage or captive as the medic (V012: "Dimitris: On it. Stay down.").
+- Clean-up keeps dressing the story still uses (open tasks, the op area, sets with living crews).
+- Operator / god-mode orders can repeat ("10 lightning bolts" = 10).
+- Objectives, LZs and extractions are always drawn on the map, even close together.
+- Task checks: a clear task passes when the group is gone (`group_cleared`; V012 counted it as a failure); a ride is
+  checked against where it was meant to drop you.
 
 ## What's new in V012
 **Eyes (Zeus sees what really happens)**
@@ -27,7 +96,7 @@ and a twist deck. It pairs with the mission **AI_ZEUS_TEST_ALTIS_V012** (RHS) or
 - **Truth check:** HQ, Zeus and the hint box can't say "enemy behind you" without a real enemy within 300 m, "wheels
   down" while the helicopter hovers, or "the AA team is down" while it lives. Gut-feeling hints only when a real enemy
   you haven't seen is within 150 m (max once per 10 min) - otherwise mood lines or nothing.
-- Enemies stay **1200 m from HQ** (config `placement.hq_exclusion_m`) unless the order is an attack on the base; an AA
+- Enemies stay **1200 m from HQ** (V013: 600 m; config `placement.hq_exclusion_m`) unless the order is an attack on the base; an AA
   team ordered near HQ is moved to a ridge away from it.
 
 **Direct control**
@@ -116,15 +185,15 @@ New console commands: `/eyes` (live sitreps), `/journal`, `/plays` (commander), 
 
 ## How to run
 
-1. Put your key(s) in **start_v012.bat** (only `DEEPSEEK_API_KEY` is required).
-2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V011** on Altis.
-3. Double-click **start_v012.bat**, wait for `mission connected`, then type orders in the console.
+1. Put your key(s) in **start_v013.bat** (only `DEEPSEEK_API_KEY` is required).
+2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V013** on Altis.
+3. Double-click **start_v013.bat**, wait for `mission connected`, then type orders in the console.
    Console orders are **god mode**: carried out literally, never blocked by the pacing limits.
 
-**Background mode (nothing to keep in front, no alt-tab):** double-click **start_v012_background.bat** instead.
+**Background mode (nothing to keep in front, no alt-tab):** double-click **start_v013_background.bat** instead.
 The AI runs with no window and keeps answering chat while you play. Open **zeus_console.bat** to type orders:
 it opens a live log window, and what you type is passed on through `orders_inbox.txt`. It's a separate program,
-so clicking it or leaving it can never freeze the AI. **stop_v012.bat** shuts it down. If it ever doesn't start,
+so clicking it or leaving it can never freeze the AI. **stop_v013.bat** shuts it down. If it ever doesn't start,
 see `logs\crash.log`. Only one AI Zeus should run at a time; it warns if it finds another.
 
 `run_tests.bat` runs the offline tests (200+). New console commands: `/wishlist` (what the AI couldn't do)
@@ -159,7 +228,16 @@ New in V009:
 
 ## Files
 
-- `zeus_v011.py`: agents, tools and app.
+- `zeus_v013.py`: agents, tools and app.
+- `zeus13\` (V013):
+  - `tools13.py`: build_set on clear ground + scatter, scatter_props, town_life, promise check in tools, guards
+    (hostages, set pieces, one person), civilian spawns, vehicle state in lookup, god-mode repeats.
+  - `quick.py`: quick requests during an operation, the armed helicopter.
+  - `twists13.py`: twists on the way (trips, road ahead).
+  - `life.py`: which towns live and how.
+  - `truth13.py`: truth gate fixes and the promise check.
+  - `commander13.py`, `decor13.py`, `ops13.py`: cover first, scattered dressing + safe clean-up, plans with towns.
+- `zeus12\`: eyes, sets (`sets.json`), puppets, commander, twist deck, structured ops (V012).
 - `zeus9\`:
   - `tools9.py`: buildings, hostages, intel, hold actions, compositions, default library.
   - `ambience.py`: the officer and the culture-sound timing.
@@ -167,6 +245,8 @@ New in V009:
   - `voices.py`: prompts.
 - `zeus8\`, `zeus6\`, `zeus5\`: registry, router, task board, verifier, governor, designer, runtime.
 - Mission:
+  - `aizeus13.sqf`, `aizeus13_life.sqf`, `aizeus13_init.sqf` (V013).
+  - `aizeus12*.sqf` (V012).
   - `aizeus9.sqf` and `aizeus9_init.sqf`.
   - `sounds\README.txt`.
   - `aizeus8.sqf`: `delete_object` also removes composition parts.

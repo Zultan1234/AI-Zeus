@@ -50,7 +50,8 @@ V007 - LESS IS MORE:
   to free, they board vehicles with the players); intel -> place_intel (hold-space to take it, reveals a marker);
   enemies in a building -> garrison_building. The objects/people you create must be the ones you describe:
   never write names or roles in a description that the game objects don't have.
-- A SET-UP task (kind deploy) is verified when the situation EXISTS (group_alive min 1, the hostage alive);
+- A SET-UP task (kind deploy) is verified when the situation EXISTS (group_alive min 1, the hostage alive); a CLEAR task
+  when the enemy is gone (group_cleared - never group_alive min 0);
   HQ then says it is set up - never that it is cleared.
 - Map: draw_map once per set-up with what the players should know (objective area, LZ, rally) - never exact
   enemy positions or numbers.

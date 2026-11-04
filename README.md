@@ -1,25 +1,23 @@
-# AI Zeus V012
+# AI Zeus V013
 
-*Built and played 3 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 3 November, played 4 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- "Eyes": a sitrep every 8 s per player, and a combat journal of every kill.
-- A truth gate against invented enemies and false "wheels down".
-- A puppet controller for NPCs (follow, lead, board, hands up).
-- A commander that gives enemy groups plays (bound, flank, ambush, hunt, fall back).
-- 12 sets with posed people and manned guns; clean memory at every start; helicopters really land.
+- Town life: walkers, market, police, animals, sounds, panic.
+- Twists on the way; quick requests limited during an operation.
+- A promise check; enemies dig in and use cover.
+- One story person is one entity; sets on clear ground.
 
 ## What the playtest found
 
-- Played 3 Nov twice (28 and 45 min). No crash.
-- The eyes passed the players' test; puppets boarded the helicopter.
-- "Two captives" were promised but never created; a camp was built inside a ruined house.
-- Enemies stood in the open; two different hostages were both called Dimitris.
+- Played 4 Nov, 57 min, 122 model calls, $0.18.
+- A player joining counted as a death; the RHS faction failed.
+- A large operation was slow and silent; the bridge flapped between channels.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v012.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v013.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 
