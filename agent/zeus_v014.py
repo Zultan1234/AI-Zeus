@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AI ZEUS V013
+AI ZEUS V014
 ============
 V011 + the first V011 playtest (2 Nov 2026) + Mahdi's notes ("give Zeus much better eyes and direct control"):
   * EYES (zeus12/eyes.py, aizeus12_eyes.sqf): a true sitrep per player (place, building, vehicle seat, what he looks at,
@@ -148,9 +148,22 @@ from zeus13.ops13 import DESIGNER_V13, PhaseRunner13, validate_plan13  # noqa: E
 from zeus13.quick import Shortcut13  # noqa: E402
 from zeus13.tools13 import T13, Tools13, patch_schemas13  # noqa: E402
 from zeus13.truth13 import PromiseGuard, TruthGate13  # noqa: E402
-from zeus13.twists13 import TwistDeck13  # noqa: E402
+from zeus13.twists13 import TwistDeck13  # noqa: E402,F401
+from zeus14 import tools14 as ztools14  # noqa: E402
+from zeus14.actions import ActionLog  # noqa: E402
+from zeus14.claims import ClaimMaker  # noqa: E402
+from zeus14.creative import OpsHistory  # noqa: E402
+from zeus14.factions import Factions  # noqa: E402
+from zeus14.library import CompositionLibrary  # noqa: E402
+from zeus14.oprecord import OpRecord, PromiseGuard14  # noqa: E402
+from zeus14.ops14 import PhaseRunner14  # noqa: E402
+from zeus14.pacing import Pacing  # noqa: E402
+from zeus14.sites import SiteDB  # noqa: E402
+from zeus14.tools14 import T14, Tools14, patch_schemas14  # noqa: E402
+from zeus14.twists14 import TwistDeck14  # noqa: E402
+from zeus14.vision import Vision  # noqa: E402
 
-VERSION = "V013"
+VERSION = "V014"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -421,6 +434,8 @@ T.update(T12)                                           # V012: eyes, place_for,
 patch_schemas12(T)                                      # V012: place_units names, place_intel on
 T.update(T13)                                           # V013: town_life, scatter_props
 patch_schemas13(T)                                      # V013: spawn_units civilian + names, build_set scatter
+T.update(T14)                                           # V014: sites, compositions, build_scene, look, passive, set_faction, ...
+patch_schemas14(T)
 OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"} | OBSERVE9 | OBSERVE12
 META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
         "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9 | META10 | META11 | META12
@@ -431,7 +446,9 @@ CONSULT_TOOLS = ["answer_comms", "assign_task", "cancel_task", "find_vehicles", 
                  "set_environment", "arsenal_box", "set_pylons", "civilian_order", "player_state",
                  "move_vehicle", "find_spot", "delete_object", "clear_map", "draw_map",          # V011
                  "sitrep", "journal", "place_for", "build_set", "puppet", "pose",                # V012
-                 "town_life", "scatter_props"]                                                     # V013
+                 "town_life", "scatter_props",                                                     # V013
+                 "sites", "compositions", "build_scene", "look", "passive", "set_faction", "build_course",
+                 "describe_building"]                                                              # V014
 NOT_DIRECTOR = NOT_DIRECTOR | {"soldier_order"}
 DIRECTOR_TOOLS = [n for n in T if n not in NOT_DIRECTOR]          # full set (used by tests / when officers are off)
 ROLE_TOOLS = {
@@ -598,7 +615,27 @@ V013 - SAY ONLY WHAT EXISTS, A WORLD THAT LIVES:
   ambush, IED, stranded civilian - sometimes bait, a herd crossing, a wreck, ground fire under a helicopter). They are
   real; don't announce them - let the players find them.
 - TASK CHECKS: a CLEAR task = {{type: group_cleared, group}}; a ride = {{type: transport_stage, transport, stage,
-  location}} (the location is where it must drop them)."""
+  location}} (the location is where it must drop them).
+
+V014 - ONE OPERATION RECORD, REAL PLACES, REAL SCENES, KNOW WHEN TO WAIT:
+- An OPERATION (any "op", "mission", "multi-stage", "large op" request) = design_operation. It tells the players at
+  once that it is being planned, builds phase 1 and briefs them in about a minute. Never stage an op as a slow
+  deploy task.
+- The OPERATION record (OPERATION lines) is the shared truth: elements planned / LIVE / FAILED, what the players were
+  told, open promises. A FAILED element is a redesign item: create it another way or change the plan - never let it
+  quietly become something smaller (a "mortar pit" of two riflemen) and never announce it.
+- PLACES: sites(near, purpose) gives MEASURED places (site:X..). Pick from them; don't invent coordinates.
+- SCENES: build_scene(want, at=site:X..) builds a hand-made scene (checkpoint, camp, outpost, mortar, hq,
+  medical, supply cache...) fitted to the ground, checked and repaired, with guards in towers / at guns. Prefer it to
+  build_set / place_composition presets or loose units for anything that should LOOK like a place.
+- BUILDINGS: describe them only with MEASURED facts (storeys, size) - never colours or "big" from a class name.
+- NPC CLAIMS become real: if a person says his cousin has a pickup, code parks one near him. Don't spawn another.
+- PASSIVE: passive(group, passive|parley|hostile) - enemies can hold fire, lower weapons and talk.
+- FACTIONS: set_faction(side, "rhs russian" / "us army" / ...) when players ask for mod factions (RHS...).
+- LOOK: look(question) sees the host's screen (when he is in the game) - use it when something visual matters.
+- PACING line: when it says quiet, HOLD is the right answer unless the players ask for something. Silence is part of
+  the game. Use established groups and people before creating new ones; reinforcements need an origin.
+- ACTIONS that failed verification are listed (ACTIONS FAILED): they are NOT in the game - never report them done."""
 
 CONSULT_ADDON = """
 
@@ -1564,7 +1601,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
         return "holding"
 
 
-class Tools(Tools13, Tools12, ToolsBase):
+class Tools(Tools14, Tools13, Tools12, ToolsBase):
     """V012: eyes, sets, poses, puppets, commander plays + fixes to the older tools (zeus12/tools12.py)."""
 
 
@@ -1804,6 +1841,17 @@ class DirectorAgent(threading.Thread):
                     parts.append("TOWNS (town life, built only near players): " + tb)
             except Exception:  # noqa: BLE001
                 pass
+        for k_, fn_ in (("oprecord", lambda o: o.view("director")), ("pacing", lambda o: o.line()),       # V014
+                        ("actions", lambda o: ("ACTIONS FAILED (not in the game): " + o.brief()) if o.brief() else ""),
+                        ("vision", lambda o: ("LOOKED (host screen): " + " | ".join(list(o.findings)[-3:])) if o.findings else "")):
+            o_ = self.ctx.get(k_)
+            if o_ is not None:
+                try:
+                    t_ = fn_(o_)
+                    if t_:
+                        parts.append(t_)
+                except Exception:  # noqa: BLE001
+                    pass
         orders = self.memory.open_orders()
         oc = self.ctx.get("order_cost") if self.cfg.get("features", {}).get("cost_rules", True) else None
         over = []
@@ -2441,6 +2489,19 @@ AIZ_CHUNK = re.compile(r"^(AIZ5_(?:RES|EVT)|AIZ3_(?:ACT|SNAP|EVT))\s+(\S+)\s+(\d
 MARK_RE = re.compile(r"^AIZ5_(BEGIN|END|DONE)\s+(\d+)")
 HB_RE = re.compile(r"^AIZ5_(?:HB|READY)\s+(\d+)(?:\s+(dll|root|inbox|file|files|none))?")
 BRIDGE_RE = re.compile(r"^AIZ5_BRIDGE\s+(dll|root|inbox|file|files)\s*(.*)$")
+def joined_recently(world, name, window_s=90) -> bool:
+    """True when the player was first seen less than window_s ago (or not seen yet at all)."""
+    fs = getattr(world, "first_seen", None)
+    if fs is None:
+        fs = world.first_seen = {}
+    now = time.time()
+    for p in world.players():
+        if p.get("name") and p["name"] not in fs:
+            fs[p["name"]] = now
+    t = fs.get(str(name))
+    return t is None or now - t < window_s
+
+
 REPLY_META = re.compile(r"^(i'?ll|i will|i am going|i'?m going|let me|let'?s|i need|i should|i must|we need|we should|the player|the players|"
                         r"they|he |she |checking|looking|now i|first|ok,? so|okay,? so|so the|based on|according to|the sitrep|the tool|"
                         r"i have|i've|i can see|calling|using|hmm|wait|thinking)\b", re.I)
@@ -2611,6 +2672,9 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
                 tasked = chat is not None and chat.ctx.get("board") is not None and chat.ctx.get("officers") is not None
                 if stage in ("failed",) and director is not None and not tasked:
                     director.push_internal(f"EVENT: {txt} - inform the players and fix it")
+            elif data.get("type") == "killed" and d.get("player") and not d.get("by") and joined_recently(world, d.get("name")):
+                # V014: the respawn when a player JOINS is not a death (V013: Zeus argued "the journal says u died" for 3 minutes)
+                cprint("hb", f"{d.get('name')} joined (spawn on join, not a death)")
             elif data.get("type") == "killed":
                 reg = chat.ctx.get("registry") if chat is not None else None
                 if reg is not None and d.get("key"):
@@ -2746,6 +2810,12 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
         return
     if line.startswith("AIZ12_MISSION "):                 # V012: which mission is really running
         mission_check(line[14:].strip(), bridge, chat)
+        parts_ = line[14:].strip().split()
+        if getattr(chat, "ctx", None) is not None and len(parts_) >= 2:            # V014: the map decides the site cache and the scene style
+            chat.ctx["world_name"] = parts_[-1]
+            db = chat.ctx.get("sites")
+            if db is not None and db.world.lower() != parts_[-1].lower():
+                db.load(parts_[-1])
         return
     if line.startswith("AIZ5_DIAG "):
         cprint("system", "mission: " + line[10:][:200])
@@ -2810,6 +2880,9 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
             cprint("order", f"[{oid}] in-game order from {who}: {order}")
         elif chat is not None:
             chat.push(who, what, ch)
+            vis = (getattr(chat, "ctx", None) or {}).get("vision")
+            if vis is not None:
+                vis.player_report(who, what)           # V014: "floating / inside the wall / for the log" -> a look at his screen
         return
     if SCRIPT_ERR.match(line) or line.startswith(("AIZEUS_ACT", "AIZEUS_ERROR", "AIZEUS: ")):
         bridge.on_line(line)
@@ -2824,6 +2897,7 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
 
 # ===================================================================== APP
 HELP = """
+  V014: /sites [purpose]  /comps <words>  /record  /look [question]  /factions  /pacing  /actions
   plain text -> ORDER for the Director (kept until done; "15 minutes" becomes the operation clock)
   in game: '@zeus <order>' -> order.  direct chat -> nearby civilian.  side/group -> HQ.  global -> Zeus.
   *action* in any chat -> ruled by code from actions.json when it's physical (place, repair, flip, defuse...),
@@ -2867,14 +2941,82 @@ def build(cfg, client):
     wire_v010(ctx, cfg)
     wire_v012(ctx, cfg)
     wire_v013(ctx, cfg)
+    wire_v014(ctx, cfg)
     if cfg["features"].get("mission_designer", True):
-        ctx["phases"] = PhaseRunner13(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res),
-                                      deck=ctx.get("twists"), life=ctx.get("life"))
+        ctx["phases"] = PhaseRunner14(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res),
+                                      deck=ctx.get("twists"), life=ctx.get("life"), record=ctx.get("oprecord"))
         ctx["phases"].decorate = cfg["features"].get("auto_decorate", True) and cfg["features"].get("ambience", True)
         ctx["phases"].voice = lambda line: chat.push_voice("line", {"text": line, "identity": "HQ"})
     if cfg["features"].get("ambience", True):
         # V011 decoration v3: preset compositions (keep / remove / add) + code-only dressing of every created site
         ctx["ambience"] = DecorationOfficer13(ctx, cfg, cprint)      # V012: + people and poses; V013: + scattered props
+    return ctx
+
+
+def console_v014(ctx, cmd, text):
+    """V014 console commands: /sites [purpose], /comps <words>, /record, /look [question], /factions, /pacing, /actions."""
+    arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+    try:
+        if cmd == "sites":
+            db = ctx.get("sites")
+            if db is None:
+                return "sites off"
+            rows = list(db.data.get("sites") or [])
+            if not arg:
+                return f"sites: {len(rows)} measured places on {db.world}, {len(db.data.get('areas') or [])} areas scanned"
+            from zeus14.sites import PURPOSES, purpose_of
+            kinds = PURPOSES.get(purpose_of(arg), PURPOSES["any"])[0]
+            return "\n".join(db.describe(h) for h in [r for r in rows if r["kind"] in kinds][:8]) or "no sites for that yet"
+        if cmd == "comps":
+            lib = ctx.get("comps")
+            hits = lib.search(arg or "checkpoint", n=8, world=str(ctx.get("world_name") or "altis")) if lib else []
+            return "\n".join(lib.line(c) for c in hits) or "no compositions"
+        if cmd == "record":
+            rec = ctx.get("oprecord")
+            return (rec.view("director") or "no operation running") if rec else "record off"
+        if cmd == "look":
+            vis = ctx.get("vision")
+            return vis.look(arg or "Describe what you see; anything floating, clipping or broken?") if vis else "vision off"
+        if cmd == "factions":
+            fx = ctx.get("factions")
+            return json.dumps(fx.available(), indent=1)[:3000] if fx else "factions off"
+        if cmd == "pacing":
+            pc = ctx.get("pacing")
+            return pc.line() if pc else "pacing off"
+        if cmd == "actions":
+            al = ctx.get("actions")
+            return (json.dumps(al.stats()) + "\n" + (al.brief() or "no failed actions")) if al else "actions off"
+    except Exception as e:  # noqa: BLE001
+        return f"/{cmd} failed: {e}"
+    return ""
+
+
+def wire_v014(ctx, cfg):
+    """V014: composition library + placement, site database, operation record (+ promise check on it), NPC claims made
+    real, action lifecycle, screenshot inspection, pacing, op history, factions, paced twists."""
+    f = cfg["features"]
+    ztools14.LOG[0] = cprint
+    ztools14.PROMPTS.update({"designer": DESIGNER_SYS, "designer_buildings": v9.DESIGNER_V9, "designer_v12": DESIGNER_V12 + DESIGNER_V13})
+    comp_cfg = cfg.get("compositions") or {}
+    ctx["comps"] = CompositionLibrary(extra_dirs=[d for d in comp_cfg.get("dirs") or [] if d], log=cprint)
+    cprint("system", f"compositions: {len(ctx['comps'])} hand-made scenes in the library")
+    if f.get("sites", True):
+        ctx["sites"] = SiteDB(ctx, cfg, ROOT / "sites", cprint)
+        ctx["sites"].load(str(ctx.get("world_name") or cfg.get("world") or "Altis"))
+    ctx["oprecord"] = OpRecord(ROOT / "op_record.json", cprint)
+    if f.get("promise_guard", True):
+        ctx["promises"] = PromiseGuard14(ctx, cfg)
+    if f.get("claims", True):
+        ctx["claims"] = ClaimMaker(ctx, cfg, cprint)
+    if f.get("action_lifecycle", True):
+        ctx["actions"] = ActionLog(ctx, cfg, cprint)
+    ctx["pacing"] = Pacing(ctx, cfg)
+    ctx["ops_history"] = OpsHistory(ROOT / "ops_history.json")
+    ctx["factions"] = Factions(ctx, cprint)
+    if f.get("vision", True) and (cfg.get("vision") or {}).get("enabled", True):
+        ctx["vision"] = Vision(ctx, cfg, cprint)
+    if ctx.get("twists") is not None:
+        ctx["twists"] = TwistDeck14(ctx, cfg, cprint)
     return ctx
 
 
@@ -3199,7 +3341,7 @@ def run_app(cfg):
         ctx["livesync"] = LiveSync(ctx["registry"], lambda e: bridge.query(e, timeout=8), float(cfg.get("livesync_every_s", 10)), cprint)
         ctx["livesync"].start()
     threading.Thread(target=heartbeat, args=(ctx,), daemon=True).start()
-    for k in ("eyes", "commander", "twists", "life"):               # V012: eyes, commander plays, twist deck; V013: town life
+    for k in ("eyes", "commander", "twists", "life", "vision", "sites"):     # V012: eyes, commander plays, twist deck; V013: town life; V014: vision
         if ctx.get(k) is not None:
             ctx[k].start()
     if cfg["features"].get("tactics", True) and ctx.get("commander") is None:
@@ -3302,6 +3444,8 @@ def run_app(cfg):
                         sc = ctx.get("shortcut")
                         cprint("system", (f"quick requests: in-op rules {getattr(sc, 'q', {}).get('in_op')}, used this op "
                                           f"{getattr(sc, 'op_count', {})}") if sc else "quick path off")
+                    elif cmd in ("sites", "comps", "record", "look", "factions", "pacing", "actions"):   # V014
+                        cprint("system", console_v014(ctx, cmd, text))
                     elif cmd == "trace":
                         cprint("system", json.dumps(ctx["trace"].summary(), indent=2))
                     elif cmd in ("quit", "exit"):

@@ -13,6 +13,8 @@ def apply_status(registry, status: dict) -> list:
         e = registry.entity(key)
         if not e:
             continue
+        if e["kind"] in ("objective", "site", "marker") and not it.get("exists"):
+            continue                                   # V014: an objective is an area, not an object (V013: "gravia_cp -> gone")
         if not it.get("exists"):
             new, alive, pos = ("dead" if e["kind"] in ("character", "civilians", "squad") else "gone"), 0, None
         elif it.get("kind") == "group":

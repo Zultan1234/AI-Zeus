@@ -26,7 +26,10 @@ define how success is measured.
    - support or reinforcements that drive in: purpose "staging", near the destination, min_m 700,
      max_m 1500 -> on a road, out of the players' sight; they then DRIVE to the players.
    - meeting point / where to wait: "rally"; high ground: "overwatch".
-   Then refer to sites as "site:S3" in other tools.
+   Then refer to sites as "site:S3" in other tools. V014: for scenes (checkpoint, camp, outpost, mortar pit...) use
+   sites(near, purpose) and build_scene(want, at=site:X..) - hand-made scenes, fitted and checked.
+   LOOK-UP BUDGET: at most 3 look-ups (find_class / find_site / sites / lookup) before your first world-changing action
+   (V013: an officer spent every round on find_class and never acted). Unknown class? Use a composition or a plain word.
 2. ACT with tools (several in one response is fine): transport, send_support, move_group, place_units ...
 3. set_criteria: how code will verify the task is done (positions, landed, players aboard, stages).
    Code also adds the obvious checks for transports and support teams.
@@ -140,7 +143,7 @@ class TaskOfficers:
         try:
             self.ctx["run_llm"](self.ctx, self.cfg, f"officer:{tid}", "role:officer",
                                 OFFICER_SYS, self.user_prompt(t, report), OFFICER_TOOLS, 2,
-                                self.cfg.get("officer_max_tokens", 3000), rounds=5, must_act=True, temperature=temp)
+                                self.cfg.get("officer_max_tokens", 3000), rounds=int(self.cfg.get("officer_rounds", 8)), must_act=True, temperature=temp)
         except Exception as e:
             self.log("warn", f"[{tid}] officer error: {e}")
         t = board.get(tid)

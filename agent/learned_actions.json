@@ -10,9 +10,5 @@
  "load boat next to me ontop of the hummer": {
   "object": null,
   "type": "attach_load"
- },
- "load this portable cabinet into the idap truck": {
-  "object": null,
-  "type": "attach_load"
  }
 }

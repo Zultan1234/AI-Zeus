@@ -101,6 +101,8 @@ class Commander(threading.Thread):
             k = g.get("group")
             if now - self.last.get(k, 0) < 25:
                 continue
+            if k in (self.ctx.get("passive") or ()):            # V014: a passive / parley group is left alone
+                continue
             play, target, why = choose(g, sits, difficulty=self.difficulty, attacking=attacking,
                                        max_attacking=self.max_attacking, recovering=rec)
             if not play:

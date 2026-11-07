@@ -13,3 +13,4 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus12_init.sqf";
 
 [] execVM "aizeus13_init.sqf";
+[] execVM "aizeus14_init.sqf";

@@ -1,20 +1,71 @@
-# AI Zeus V013
+# AI Zeus V014
 
-An AI game master for Arma 3. V013 is V012 plus everything from the two V012 playtests (3 Nov 2026): sets built on clear
-ground (never inside houses), scattered props, living towns, twists on the way, quick requests that respect a running
-operation, enemies that use cover, and Zeus only talking about things that exist. It pairs with the mission
-**AI_ZEUS_TEST_ALTIS_V013** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V013**.
+An AI game master for Arma 3. V014 is V013 plus the fixes from the V013 playtest (4 Nov 2026) and the "act like a
+human Zeus" review: about 2,400 hand-made scenes (compositions) fitted to measured places, a look at the host's screen to
+check what was built, one operation record everyone follows, NPC claims made real, and a pacing sense that knows when to
+leave the players alone. It pairs with the mission **AI_ZEUS_TEST_ALTIS_V014** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V014**.
 
 ## Start order (important)
 1. **Untick the old @AIZeus mod** in the Arma 3 Launcher (no mod needed).
 2. Arma 3 Launcher: **BattlEye OFF** (host only), keep `-filePatching`. **Close Arma.**
-3. Start **start_v013.bat** (or start_v013_background.bat) FIRST. It copies `extension\aizeus_x64.dll` into the Arma 3
-   folder and links the command folder.
-4. Start Arma and host **AI_ZEUS_TEST_ALTIS_V013** (RHS). The console says `bridge: orders now arrive via the aizeus DLL`,
-   then `mission: V013 loaded` and `mission running: AI_ZEUS_TEST_ALTIS_V013 (matches config)`. If you host the no-RHS
-   mission instead, the agent notices and switches to its folder by itself.
+3. Once: `pip install mss pillow` (for screenshots). Set Arma to **Windowed or Borderless** (Options > Video > Display
+   Mode) - exclusive fullscreen gives black screenshots.
+4. Start **start_v014.bat** (or start_v014_background.bat) FIRST, then Arma, and host **AI_ZEUS_TEST_ALTIS_V014**.
+   The console says `compositions: 2461 hand-made scenes`, `mission: V014 loaded`, then `sites: measured ... places`.
 
-## What's new in V013
+## What's new in V014
+**Hand-made scenes (compositions)** - `zeus14/library.py`, `zeus14/compositions.json`, tool `build_scene`
+- 2,461 scenes from the **ZEC "Zeus and Eden Templates"** by 2600K (Steam Workshop 642912021), as shipped in ALiVE
+  (GPL-2): checkpoints, camps, outposts, mortar pits, HQs, field hospitals, caches, roadblocks, AA sites... in urban,
+  desert, woodland and pacific styles. Altis picks urban/desert.
+- Your own scenes too: any Eden composition you save or subscribe to on the Workshop (`composition.sqe` folders under
+  the folders in config `compositions.dirs`) is read at start.
+- `build_scene(want, at)`: picks a scene, tries up to 3 scenes x 3 measured spots, turns and shifts it to fit (no houses,
+  walls or steep ground inside), refuses spots the players can see, spawns it, puts each object back on the ground,
+  and puts guards in towers, at gates and behind static guns. A failed scene says why (DOES_NOT_FIT, VISIBLE_TO_PLAYERS).
+- The designer can put scenes in operations (`{"type": "composition", "want": "mortar pit", "at": "site:X12"}`).
+
+**Measured places (site database)** - `zeus14/sites.py`, tool `sites`
+- The mission measures the ground around towns (open ground, clearings, courtyards, road shoulders, junctions, hill
+  tops, buildings, landing zones): free radius, slope, road width and heading, distance to houses. Kept per map in
+  `sites/`, measured in the background near the players. Zeus picks `site:X..` places instead of inventing coordinates.
+
+**Screenshots without touching your camera** - `zeus14/vision.py`, tool `look`
+- Takes a picture of the Arma window with mss/Pillow (a normal screen capture - your view is never moved). Only when you
+  are within ~250 m of a new scene and Arma is in front. Objects get numbers on the picture; DeepSeek Flash (images) is
+  asked what is floating, clipping or broken, and code repairs up to 6 objects. Also when a player says "floating",
+  "stuck in the wall"... Max 10 looks per hour (config `vision`). `/look` in the console.
+
+**One operation record** - `zeus14/oprecord.py`
+- Every element of an operation is planned / LIVE / FAILED; what the players were told and what was promised is kept.
+  The promise check now allows things that are planned (V013 refused the planned stage-2 hostage) and refuses things
+  that failed. The Director, officers and NPCs read the same record.
+- Operations always go through `design_operation`: an immediate "planning it now" radio, then phase 1 and a briefing.
+
+**Fixes from the V013 playtest**
+- A player joining is no longer counted as a death.
+- Buildings are described from measured facts (storeys, size) - no "big white house" from a class name.
+- NPC claims become real: "take my cousin's pickup" parks a real pickup nearby (code, max 3 per hour).
+- Puppets that are stuck get unstuck and retried; "Hunter" no longer spawns a man (vehicle look-ups skip men).
+- Mod factions on request: `set_faction(east, "rhs russian")` (RHS etc. when loaded).
+- Officers get 8 rounds and a look-up budget (V013: one officer spent all its rounds on find_class).
+- Objectives are read live (V013's verifier saw a stale list); LiveSync no longer marks objectives "gone".
+- Passive enemies: `passive(group, passive|parley|hostile)` - they hold fire, lower weapons and can talk; the
+  commander leaves them alone.
+- Kart / race courses: `build_course`.
+
+**Pacing and actions**
+- Pacing (quiet / steady / push) from fights, chat and the operation: quiet = hold. Twists follow it, and on the road
+  at most one per 15 minutes.
+- Every world-changing call gets an action id and is checked in the game ~8 s later; failures are shown to the Director
+  as "ACTIONS FAILED" so it never reports them done.
+
+**Console:** `/sites [purpose]  /comps <words>  /record  /look [question]  /factions  /pacing  /actions`
+
+**Credits:** compositions from ZEC - Zeus and Eden Templates by 2600K, distributed in ALiVE (GPL-2,
+github.com/ALiVEOS/ALiVE.OS). Converted with `tools/convert_compositions.py`.
+
+## What's new in V013 (still in V014)
 **Placement that looks hand-made**
 - **Sets on clear ground:** the mission checks a set's whole footprint against houses, ruins, walls, fences (and trees,
   rocks, bushes for camps) and moves it to the nearest clear, flat spot - up to 70 m, or along the road for checkpoints.
@@ -185,9 +236,9 @@ New console commands: `/eyes` (live sitreps), `/journal`, `/plays` (commander), 
 
 ## How to run
 
-1. Put your key(s) in **start_v013.bat** (only `DEEPSEEK_API_KEY` is required).
-2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V013** on Altis.
-3. Double-click **start_v013.bat**, wait for `mission connected`, then type orders in the console.
+1. Put your key(s) in **start_v014.bat** (only `DEEPSEEK_API_KEY` is required).
+2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V014** on Altis.
+3. Double-click **start_v014.bat**, wait for `mission connected`, then type orders in the console.
    Console orders are **god mode**: carried out literally, never blocked by the pacing limits.
 
 **Background mode (nothing to keep in front, no alt-tab):** double-click **start_v013_background.bat** instead.
@@ -228,7 +279,14 @@ New in V009:
 
 ## Files
 
-- `zeus_v013.py`: agents, tools and app.
+- `zeus_v014.py`: agents, tools and app.
+- `zeus14\` (V014):
+  - `tools14.py`: build_scene, sites, compositions, look, passive, set_faction, build_course, describe_building;
+    measured buildings, claims, record hooks, design_operation rewrite.
+  - `library.py` + `compositions.json`: the scene library (ZEC/ALiVE); `sqe.py`: Eden/Workshop composition import;
+    `cfgparse.py`: config parser used by `tools/convert_compositions.py`.
+  - `sites.py`: measured places. `oprecord.py`: operation record + promise check. `claims.py`: NPC claims made real.
+  - `vision.py`: screenshots + repair. `pacing.py`, `actions.py`, `creative.py`, `factions.py`, `ops14.py`, `twists14.py`.
 - `zeus13\` (V013):
   - `tools13.py`: build_set on clear ground + scatter, scatter_props, town_life, promise check in tools, guards
     (hostages, set pieces, one person), civilian spawns, vehicle state in lookup, god-mode repeats.
@@ -245,6 +303,7 @@ New in V009:
   - `voices.py`: prompts.
 - `zeus8\`, `zeus6\`, `zeus5\`: registry, router, task board, verifier, governor, designer, runtime.
 - Mission:
+  - `aizeus14.sqf`, `aizeus14_init.sqf` (V014: sites, scene placement + repair, factions, passive, course, buildings).
   - `aizeus13.sqf`, `aizeus13_life.sqf`, `aizeus13_init.sqf` (V013).
   - `aizeus12*.sqf` (V012).
   - `aizeus9.sqf` and `aizeus9_init.sqf`.

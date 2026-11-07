@@ -687,6 +687,20 @@ class WorldState:
         return None
 
     def objectives(self) -> list:
+        """V014: live from the mission (the V2/V3 state export that filled skill_snap is off since V012 - the verifier saw
+        'objective missing' for an objective that existed), cached 5 s; the old snapshot as a fallback."""
+        now = time.time()
+        if self.query and now - getattr(self, "_obj_t", 0) > 5:
+            try:
+                r = self.query("call AIZ3_fnc_qObjectives")
+                if isinstance(r, dict) and isinstance(r.get("objectives"), list):
+                    self._obj_cache = r["objectives"]
+                    self._obj_t = now
+            except Exception:  # noqa: BLE001
+                pass
+        cache = getattr(self, "_obj_cache", None)
+        if cache is not None:
+            return list(cache)
         with self._lock:
             return list(self.skill_snap.get("objectives") or [])
 
