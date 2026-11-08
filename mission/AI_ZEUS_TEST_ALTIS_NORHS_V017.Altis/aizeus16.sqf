@@ -75,7 +75,7 @@ AIZ16_fnc_camShow = {
         AIZ16_cam = "camera" camCreate (ASLToAGL _cp);
         AIZ16_cam cameraEffect ["internal", "back", "aiz16cam"];
         "aiz16cam" setPiPEffect [0];
-        AIZ16_cam camSetFov 0.75;
+        AIZ16_cam camSetFov 0.55;                       // V017: narrower (0.75 made scenes tiny in a 280 px picture)
     };
     AIZ16_cam camSetPos (ASLToAGL _cp);
     AIZ16_cam camSetTarget (ASLToAGL _tp);

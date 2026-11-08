@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import zeus_v016 as z  # noqa: E402
+import zeus_v017 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 
 rt.QUIET = True
@@ -25,10 +25,10 @@ def _find_mission():
             return p
     except (OSError, ValueError):
         pass
-    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V016.Altis", ROOT.parent / "mission"):
+    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V017.Altis", ROOT.parent / "mission"):
         if p.exists():
             return p
-    return ROOT.parent / "AI_ZEUS_TEST_ALTIS_V016.Altis"
+    return ROOT.parent / "AI_ZEUS_TEST_ALTIS_V017.Altis"
 
 
 MISSION = _find_mission()
@@ -872,7 +872,7 @@ class TestMissionSqf(unittest.TestCase):
         used = set(re.findall(r"AIZ10_fnc_\w+", s10 + mission_file("aizeus9.sqf") + mission_file("initPlayerLocal.sqf")))
         for u in used:
             self.assertIn(u, names, f"{u} is called but never defined")
-        agent_code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "zeus10").glob("*.py")) + (ROOT / "zeus_v016.py").read_text(encoding="utf-8")
+        agent_code = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "zeus10").glob("*.py")) + (ROOT / "zeus_v017.py").read_text(encoding="utf-8")
         for u in set(re.findall(r"AIZ10_fnc_\w+", agent_code)):
             self.assertIn(u, names, f"the agent calls {u} but the mission never defines it")
 

@@ -1,5 +1,5 @@
 @echo off
 cd /d "%~dp0"
 >>orders_inbox.txt echo /quit
-echo Stop sent - AI Zeus V016 shuts down within a second.
+echo Stop sent - AI Zeus V017 shuts down within a second.
 timeout /t 3 >nul

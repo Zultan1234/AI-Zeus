@@ -116,6 +116,9 @@ from zeus6.officer import TaskOfficers  # noqa: E402
 from zeus6.taskboard import TaskBoard  # noqa: E402
 from zeus6.verifier import Verifier, normalise  # noqa: E402
 from zeus8 import voices as v8  # noqa: E402
+from zeus17 import voice17  # noqa: E402
+from zeus17.tools17 import Tools17  # noqa: E402
+v8.ZEUS_TEXT_SYS = voice17.ZEUS_TEXT_SYS                 # V017: a fun, friendly Zeus (V016 playtest: rude, too serious)
 from zeus8.comms import CommsContext  # noqa: E402
 from zeus8.livesync import LiveSync  # noqa: E402
 from zeus8.models import Router, load_keys  # noqa: E402
@@ -170,7 +173,7 @@ from zeus16 import tools16 as ztools16  # noqa: E402
 from zeus16.camera16 import Vision16  # noqa: E402
 from zeus16.tools16 import Tools16, patch_schemas16  # noqa: E402
 
-VERSION = "V016"
+VERSION = "V017"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -706,7 +709,7 @@ Use the facts in WORLD (what really is around the player). Rules:
   optionally reveal_intel at a TRUE enemy location from WORLD. Failure: a small flavourful find
   ("No intel, but you find an empty cigarette box").
 - Actions on civilians (*punch*, *grab*, *give water*): civ_react + npc_say for their reaction.
-- Rude or trolling players: a light, funny consequence (animate pushups/squats 1-3 reps) + one witty line.
+- Real trolling (team-kills, griefing - not banter): a light, funny consequence (animate pushups/squats 1-3 reps) + one witty line.
 - Impossible actions: say why, briefly. Keep it fair and fun; never break the mission.
 - Requests that need the Director (spawn things, transport, missions): forward_to_zeus (or ask_director when
   available) - never promise them yourself.""",
@@ -1635,7 +1638,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
         return "holding"
 
 
-class Tools(Tools16, Tools15, Tools14, Tools13, Tools12, ToolsBase):
+class Tools(Tools17, Tools16, Tools15, Tools14, Tools13, Tools12, ToolsBase):
     """V012: eyes, sets, poses, puppets, commander plays + fixes to the older tools (zeus12/tools12.py)."""
 
 
@@ -1651,12 +1654,13 @@ def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens
     used, t0, tin, tout, tcache, used_model = [], time.time(), 0, 0, 0, model
     meta = {}
     last_text, spoke = "", False                     # V013: a chat reply written as text (no speech tool) is still delivered
+    outs = []                                        # V017: (tool, result) - a chat role that ran out of rounds still answers
     for _ in range(rounds + 1):
         try:
             resp = client.create(model, max_tokens, system, msgs, defs, temperature=temperature)
         except Exception as e:
             cprint("warn", f"[{agent}] API: {e}")
-            return {"text": "", "spoke": spoke, "used": used, "error": str(e)}
+            return {"text": "", "spoke": spoke, "used": used, "error": str(e), "outs": outs}
         content = resp.get("content", [])
         u = resp.get("usage", {})
         tin += u.get("input_tokens", 0)
@@ -1689,7 +1693,7 @@ def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens
                     continue
             elif nm not in META:
                 if spent >= budget:
-                    results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": "REFUSED: action budget spent."})
+                    results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": "REFUSED: no more actions this time. Do NOT mention budgets, cycles or limits to anyone - say what was done, and hand the rest on as an order (it will be done next)."})
                     continue
                 spent += 1
                 acted = True
@@ -1704,13 +1708,14 @@ def run_llm(ctx, cfg, agent, model, system, user, tool_names, budget, max_tokens
                 bad = out.startswith(("REFUSED", "INVALID", "FAILED", "NOT", "UNKNOWN", "tool error", "TOO_HEAVY", "NO_", "WHICH"))
                 cprint("warn" if bad else "game", f"  -> {out[:300]}")
             results.append({"type": "tool_result", "tool_use_id": tu["id"], "content": out[:5000]})
+            outs.append((nm, str(out)[:700]))
         msgs.append({"role": "user", "content": results})
         if all(u["name"] in ("hold", "remember", "complete_order", "end_operation") for u in uses):
             break
     if must_act and not acted:
         cprint("warn", f"[{agent}] ended without acting (stop={meta.get('stop')}, blocks={meta.get('blocks')})")
     trace.record(agent, "cycle", used, time.time() - t0, tin, tout, used_model, meta, cached=tcache)
-    return {"text": last_text, "spoke": spoke, "used": used}
+    return {"text": last_text, "spoke": spoke, "used": used, "outs": outs}
 
 
 # ===================================================================== DIRECTOR
@@ -2222,8 +2227,30 @@ class ChatAgent(threading.Thread):
         self.ctx["replying"] = {"t": time.time(), "calls": 0 - max(0, len(speakers) - 1), "who": speakers[0]}
         res = run_llm(self.ctx, self.cfg, f"chat:{role}", f"role:{'hq' if role == 'hq' else 'gm'}", system, user, role_tools(role, self.cfg), 3,
                       self.cfg["chat_max_tokens"], rounds=3, temperature=self.temp("hq" if role == "hq" else "gm"))
-        self.deliver_unsent("hq" if role == "hq" else "zeus", speakers[0], res)
+        if not self.deliver_unsent("hq" if role == "hq" else "zeus", speakers[0], res):
+            self.final_say("hq" if role == "hq" else "zeus", speakers[0], system, user, res)
         self.ctx["replying"] = None
+
+    def final_say(self, role, who, system, user, res, npc=None):
+        """V017: the chat model used its rounds on tools (look, sitrep, ask_director...) and never answered - the player
+        saw nothing (V016 playtest, 22:26). One more short call with only the speech tool, given what it found."""
+        if not isinstance(res, dict) or res.get("spoke") or res.get("error"):
+            return False
+        used = list(res.get("used") or [])
+        if not used or "hold" in used or "forward_to_zeus" in used:
+            return False
+        speech = {"hq": "radio", "npc": "npc_say", "soldier": "npc_say"}.get(role, "gm_say")
+        if speech == "npc_say" and not npc:
+            return False
+        found = "\n".join(f"- {n}: {o}" for n, o in (res.get("outs") or [])[-5:])
+        u2 = (user + f"\n\nYOU ALREADY CHECKED / ASKED (tool results):\n{found}\n"
+              f"Now answer {who} with ONE {speech} call, in your own voice, using these results. Nothing else.")
+        model = {"soldier": "npc", "npc": "npc", "hq": "hq"}.get(role, "gm")
+        r2 = run_llm(self.ctx, self.cfg, f"chat:{role}", f"role:{model}", system, u2, [speech], 1,
+                     self.cfg["chat_max_tokens"], rounds=0, temperature=self.temp("npc" if role == "soldier" else model))
+        ok = bool(r2.get("spoke")) or self.deliver_unsent(role, who, r2, npc)
+        cprint("chat", f"[{role}] final answer round: {'delivered' if ok else 'nothing to say'}")
+        return ok
 
     def deliver_unsent(self, role, who, res, npc=None):
         """V013: the model wrote its answer as plain text and never called a speech tool ("facing south" after a sitrep -
@@ -2377,7 +2404,8 @@ class ChatAgent(threading.Thread):
         res = run_llm(self.ctx, self.cfg, f"chat:{role}", f"role:{ {'soldier': 'npc', 'npc': 'npc'}.get(role, role)}", system, user, tool_names, 3,
                       self.cfg["chat_max_tokens"], rounds=3 if role in ("hq", "gm") else 2,
                       temperature=self.temp("npc" if role == "soldier" else role))
-        self.deliver_unsent(role, who, res, npc)
+        if not self.deliver_unsent(role, who, res, npc):
+            self.final_say(role, who, system, user, res, npc)
         self.ctx["replying"] = None
         self.history.append(f"{who} [{channel}]: {text}")
 
@@ -2546,7 +2574,7 @@ def unsent_reply(res) -> str:
     """-> the text to deliver when a chat model answered in text without a speech tool, else ''."""
     if not isinstance(res, dict) or res.get("spoke") or not res.get("text"):
         return ""
-    if any(u in ("hold", "ask_director", "forward_to_zeus", "answer_comms") for u in res.get("used") or []):
+    if any(u in ("hold", "forward_to_zeus", "answer_comms") for u in res.get("used") or []):   # V017: ask_director answers ARE delivered
         return ""
     t = re.sub(r"[*_`#>]+", "", str(res["text"])).strip().strip('"').strip()
     t = re.sub(r"^(radio|gm_say|npc_say|reply|answer|response)\s*[:\-]\s*", "", t, flags=re.I).strip().strip('"')

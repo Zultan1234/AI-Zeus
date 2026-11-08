@@ -41,7 +41,8 @@ COLOURS = [(255, 0, 255), (0, 255, 255)]          # must match AIZ16_camColors i
 LOOK_INTENT = re.compile(
     r"\b(look at|take a look|have a look|look again|can you see|do you see|you see (it|that|the)|check (if|whether|that|it|on|the|again)|"
     r"did it work|does (it|that|this) look|how does (it|that) look|is (it|that) (there|parked|next to|inside|under|on|right)|"
-    r"where did (you|it) (put|park|go)|screenshot|camera|show me|verify|confirm (it|that)|eyes on)\b", re.I)
+    r"where did (you|it) (put|park|go)|screenshot|camera|show me|verify|confirm (it|that)|eyes on|what (do|can) (you|u) see|"
+    r"is there (a|an|any) \w+ (here|there|near|around|in front|behind)|u see (it|that|the))\b", re.I)
 SYS_CAM = ("You check a picture from a game master's camera in Arma 3 (a military game). The thing being checked is in the "
            "CENTRE of the picture. Answer the question only from what you can SEE: placement, whether things stand on the ground "
            "and not inside walls, houses, rocks or each other, and whether it matches what was asked. Do not invent details. "
@@ -166,6 +167,7 @@ class CamPolicy:
     # -- inputs
     def player_asked(self, who, text):
         self.asked = (time.time(), who, str(text)[:160])
+        self.used_on_ask = 0
 
     def recently_asked(self):
         return self.asked if self.asked and time.time() - self.asked[0] < self.ask_window_s else None
@@ -317,9 +319,9 @@ class Vision16(Vision15):
                 return f"camera not used: {why}. Use scene_detail / area_map / lookup for what is where."
             if size is None:
                 g = self.ctx.get("ground")
-                size = 4.0
+                size = 14.0 if (key and str(key).upper().startswith("C")) else 4.0
                 if key and g is not None and key in g.scenes:
-                    size = float(g.scenes[key].get("radius") or g.scenes[key].get("r") or 25)
+                    size = float(g.scenes[key].get("radius") or g.scenes[key].get("r") or 14)   # V017: 25 was too far (67 m)
             img, why, meta = self.cam_shot(tgt, view or ("over" if key else "over"), size)
             if img is not None:
                 self.policy.record(purpose, ph)

@@ -1,3 +1,16 @@
+# AI Zeus V017
+
+V017 = V016 plus fixes from the V016 test (8 Nov 2026). Pairs with **AI_ZEUS_TEST_ALTIS_V017** (RHS) or **..._NORHS_V017**.
+- **Zeus is friendly now:** a fun, laid-back mate who teases, hypes good plays and says yes; no more "testing my
+  patience" or excuses about budgets / cycles (`zeus17/voice17.py`, `config.json` -> `persona`).
+- **Replies always reach the game:** an answer written after `ask_director` is sent; if a chat role used all its
+  rounds on tools without answering, one short extra call makes it answer (console: `final answer round`).
+- **Locations understand keys:** `V2` (a vehicle), `C5` (a scene), `A4` (from area_map) and bare grids `161172`
+  ("park the HEMTT next to the Marshall" failed on `unknown location 'V2'`).
+- **Camera:** one player request allows two looks; narrower lens and closer framing for scenes.
+
+---
+
 # AI Zeus V016
 
 V016 is V015 plus **the AI camera that actually works** (8 Nov 2026). The V015 R2T read-back never delivered a picture,

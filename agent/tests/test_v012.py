@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v016 as z  # noqa: E402
+import zeus_v017 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus12 import commander as C  # noqa: E402
 from zeus12 import eyes as E  # noqa: E402
@@ -29,7 +29,7 @@ SENT = []
 
 
 def _mission_dir():
-    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V016.Altis", ROOT.parent / "mission"):
+    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V017.Altis", ROOT.parent / "mission"):
         if (p / "aizeus12.sqf").exists():
             return p
     try:
@@ -350,8 +350,8 @@ class TestWiring(unittest.TestCase):
 
     def test_config(self):
         cfg = json.loads((ROOT / "config.json").read_text())
-        self.assertIn("AI_ZEUS_TEST_ALTIS_V016.Altis", cfg["mission_dir"])
-        self.assertEqual(cfg["start_bat"], "start_v016.bat")
+        self.assertIn("AI_ZEUS_TEST_ALTIS_V017.Altis", cfg["mission_dir"])
+        self.assertEqual(cfg["start_bat"], "start_v017.bat")
         self.assertFalse(cfg["models"]["designer"]["thinking"])
         for f in ("eyes", "truth_gate", "puppet_gate", "commander"):
             self.assertTrue(cfg["features"][f], f)
@@ -359,7 +359,7 @@ class TestWiring(unittest.TestCase):
     def test_mission_check_switches_folder(self):
         import tempfile
         root = Path(tempfile.mkdtemp())
-        (root / "AI_ZEUS_TEST_ALTIS_V016.Altis").mkdir()
+        (root / "AI_ZEUS_TEST_ALTIS_V017.Altis").mkdir()
         (root / "AI_ZEUS_TEST_ALTIS_NORHS_V016.Altis").mkdir()
 
         class B:
@@ -368,9 +368,9 @@ class TestWiring(unittest.TestCase):
         class Ch:
             cfg = {"mission_dir": str(root / "AI_ZEUS_TEST_ALTIS_NORHS_V016.Altis")}
         b, ch = B(), Ch()
-        self.assertEqual(z.mission_check("AI_ZEUS_TEST_ALTIS_V016 Altis", b, ch), "switched")
-        self.assertEqual(b.dir, root / "AI_ZEUS_TEST_ALTIS_V016.Altis" / "aizeus5")
-        self.assertEqual(z.mission_check("AI_ZEUS_TEST_ALTIS_V016 Altis", b, ch), "ok")
+        self.assertEqual(z.mission_check("AI_ZEUS_TEST_ALTIS_V017 Altis", b, ch), "switched")
+        self.assertEqual(b.dir, root / "AI_ZEUS_TEST_ALTIS_V017.Altis" / "aizeus5")
+        self.assertEqual(z.mission_check("AI_ZEUS_TEST_ALTIS_V017 Altis", b, ch), "ok")
 
 
 # ===================================================================== mission files

@@ -1,21 +1,19 @@
-# AI Zeus V016
+# AI Zeus V017
 
-*Built and played 8 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 8 November 2026 (not played). Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- The AI camera: a small picture-in-picture view that the agent screenshots and a vision model checks.
-- Placements are verified by the camera (CAMERA CHECK).
+- A friendly Zeus voice; replies always reach the game.
+- Locations accept short keys and grids; two camera looks per request.
 
 ## What the playtest found
 
-- Played 8 Nov, 52 min, 73 model calls, $0.09.
-- The camera worked and caught a bad move.
-- Zeus was rude; replies were lost; the story's landmarks didn't match the ground.
+- Not played on its own; folded into V018.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v016.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v017.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

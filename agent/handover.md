@@ -1,4 +1,4 @@
-# AI Zeus for Arma 3: handover (V1 to V016)
+# AI Zeus for Arma 3: handover (V1 to V017)
 
 As of 2026-11-08. **Read this first** in any new session. It replaces the older handovers (`AI_Zeus_HANDOVER.md`,
 `Another text`, the V011/V012 `handover.md`). Playtest notes and build notes live in the Claude project "Ai_zeus"
@@ -42,13 +42,17 @@ spawns enemies, runs missions and plays characters live.
 
 ## 3. Current state
 
-- **Latest build: V016** (built 8 Nov 2026), **not played yet** - V015 plus the AI camera by crop capture
-  (`claude/V016_build.md`). V015 was never played either.
+- **Latest build: V017** (built 8 Nov 2026), **not played yet**: V016 plus a friendly Zeus voice (`zeus17/voice17.py`),
+  replies that always reach the game (text after ask_director; a final answer round), locations that accept V2 / C5 / A4 /
+  bare grids (`zeus17/tools17.py`), two looks per player request, and a narrower camera lens.
+- **V016** (8 Nov) added the AI camera by crop capture (`claude/V016_build.md`). It was played on 8 Nov: the camera works
+  (`claude/playtest_V016_2026-11-08.md`).
+- **Tool and structure map:** `claude/tools_and_structure_V017.md` (107 tools by role and job; the op pipeline; overlaps).
 - **Previous build: V015** (built 8 Nov 2026). V014 was played on 8 Nov (`claude/playtest_V014_2026-11-08.md`).
   - Agent: `Agent_V015`.
   - Missions: `AI_ZEUS_TEST_ALTIS_V015.Altis` (RHS) and `AI_ZEUS_TEST_ALTIS_NORHS_V015.Altis` (vanilla; only `mission.sqm`
     differs).
-- **Tests:** V016: 380 offline tests pass (4 skipped). The V015 / V016 mission scripts are sqflint-clean.
+- **Tests:** V017: 390 offline tests pass (4 skipped). The V015 / V016 mission scripts are sqflint-clean.
 - **R2T camera (AI's own camera):** `extension/aizeus_r2t_x64.dll` (source `mod_src/aizeus_r2t.c`, built with zig
   `python -m ziglang cc -target x86_64-windows-gnu -shared -O2 -s`). Game functions found with GetProcAddress on the game
   exe (`RVExtensionGLock` -> guard, vtable[0] = ReleaseLock; `RVExtensionGGetR2TTexture(name, onResult)`), device from the
@@ -57,7 +61,7 @@ spawns enemies, runs missions and plays characters live.
   (`vision.r2t: off`); V016 replaces it with the crop capture.
   The wiki text (Game Functions / Context / Feature Flags) was pasted by the user on 8 Nov - the page is behind Cloudflare.
 - **New host requirements (V014):** `pip install mss pillow`; Arma in Windowed or Borderless mode (screenshots).
-- `config.json` `mission_dir` points at the RHS V016 mission. If the other mission is hosted, the agent notices from
+- `config.json` `mission_dir` points at the RHS V017 mission. If the other mission is hosted, the agent notices from
   the `AIZ12_MISSION` log line and switches folders by itself.
 - **Best playtest score so far:** 6/10, for V008.
 - **Bridge:** solid since V010, but it flapped between channels in the V013 playtest (not seen in the V014 playtest). The host needs
@@ -66,14 +70,14 @@ spawns enemies, runs missions and plays characters live.
   bottom-right (`AIZ16_fnc_camShow`), the agent screenshots and crops it (`zeus16/camera16.py`, frame colour magenta/cyan
   per shot). Build phase (players far / op being set up) = checks freely; play phase = only after placements, never in a
   fight, 1 per 90 s; chat roles may `look` only after a player asks. Placement tools end with a CAMERA CHECK line.
-- **Next step:** a V016 playtest, starting with `/cam HQ` (checklist in `claude/V016_build.md`), then the V015 checks in section 9.
+- **Next step:** the user is sending ideas for better story generation and placement (V018). Then a V017 playtest.
 
 ## 4. Paths
 
 | What | Where |
 | --- | --- |
 | Agents root | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\` |
-| Current agent | `...\Agents\Agent_V016` (`zeus_v016.py`, `start_v016.bat`, `start_v016_background.bat`, `stop_v016.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
+| Current agent | `...\Agents\Agent_V017` (`zeus_v017.py`, `start_v017.bat`, `start_v017_background.bat`, `stop_v017.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
 | Missions | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\` |
 | Arma log | `%LOCALAPPDATA%\Arma 3\Arma3_x64_<date>.rpt` (`C:\Users\mahdi\AppData\Local\Arma 3`) |
 | DLL command folder | `%LOCALAPPDATA%\AIZeus\bridge\` |
@@ -154,6 +158,7 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 | `zeus12/` | Eyes (sitreps, journal, TruthGate), tools12 (`place_for`, `build_set`, `pose`, `puppet`, `group_play`, name injection via thread-local `_q`), `sets.json` (12 sets), commander, twist deck, ops (op types + content check), memory12, decor12. |
 | `zeus13/` | V013: `quick.py` (Shortcut13), `twists13.py` (travel twists), `life.py` (TownLife), `truth13.py` (TruthGate13 + PromiseGuard), `tools13.py` (Tools13 mixin), `commander13.py`, `decor13.py`, `ops13.py` (DESIGNER_V13, validate_plan13, PhaseRunner13). |
 | `zeus14/` | V014: `library.py` + `compositions.json` (scenes), `sqe.py`, `cfgparse.py`, `sites.py` (SiteDB, `ctx["sites"]`), `oprecord.py` (OpRecord + PromiseGuard14), `claims.py`, `actions.py`, `vision.py`, `pacing.py`, `creative.py`, `factions.py`, `ops14.py` (validate_plan14, PhaseRunner14), `twists14.py`, `tools14.py` (Tools14: `build_scene`, `sites`, `compositions`, `look`, `passive`, `set_faction`, `build_course`, `describe_building`). Composition library is `ctx["comps"]` (`ctx["library"]` is the skill library). |
+| `zeus17/` | V017: `voice17.py` (friendly Zeus prompt + persona), `tools17.py` (Tools17: `_loc` resolves V/P/N keys live, C scenes, A area ids, bare grids). Final class `Tools(Tools17, Tools16, ...)`. |
 | `zeus16/` | V016: `camera16.py` (`capture_window`, `find_panel`, `CamPolicy`, `Vision16`), `tools16.py` (Tools16: CAMERA CHECK after place/move/replace vehicle, `expect` / `verify` args, look gated for chat roles, op set-up marker). Final class `Tools(Tools16, Tools15, ...)`. |
 | `zeus15/` | V015: `tools15.py` (Tools15: `scene_detail`, `move_to_spot`, `area_map`, `place_vehicle`, `replace_vehicle`; build_scene manifest + size, vehicle clip check, honest lookup, faction guard, look at), `ground.py` (`Ground` = `ctx["ground"]`: scene manifests, area map text, unit fixes), `vision15.py` (`Vision15`: AI camera via R2T, else host screen only when the target is on it). |
 
@@ -218,6 +223,7 @@ V016: `/cam [place|key] /campolicy`
 
 | Built | Version | What changed | Why |
 | --- | --- | --- | --- |
+| 8 Nov 2026 | **V017** | Friendly Zeus; replies always delivered (after ask_director, final answer round); budget talk hidden from players; keys / area ids / grids as locations; 2 looks per request; camera fov 0.55 | V016 playtest |
 | 8 Nov 2026 | **V016** | AI camera by cropping a small framed PiP box out of a screenshot; build vs play usage rules; placements verified by the camera (CAMERA CHECK); look for chat roles only when a player asks | R2T read-back failed; user wants verified placements without distraction |
 | 8 Nov 2026 | **V015** | Ground awareness: scene manifests (structures by meaning, side, floors, ray-probed tops), guards posted like a human Zeus (guns, tower tops, bunker top floors) after the scene settles, post-spawn unit check (back on spot, out from under floors, wrong faction swapped), whole-footprint scene placement (no clipping, size by request, smaller fallback), compound-scale area map (walls, sheds, gates, enclosure + free floor), place_vehicle inside / under / along / exact, replace_vehicle, vehicle clip check, honest lookup (world search before "doesn't exist"), faction convert + vanilla guard, vision needs a target (R2T rig, gated screenshots), design_operation crash fix | V014 playtest |
 | 7 Nov 2026 | **V014** | 2,461 ZEC/ALiVE compositions + Eden/Workshop `.sqe` import, `build_scene` (fit, verify, repair, guards); site database (measured places, `site:X..`); screenshot inspection via mss/Pillow + DeepSeek Flash images (no camera change); operation record + promise check on it; NPC claims made real; action lifecycle (verify, ACTIONS FAILED); pacing (quiet = hold); ops history + creative dimensions in the designer; mod factions (`set_faction`); passive/parley enemies; kart course; measured building facts; join ≠ death; live objectives; officer rounds 8; vehicle look-up skips men; puppets unstick | V013 playtest + "human Zeus" review |
@@ -237,6 +243,7 @@ V016: `/cam [place|key] /campolicy`
 
 | Playtest | Worked | Problems | Led to |
 | --- | --- | --- | --- |
+| V016 (8 Nov, 53 min, solo, RHS): `playtest_V016_2026-11-08.md` | Camera works (CAMERA CHECK caught a bad move); op deployed; NPC defector | Zeus rude; replies lost after ask_director / out of rounds; `V2` / `A4` not locations; chat op request stalled 20 min; story landmarks not matching the ground (church 250 m off, baker / Marek never made); marker skipped but claimed; pickup LZ 330 m away | V017 (+ V018 ideas) |
 | V014 (8 Nov, 55 min, RHS): `playtest_V014_2026-11-08.md` | Bridge stable; set_faction; checkpoint scene; Telos fight; crash-site twist | design_operation TypeError (no brief); bunker system clipping through Telos; scene contents unknown (water tower "doesn't exist", guards on the ground / under barracks); factions missed by snipers / shortcut / HQ units, then set to vanilla by mistake; vision 10 looks wasted on the host's view; Black Hawk never got inside the compound; swapped trucks in random spots, into walls; "under the shed" / "along the sandbag wall" not understood | V015 |
 | V013 (4 Nov): `playtest_V013_2026-11-04.md` | Town life, NPC talk, kart course in the end | Join counted as death; "big white house" from class name; promise check blocked planned hostage; invented pickup; posed worker NOT MOVING; RHS faction failed; officer wasted rounds on find_class; QRF badly placed; large op slow and silent; objective went "gone"; "Hunter" spawned a man; bridge flapping | V014 |
 | V012 #2 (3 Nov, 45 min, RHS): `playtest_V012_2026-11-03b.md` | No crash; puppets followed/boarded; heli landed; field helipad; journal; bearings; Zeus good under trolling / prompt injection | Captive camp built inside a ruined house; captives promised but never made; roadblock = squad in Gravia; 1200 m HQ rule starved the op; "mortar pit" = 2 riflemen; enemies in the open; truth gate false alarms (C14); wrong BDA; two hostages (Angelos/Dimitris); teleport moved the Ghost Hawk; hostage as medic; clean-up removed the camp; dup guard blocked god-mode bolts | V013 |
@@ -325,6 +332,7 @@ V016: `/cam [place|key] /campolicy`
 | --- | --- |
 | `claude/project_context.md` | Older summary (as of V011). This handover supersedes it. |
 | `claude/V012_proposals.md` | The V012 design proposals (eyes, direct control, ops, twists...). |
+| `claude/tools_and_structure_V017.md` | All tools by role and job, the op pipeline, the code map, overlaps. |
 | `claude/V012_build.md` … `claude/V016_build.md` | What each build contains and what to check. |
 | `claude/playtest_V011_2026-11-02.md`, `claude/playtest_V012_2026-11-03.md`, `claude/playtest_V012_2026-11-03b.md`, `claude/playtest_V013_2026-11-04.md`, `claude/playtest_V014_2026-11-08.md` | Playtest analyses. |
 | `claude/handover_r2t.md` | The V015 R2T read-back investigation (stopped; superseded by the V016 crop). |

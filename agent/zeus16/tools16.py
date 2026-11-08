@@ -148,6 +148,8 @@ class Tools16:
                     info = self._key_info(s.upper())
                     if info:
                         pos, size, subject = info["pos"], float(info.get("r") or 3), f"the {info.get('name') or info.get('cls')} ({s.upper()})"
+            if re.fullmatch(r"\d{6}|\d{8}", s):
+                s = f"grid:{s}"                   # V017: a bare grid
             if pos is None and not key:
                 try:
                     pos = list(self._loc(s)[:2])
@@ -161,5 +163,7 @@ class Tools16:
         except TypeError:
             out = v.look(a["question"], key, pos)
         if purpose == "asked" and pol is not None and str(out).startswith("[AI camera]"):
-            pol.asked = None                      # one request = one look
+            pol.used_on_ask = getattr(pol, "used_on_ask", 0) + 1
+            if pol.used_on_ask >= 2:              # V017: one request = up to two looks (V016: one, then refused)
+                pol.asked, pol.used_on_ask = None, 0
         return out
