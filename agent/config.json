@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V014.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V015.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v014.db",
+  "db_path": "zeus_v015.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -87,7 +87,8 @@
     "action_lifecycle": true,
     "vision": true,
     "compositions": true,
-    "pacing": true
+    "pacing": true,
+    "ground": true
   },
   "governor": {
     "max_active_tasks": 3,
@@ -130,16 +131,16 @@
     "vision": {
       "model": "deepseek-flash",
       "thinking": false,
-      "_help": "V014 screenshot inspection: DeepSeek V4.1 Flash takes images. If your account rejects images, set vision.enabled false."
+      "_help": "V015 screenshot inspection: DeepSeek V4.1 Flash takes images. If your account rejects images, set vision.enabled false."
     }
   },
   "admins": [],
-  "world_db": "world_v014.db",
+  "world_db": "world_v015.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v014.bat",
+  "start_bat": "start_v015.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -234,7 +235,7 @@
     "range_m": 1500
   },
   "twists": {
-    "_help": "level off | low (every ~25 min) | normal (~15) | high (~9). Only in the field / during an operation; /twists <level> in the console. V014: twists ON THE WAY - while players drive / fly, at most one per trip, at least travel_gap_min after the last twist; flat_tire false = never their own car.",
+    "_help": "level off | low (every ~25 min) | normal (~15) | high (~9). Only in the field / during an operation; /twists <level> in the console. V015: twists ON THE WAY - while players drive / fly, at most one per trip, at least travel_gap_min after the last twist; flat_tire false = never their own car.",
     "level": "normal",
     "first_after_min": 8,
     "travel_gap_min": 7,
@@ -247,7 +248,7 @@
     "confirm_s": 2.5
   },
   "quick": {
-    "_help": "V014 quick requests (HQ's fast path). Before an operation / at HQ (base_radius_m): as before. During an operation away from HQ: in_op rules per request kind (deny | near | director | drop | allow), at most max_per_op for the team, team_gap_s between them; ammo comes as a delayed supply drop (drop_delay_s, drop_every_s). Admins / god mode skip it.",
+    "_help": "V015 quick requests (HQ's fast path). Before an operation / at HQ (base_radius_m): as before. During an operation away from HQ: in_op rules per request kind (deny | near | director | drop | allow), at most max_per_op for the team, team_gap_s between them; ammo comes as a delayed supply drop (drop_delay_s, drop_every_s). Admins / god mode skip it.",
     "base_radius_m": 600,
     "max_per_op": 3,
     "team_gap_s": 240,
@@ -270,14 +271,14 @@
     }
   },
   "life": {
-    "_help": "V014 town life: towns within auto_radius_m of a player live at default_level (none | low | normal | busy) unless the operation / town_life says otherwise. The mission builds a town only while a player is within ~1.1 km.",
+    "_help": "V015 town life: towns within auto_radius_m of a player live at default_level (none | low | normal | busy) unless the operation / town_life says otherwise. The mission builds a town only while a player is within ~1.1 km.",
     "enabled": true,
     "default_level": "low",
     "auto_radius_m": 2500,
     "every_s": 45
   },
   "compositions": {
-    "_help": "V014: ~2400 hand-made scenes from the ZEC templates (ALiVE, GPL-2) ship in zeus14/compositions.json. Extra folders are scanned for Eden .sqe compositions (workshop / your profile).",
+    "_help": "V015: ~2400 hand-made scenes from the ZEC templates (ALiVE, GPL-2) ship in zeus14/compositions.json. Extra folders are scanned for Eden .sqe compositions (workshop / your profile).",
     "dirs": [
       "C:\\Program Files (x86)\\Steam\\steamapps\\workshop\\content\\107410",
       "~\\OneDrive\\Documents\\Arma 3 - Other Profiles",
@@ -286,28 +287,29 @@
     ]
   },
   "sites": {
-    "_help": "V014 measured places (flat ground, road shoulders, compounds, hills, woods). Cached per map in sites/.",
+    "_help": "V015 measured places (flat ground, road shoulders, compounds, hills, woods). Cached per map in sites/.",
     "scan_radius_m": 450,
     "background_every_s": 120
   },
   "vision": {
-    "_help": "V014: screenshots of the Arma window with mss/Pillow (pip install mss pillow). Never moves your camera. Arma must be windowed or borderless and in front.",
+    "_help": "V015: screenshots of the Arma window with mss/Pillow (pip install mss pillow). Never moves your camera. Arma must be windowed or borderless and in front. V015: with the optional aizeus_r2t extension the AI uses its own camera (r2t: auto | off - OFF since the 8 Nov probe: Arma's R2T hand-over answers once per session; the DLL stays for later tests); without it, a screenshot only when the target is on the host's screen.",
     "enabled": true,
     "max_per_hour": 10,
-    "near_m": 250
+    "near_m": 250,
+    "r2t": "off"
   },
   "claims": {
-    "_help": "V014: when an NPC claims a concrete thing (his cousin's pickup), code makes it real near him.",
+    "_help": "V015: when an NPC claims a concrete thing (his cousin's pickup), code makes it real near him.",
     "enabled": true,
     "max_per_hour": 3
   },
   "pacing": {
-    "_help": "V014: quiet / steady / push from the journal and chat. Quiet = leave the players alone.",
+    "_help": "V015: quiet / steady / push from the journal and chat. Quiet = leave the players alone.",
     "quiet_after_fight_s": 150,
     "push_after_min": 14
   },
   "actions": {
-    "_help": "V014: every world-changing tool call gets an action id and is checked in the game ~20 s later.",
+    "_help": "V015: every world-changing tool call gets an action id and is checked in the game ~20 s later.",
     "verify_after_s": 8
   },
   "officer_rounds": 8

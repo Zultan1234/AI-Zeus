@@ -208,7 +208,7 @@ class Vision(threading.Thread):
         summary = f"{res.get('verdict', '?')}: {res.get('summary', '')}"[:200] + fixed
         self.findings.append(f"{time.strftime('%H:%M')} {key or 'view'}: {summary}")
         self.log("game", f"vision look ({question[:50]}): {summary}")
-        return summary + ("; issues: " + "; ".join(f"#{i.get('n')} {i.get('problem', '')[:50]}" for i in issues[:5]) if issues else "")
+        return summary + ("; issues: " + "; ".join(f"#{i.get('n')} {str(i.get('problem') or '')[:50]}" for i in issues[:5]) if issues else "")
 
     def _ask(self, text: str, b64: str) -> dict:
         router = self.ctx["client"]

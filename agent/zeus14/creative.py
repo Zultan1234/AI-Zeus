@@ -53,7 +53,7 @@ class OpsHistory:
 
     def add(self, plan: dict, area: str):
         self.items.append({"t": time.time(), "date": time.strftime("%Y-%m-%d"), "name": plan.get("name"), "type": plan.get("type"),
-                           "area": area, "concept": plan.get("concept", "")[:140], "twists": [], "outcome": ""})
+                           "area": area, "concept": str(plan.get("concept") or "")[:140], "twists": [], "outcome": ""})
         self.items = self.items[-12:]
         self.save()
 

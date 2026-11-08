@@ -1,19 +1,67 @@
-# AI Zeus V014
+# AI Zeus V015
 
-An AI game master for Arma 3. V014 is V013 plus the fixes from the V013 playtest (4 Nov 2026) and the "act like a
-human Zeus" review: about 2,400 hand-made scenes (compositions) fitted to measured places, a look at the host's screen to
-check what was built, one operation record everyone follows, NPC claims made real, and a pacing sense that knows when to
-leave the players alone. It pairs with the mission **AI_ZEUS_TEST_ALTIS_V014** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V014**.
+An AI game master for Arma 3. V015 is V014 plus **ground awareness**, from the V014 playtest (8 Nov 2026): Zeus knows
+what is inside every scene it builds (water tower, bunker with 2 floors, barracks...), where a man can stand, posts
+guards the way a human Zeus would, checks every new AI unit after it spawns, only builds where a scene's whole footprint
+is clear, reads a compound at compound scale (walls, sandbag lines, sheds, gates), and parks vehicles inside / under /
+along / exactly where an old one stood. Pairs with **AI_ZEUS_TEST_ALTIS_V015** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V015**.
 
-## Start order (important)
-1. **Untick the old @AIZeus mod** in the Arma 3 Launcher (no mod needed).
-2. Arma 3 Launcher: **BattlEye OFF** (host only), keep `-filePatching`. **Close Arma.**
-3. Once: `pip install mss pillow` (for screenshots). Set Arma to **Windowed or Borderless** (Options > Video > Display
-   Mode) - exclusive fullscreen gives black screenshots.
-4. Start **start_v014.bat** (or start_v014_background.bat) FIRST, then Arma, and host **AI_ZEUS_TEST_ALTIS_V014**.
-   The console says `compositions: 2461 hand-made scenes`, `mission: V014 loaded`, then `sites: measured ... places`.
+## Start order
+Same as V014: untick the old @AIZeus mod, BattlEye OFF (host), start **start_v015.bat** first, then host
+**AI_ZEUS_TEST_ALTIS_V015**. The console says `mission: V015 loaded: scene contents, standing spots, ...`.
 
-## What's new in V014
+## What's new in V015
+**Every scene knows what is in it** (`aizeus15.sqf`, `zeus15/ground.py`, tool `scene_detail`)
+- After a scene is built the mission lists its structures by meaning and side ("#3 water tower (west side) - top
+  platform 2 spots, NOBODY UP THERE"), measures floors from the building positions and probes roofs / tower platforms
+  with ray casts. The build answer and the Director's SCENES lines show it.
+- `move_to_spot(group, scene, object, top / floor N)`: "put the snipers on the water tower", "bunker guards on floor 2".
+
+**Guards a human Zeus would post** - gunners on the guns, marksmen on tower tops, bunker men on the top floor, then
+gates, then the rest. People are placed after the scene has settled (V014: guards created in the same frame fell
+through the barracks floor).
+
+**Every new AI unit is checked 3 s after it spawns** - off its spot / fallen -> put back (then another spot); standing
+under a floor -> lifted onto it; wrong faction (an old spawn path with vanilla classes while the side uses RHS) ->
+swapped for the same role of the faction, same group, same place. The fixes show up as `unit check:` lines.
+
+**Whole-footprint placement** - the best 10 poses of a scene get a full test of every building / wall / barrier
+(horizontal rays along each edge at knee and chest height + vertical rays over the footprint). Nothing clips, or the
+scene doesn't go there (V014 let 15% clip: Telos). An "MG nest" asks for a small scene, and a smaller one is tried
+before giving up.
+
+**Compound-scale map** (tool `area_map`) - wall and sandbag lines, sheds with their roof height, gates, helipads,
+buildings with floors, vehicles - ids A1, A2... - and whether the walls close a compound (size, free floor).
+
+**Vehicles placed precisely** (tools `place_vehicle`, `replace_vehicle`)
+- `place_vehicle(V11, inside, near HQ)` / `under` a shed / `along` a wall / `exact` - tested with the vehicle's real
+  size against walls, roofs and other vehicles; DOES_NOT_FIT is said, not hidden.
+- `replace_vehicle(V25, "M1078")`: the new one takes the old one's exact spot and heading, the old one is removed.
+- Every spawned / moved vehicle is checked for clipping and moved clear.
+
+**Honest lookups** - "not registered" is no longer "doesn't exist": scene contents and nearby map objects are searched
+first ("NOT A REGISTERED ENTITY, BUT IT EXISTS: water tower at grid 160174").
+
+**Factions** - `set_faction(..., convert_near=HQ)` converts the units already standing there; a complaint that units
+"are vanilla" no longer switches the side to vanilla.
+
+**Vision: the AI's own camera** (`extension/aizeus_r2t_x64.dll`, source `mod_src/aizeus_r2t.c`)
+- A look needs a target. The mission points a separate camera at it (overhead / approach / close), renders it into the
+  texture `aizeus_r2t` (Arma 3 2.22 render-to-texture), and the R2T extension copies that picture to a file. The
+  host's view never moves, and new scenes are checked right away instead of waiting for the host to walk by.
+- The agent installs the DLL next to arma3_x64.exe like the bridge DLL (start the agent BEFORE Arma). It is separate
+  from the bridge: if it misbehaves, set `vision.r2t` to `off` in config.json and delete `aizeus_r2t_x64.dll` from the
+  Arma 3 folder - nothing else changes.
+- Needs **Picture-in-Picture enabled** (Options > Video > PiP) and Arma 2.22+. The console says
+  `vision: AI camera (AIZeusR2T 1.0 lock:1 r2t:1)` on the first look. `/r2t HQ` takes a test picture.
+- Without it (or if it fails): a screenshot only when the target is on the host's screen - no budget spent on the sky.
+
+**Fixes** - the operation designer no longer crashes when the model leaves out the story / briefing (V014: TypeError
+twice, no brief), and every operation gets a briefing.
+
+**Console:** `/scene [key]  /area [place]  /r2t [place]` (plus the V014 commands).
+
+## What's new in V014 (still in V015)
 **Hand-made scenes (compositions)** - `zeus14/library.py`, `zeus14/compositions.json`, tool `build_scene`
 - 2,461 scenes from the **ZEC "Zeus and Eden Templates"** by 2600K (Steam Workshop 642912021), as shipped in ALiVE
   (GPL-2): checkpoints, camps, outposts, mortar pits, HQs, field hospitals, caches, roadblocks, AA sites... in urban,
@@ -236,9 +284,9 @@ New console commands: `/eyes` (live sitreps), `/journal`, `/plays` (commander), 
 
 ## How to run
 
-1. Put your key(s) in **start_v014.bat** (only `DEEPSEEK_API_KEY` is required).
-2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V014** on Altis.
-3. Double-click **start_v014.bat**, wait for `mission connected`, then type orders in the console.
+1. Put your key(s) in **start_v015.bat** (only `DEEPSEEK_API_KEY` is required).
+2. Start Arma 3 (with **-filePatching**) and host **AI_ZEUS_TEST_ALTIS_V015** on Altis.
+3. Double-click **start_v015.bat**, wait for `mission connected`, then type orders in the console.
    Console orders are **god mode**: carried out literally, never blocked by the pacing limits.
 
 **Background mode (nothing to keep in front, no alt-tab):** double-click **start_v013_background.bat** instead.
@@ -279,7 +327,9 @@ New in V009:
 
 ## Files
 
-- `zeus_v014.py`: agents, tools and app.
+- `zeus_v015.py`: agents, tools and app.
+- `zeus15\` (V015): `tools15.py` (scene_detail, move_to_spot, area_map, place_vehicle, replace_vehicle, honest lookup,
+  faction guard, clip check), `ground.py` (scene manifests, area text), `vision15.py` (AI camera / gated screenshots).
 - `zeus14\` (V014):
   - `tools14.py`: build_scene, sites, compositions, look, passive, set_faction, build_course, describe_building;
     measured buildings, claims, record hooks, design_operation rewrite.
@@ -303,6 +353,7 @@ New in V009:
   - `voices.py`: prompts.
 - `zeus8\`, `zeus6\`, `zeus5\`: registry, router, task board, verifier, governor, designer, runtime.
 - Mission:
+  - `aizeus15.sqf`, `aizeus15_init.sqf` (V015: scene contents, standing spots, guard posting, unit checks, footprints, area map, vehicle placement, R2T rig).
   - `aizeus14.sqf`, `aizeus14_init.sqf` (V014: sites, scene placement + repair, factions, passive, course, buildings).
   - `aizeus13.sqf`, `aizeus13_life.sqf`, `aizeus13_init.sqf` (V013).
   - `aizeus12*.sqf` (V012).

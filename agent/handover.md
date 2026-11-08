@@ -1,6 +1,6 @@
-# AI Zeus for Arma 3: handover (V1 to V013)
+# AI Zeus for Arma 3: handover (V1 to V015)
 
-As of 2026-11-07. **Read this first** in any new session. It replaces the older handovers (`AI_Zeus_HANDOVER.md`,
+As of 2026-11-08. **Read this first** in any new session. It replaces the older handovers (`AI_Zeus_HANDOVER.md`,
 `Another text`, the V011/V012 `handover.md`). Playtest notes and build notes live in the Claude project "Ai_zeus"
 under `claude/`.
 
@@ -32,7 +32,7 @@ spawns enemies, runs missions and plays characters live.
 - **Every version gets a new agent folder and a matching mission folder** (`Agent_V0NN` + `AI_ZEUS_TEST_ALTIS_V0NN`
   + `..._NORHS_V0NN`). Old versions stay untouched.
 - **The API key lives only in the agent's own `start_*.bat`.** Never read it out, print it, copy it into other files,
-  logs, docs or GitHub. To make a new version's start bats, copy the old ones on the PC with `sed` (v012→v013); never
+  logs, docs or GitHub. To make a new version's start bats, copy the old ones on the PC with `sed` (v014→v015); never
   pass their content through the conversation. Check with `grep -rnoE "sk-[A-Za-z0-9]{16,}"` before packaging.
 - Use light DeepSeek models (`deepseek-flash`). The user wants to stay on DeepSeek.
 - Keep the prompt prefix stable (caching), use thinking only for new orders and escalations, and skip idle cycles.
@@ -42,23 +42,31 @@ spawns enemies, runs missions and plays characters live.
 
 ## 3. Current state
 
-- **Latest build: V013** (built 3 Nov 2026), **not played yet.**
-  - Agent: `Agent_V013`.
-  - Missions: `AI_ZEUS_TEST_ALTIS_V013.Altis` (RHS) and `AI_ZEUS_TEST_ALTIS_NORHS_V013.Altis` (vanilla; only `mission.sqm`
+- **Latest build: V015** (built 8 Nov 2026), **not played yet.** V014 was played on 8 Nov (`claude/playtest_V014_2026-11-08.md`).
+  - Agent: `Agent_V015`.
+  - Missions: `AI_ZEUS_TEST_ALTIS_V015.Altis` (RHS) and `AI_ZEUS_TEST_ALTIS_NORHS_V015.Altis` (vanilla; only `mission.sqm`
     differs).
-- **Tests:** 313 offline tests pass (4 skipped). The V013 mission scripts are sqflint-clean.
-- `config.json` `mission_dir` points at the RHS V013 mission. If the other mission is hosted, the agent notices from
+- **Tests:** 353 offline tests pass (4 skipped). The V015 mission scripts are sqflint-clean.
+- **R2T camera (AI's own camera):** `extension/aizeus_r2t_x64.dll` (source `mod_src/aizeus_r2t.c`, built with zig
+  `python -m ziglang cc -target x86_64-windows-gnu -shared -O2 -s`). Game functions found with GetProcAddress on the game
+  exe (`RVExtensionGLock` -> guard, vtable[0] = ReleaseLock; `RVExtensionGGetR2TTexture(name, onResult)`), device from the
+  texture, staging copy -> BMP. Mission rig `AIZ15_fnc_r2tShot` (camera + a 3 px RscPicture so the texture is drawn, waits
+  for lastSeenFrameID). NOT tested in Arma yet - first thing to check. Needs PiP on. Off switch: config `vision.r2t: off`.
+  The wiki text (Game Functions / Context / Feature Flags) was pasted by the user on 8 Nov - the page is behind Cloudflare.
+- **New host requirements (V014):** `pip install mss pillow`; Arma in Windowed or Borderless mode (screenshots).
+- `config.json` `mission_dir` points at the RHS V015 mission. If the other mission is hosted, the agent notices from
   the `AIZ12_MISSION` log line and switches folders by itself.
 - **Best playtest score so far:** 6/10, for V008.
-- **Bridge:** solid since V010. The host needs BattlEye **off**; other players can keep it on.
-- **Next step:** a V013 playtest (checklist in section 9). Then analyse the logs → notes → V014.
+- **Bridge:** solid since V010, but it flapped between channels in the V013 playtest (not seen in the V014 playtest). The host needs
+  BattlEye **off**; other players can keep it on.
+- **Next step:** a V015 playtest (checklist in section 9), starting with `/r2t HQ`.
 
 ## 4. Paths
 
 | What | Where |
 | --- | --- |
 | Agents root | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\` |
-| Current agent | `...\Agents\Agent_V013` (`zeus_v013.py`, `start_v013.bat`, `start_v013_background.bat`, `stop_v013.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
+| Current agent | `...\Agents\Agent_V015` (`zeus_v015.py`, `start_v015.bat`, `start_v015_background.bat`, `stop_v015.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
 | Missions | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\` |
 | Arma log | `%LOCALAPPDATA%\Arma 3\Arma3_x64_<date>.rpt` (`C:\Users\mahdi\AppData\Local\Arma 3`) |
 | DLL command folder | `%LOCALAPPDATA%\AIZeus\bridge\` |
@@ -99,6 +107,7 @@ spawns enemies, runs missions and plays characters live.
   - sqflint doesn't know newer commands. They were added to
     `/usr/local/lib/python3.13/site-packages/sqf/database.py`: `addonfiles`, `alladdonsinfo` (as `NullExpression`) and
     `getmodelinfo`. Earlier sessions also added others (e.g. `checkAIFeature`, `getMissionPath`, `diag_tickTime`).
+  - V015 added a unary `createvehiclelocal` (sqflint crashed with a TypeError on it).
   - The container resets, so re-add them and recreate `lint.sh` when needed. Test that a deliberate syntax error is
     caught.
 - **Logs from a playtest:**
@@ -108,7 +117,7 @@ spawns enemies, runs missions and plays characters live.
 ## 6. Architecture
 
 ```
-Arma 3 mission (server)                      Python agent (zeus_v013.py)
+Arma 3 mission (server)                      Python agent (zeus_v015.py)
 -----------------------                      ----------------------------
 Chat + events (journal, puppet, play,  --.rpt-->  Code first ($0): quick requests (Shortcut13), action rulebook,
   transport, life...) -> .rpt log                  commander plays, twist deck, town life, decoration auto-dress,
@@ -125,7 +134,7 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 
 | Module | What |
 | --- | --- |
-| `zeus_v013.py` | Tool schemas `T`, `ToolsBase`, `run_llm` (the model loop; returns `{text, spoke, used}`), Director, ChatAgent, dispatch of mission events, `build()` + `wire_v0NN()`, `run_app`, console. Final class: `class Tools(Tools13, Tools12, ToolsBase)` (MRO matters: newest mixin first). `DIRECTOR_SYS` is `.format()`ed, so **braces in it must be doubled** `{{ }}`. |
+| `zeus_v015.py` | Tool schemas `T`, `ToolsBase`, `run_llm` (the model loop; returns `{text, spoke, used}`), Director, ChatAgent, dispatch of mission events, `build()` + `wire_v0NN()`, `run_app`, console. Final class: `class Tools(Tools15, Tools14, Tools13, Tools12, ToolsBase)` (MRO matters: newest mixin first). `DIRECTOR_SYS` is `.format()`ed, so **braces in it must be doubled** `{{ }}`. |
 | `zeus5/` | Runtime: Bridge, RptTail, WorldState (`players()`, `places`, `resolve`, `base`), Memory, Trace, config; skill DSL (`dsl.sqf_value/sqf_str`). |
 | `zeus6/` | Task board, verifier (criteria types incl. `group_cleared`, `transport_stage` + location), governor, task officers, designer (`validate_plan`, `PhaseRunner`), persona. |
 | `zeus8/` | Model router, registry (`entities`, `characters`, `events`; `lookup`, `add_character`), comms context, voices. |
@@ -134,6 +143,8 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 | `zeus11/` | Presets (`presets.json`), decoration v3, map drawer (`MUST_KINDS` always drawn), enemy-number blur, culture guard, attach, location tools. |
 | `zeus12/` | Eyes (sitreps, journal, TruthGate), tools12 (`place_for`, `build_set`, `pose`, `puppet`, `group_play`, name injection via thread-local `_q`), `sets.json` (12 sets), commander, twist deck, ops (op types + content check), memory12, decor12. |
 | `zeus13/` | V013: `quick.py` (Shortcut13), `twists13.py` (travel twists), `life.py` (TownLife), `truth13.py` (TruthGate13 + PromiseGuard), `tools13.py` (Tools13 mixin), `commander13.py`, `decor13.py`, `ops13.py` (DESIGNER_V13, validate_plan13, PhaseRunner13). |
+| `zeus14/` | V014: `library.py` + `compositions.json` (scenes), `sqe.py`, `cfgparse.py`, `sites.py` (SiteDB, `ctx["sites"]`), `oprecord.py` (OpRecord + PromiseGuard14), `claims.py`, `actions.py`, `vision.py`, `pacing.py`, `creative.py`, `factions.py`, `ops14.py` (validate_plan14, PhaseRunner14), `twists14.py`, `tools14.py` (Tools14: `build_scene`, `sites`, `compositions`, `look`, `passive`, `set_faction`, `build_course`, `describe_building`). Composition library is `ctx["comps"]` (`ctx["library"]` is the skill library). |
+| `zeus15/` | V015: `tools15.py` (Tools15: `scene_detail`, `move_to_spot`, `area_map`, `place_vehicle`, `replace_vehicle`; build_scene manifest + size, vehicle clip check, honest lookup, faction guard, look at), `ground.py` (`Ground` = `ctx["ground"]`: scene manifests, area map text, unit fixes), `vision15.py` (`Vision15`: AI camera via R2T, else host screen only when the target is on it). |
 
 ### Code map (mission)
 
@@ -148,7 +159,13 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
   - `aizeus13.sqf`: clear ground, buildSet wrapper, scatter, teleport/nearbyHelp overrides, vehState, travel/aheadRoad,
     stranded car/herd/wreck/flat tyre, cover/takeCover/dig-in, playTick override.
   - `aizeus13_life.sqf`: town life and sounds.
-- `init.sqf` loads everything in order; `aizeus12_init.sqf` and then `aizeus13_init.sqf` are last.
+- V015: `aizeus15.sqf`: object meanings, standing spots (building positions + ray-probed tops), scene manifest,
+  whole-footprint test (`AIZ15_fnc_footBlocked`), compPlace V15 (replaces AIZ14_fnc_compPlace), guard posting, `toSpot`,
+  post-spawn unit check loop (spot / under-floor / faction swap), area map + compound flood fill, placeVeh / replaceVeh /
+  vehClear, findNear, factionConvert, R2T camera rig.
+- V014: `aizeus14.sqf`: blocker grid, building facts, siteScan, compPlace/compRepair, screenObjs, factions, passive,
+  course, unstick, findClass override (vehicles skip men).
+- `init.sqf` loads everything in order; `aizeus12_init.sqf` … `aizeus15_init.sqf` are last.
   `initPlayerLocal.sqf` hooks chat.
 - `sounds/README.txt` lists the optional `.ogg` files (prayer call, bells, and the V013 town sounds).
 
@@ -165,6 +182,8 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 ### Console commands
 
 `/status /orders /op /tasks /plan /features /skills /auto /wishlist /ambience /eyes /journal /plays /twists [off|low|normal|high] /life [town level mood] /quick /trace /quit`
+V014: `/sites [purpose] /comps <words> /record /look [question] /factions /pacing /actions`
+V015: `/scene [key] /area [place] /r2t [place]`
 
 ### Config sections (config.json)
 
@@ -173,6 +192,9 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 - **V012:** `eyes`, `placement` (`hq_exclusion_m` **600** since V013), `commander`, `twists` (+ `travel_gap_min`,
   `travel_min_s`, `flat_tire`), `puppet`.
 - **V013:** `quick` (in-op rules per request kind), `life` (`default_level` low, `auto_radius_m` 2500).
+- **V015:** `vision.r2t` (auto | off), `features.ground`.
+- **V014:** `models.vision`, `compositions.dirs`, `sites`, `vision`, `claims`, `pacing`, `actions`, `officer_rounds` 8,
+  `twists.travel_every_min` 15.
 - **Cost rules:** above $0.02 per order the Director is told "OVER BUDGET"; above $0.045 the order is dropped to
   `wishlist.json`.
 - **Price (deepseek-flash):** $0.30 / M input, $0.006 / M cached input, $1.20 / M output. Playtests cost about
@@ -182,6 +204,8 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 
 | Built | Version | What changed | Why |
 | --- | --- | --- | --- |
+| 8 Nov 2026 | **V015** | Ground awareness: scene manifests (structures by meaning, side, floors, ray-probed tops), guards posted like a human Zeus (guns, tower tops, bunker top floors) after the scene settles, post-spawn unit check (back on spot, out from under floors, wrong faction swapped), whole-footprint scene placement (no clipping, size by request, smaller fallback), compound-scale area map (walls, sheds, gates, enclosure + free floor), place_vehicle inside / under / along / exact, replace_vehicle, vehicle clip check, honest lookup (world search before "doesn't exist"), faction convert + vanilla guard, vision needs a target (R2T rig, gated screenshots), design_operation crash fix | V014 playtest |
+| 7 Nov 2026 | **V014** | 2,461 ZEC/ALiVE compositions + Eden/Workshop `.sqe` import, `build_scene` (fit, verify, repair, guards); site database (measured places, `site:X..`); screenshot inspection via mss/Pillow + DeepSeek Flash images (no camera change); operation record + promise check on it; NPC claims made real; action lifecycle (verify, ACTIONS FAILED); pacing (quiet = hold); ops history + creative dimensions in the designer; mod factions (`set_faction`); passive/parley enemies; kart course; measured building facts; join ≠ death; live objectives; officer rounds 8; vehicle look-up skips men; puppets unstick | V013 playtest + "human Zeus" review |
 | 3 Nov 2026 | **V013** | Sets on clear ground + scattered props; town life (walkers, market, cafe, beggar, mechanic, workers, police, parked cars, animals, sounds, panic, casualties remembered); twists on the way; quick requests limited mid-op; promise check; negation-aware truth gate; one story person; set pieces only as sets; hostages only via hostage_situation; civilian spawns with names; vehicle state in lookup; text-only chat replies delivered; enemies use cover (dig-in, bound cover-to-cover); teleport moves people; no civilian medics; clean-up keeps story dressing; god-mode repeats; objectives always marked; `group_cleared`; ride checked at dropoff; HQ exclusion 600 m; armed little bird | Both V012 playtests + user wishes |
 | 3 Nov 2026 | **V012** | Eyes (sitreps, combat journal, map knowledge, place_for, truth gate), puppet controller, commander plays, sets with posed people / manned guns, named people at spawn, op types + arc + content check, twist deck, clean memory, helicopters really land, field helipads | V011 playtest |
 | 29 Oct 2026 | **V011** | Location tools, decoration v3 presets, map drawing, attach anything, fuzzy enemy counts, Greek culture, surrender by talking, no-RHS mission | V010 playtest |
@@ -198,6 +222,8 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 
 | Playtest | Worked | Problems | Led to |
 | --- | --- | --- | --- |
+| V014 (8 Nov, 55 min, RHS): `playtest_V014_2026-11-08.md` | Bridge stable; set_faction; checkpoint scene; Telos fight; crash-site twist | design_operation TypeError (no brief); bunker system clipping through Telos; scene contents unknown (water tower "doesn't exist", guards on the ground / under barracks); factions missed by snipers / shortcut / HQ units, then set to vanilla by mistake; vision 10 looks wasted on the host's view; Black Hawk never got inside the compound; swapped trucks in random spots, into walls; "under the shed" / "along the sandbag wall" not understood | V015 |
+| V013 (4 Nov): `playtest_V013_2026-11-04.md` | Town life, NPC talk, kart course in the end | Join counted as death; "big white house" from class name; promise check blocked planned hostage; invented pickup; posed worker NOT MOVING; RHS faction failed; officer wasted rounds on find_class; QRF badly placed; large op slow and silent; objective went "gone"; "Hunter" spawned a man; bridge flapping | V014 |
 | V012 #2 (3 Nov, 45 min, RHS): `playtest_V012_2026-11-03b.md` | No crash; puppets followed/boarded; heli landed; field helipad; journal; bearings; Zeus good under trolling / prompt injection | Captive camp built inside a ruined house; captives promised but never made; roadblock = squad in Gravia; 1200 m HQ rule starved the op; "mortar pit" = 2 riflemen; enemies in the open; truth gate false alarms (C14); wrong BDA; two hostages (Angelos/Dimitris); teleport moved the Ghost Hawk; hostage as medic; clean-up removed the camp; dup guard blocked god-mode bolts | V013 |
 | V012 #1 (3 Nov, 20 min, RHS): `playtest_V012_2026-11-03.md` | Eyes passed the players' test; journal detailed | Text answers never sent; shortcut 2nd helicopter; touch-and-go landing; wrong direction; tasks verified by wrong ride; cleared group = failure; empty briefing promises; made-up "window"; Arma crash in xaudio2_9 (probably not our code) | V013 |
 | V011 (2 Nov, 74 min): `playtest_V011_2026-11-02.md` | DLL solid; assault, intel chain, rescue | Building search error; invented enemies; empty vehicles as enemies; AA by HQ; empty checkpoint; Yannis/Petros; intel in the street; hover called landed; crash (tbb4malloc) | V012 |
@@ -209,21 +235,38 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 - The RHS "HitEngine" script error comes from an RHS model, not our code.
 - About 50 "not found" warnings appear at start.
 
-## 9. Check first in the V013 playtest
+## 9. Check first in the V015 playtest
 
-- [ ] Console: `mission: V013 loaded`; no script errors from `aizeus13*.sqf`. The `.rpt` has
-  `V013 town sounds found (kind:files) ...`.
-- [ ] A camp / checkpoint is never inside a building ("moved N m to clear ground" in the log); props are spread around
-  it, not one heap.
-- [ ] A town near the players has people, cars and a market at normal level; they run when shooting starts; `/life`
-  shows it; frame rate is OK in a busy town.
-- [ ] A 1–2 minute drive during an op brings one twist on the road ahead, out of sight, not in their face.
-- [ ] "Give me a car" mid-op far from HQ gets refused in character; at HQ it works; ammo comes as a delayed drop.
-- [ ] HQ never mentions captives / mortars / contacts that don't exist (log: `promise check`).
-- [ ] Aware enemies take cover instead of standing in the open (play events `dig_in` / `take_cover`).
-- [ ] Damage reports match reality; one person per name; teleport of a person doesn't move vehicles.
+- [ ] Console: `mission: V015 loaded: ...`; no script errors from `aizeus15.sqf`.
+- [ ] Build a checkpoint / outpost: the answer has an `INSIDE:` list (water tower, bunker floors...). Marksmen stand on
+  tower tops, bunker guards on the top floor, nobody under a floor. `/scene C..` shows it.
+- [ ] "Put the snipers on the water tower" -> move_to_spot; they stay up there (log: no `unit check: ... did not hold`).
+- [ ] A big scene asked for inside a town: it fits clear, a smaller one is used, or DOES_NOT_FIT - never through houses.
+- [ ] "Park the Black Hawk inside our compound" / "trucks under the shed" / "along the sandbag wall": `area_map` then
+  `place_vehicle`; it is really there, or Zeus says it doesn't fit.
+- [ ] "Swap the parked vehicles for RHS": `replace_vehicle` per vehicle, same spots and headings, old ones gone.
+- [ ] Ask "where is the water tower?" about something from a scene: Zeus finds it, never argues it doesn't exist.
+- [ ] RHS faction set: snipers, quick cars / support and new squads come in RHS (`unit check: faction ... ->`).
+- [ ] Console at start: `R2T camera: DLL installed`. `/r2t HQ`: the log says `vision: AI camera (AIZeusR2T 1.0 lock:1 r2t:1)`
+  and gives a description of HQ seen from above while YOUR view stays put. If it answers black / NOT_FOUND / FORMAT_..:
+  note the exact text (PiP off? texture not drawn while in Zeus?). If Arma freezes: config `vision.r2t: off`, delete the DLL.
 
 ## 10. Open risks / not verified in Arma
+
+- **V015 footprint cost:** up to ~10 poses x every major object x ~37 rays in a scheduled script; a 100-object scene may
+  take several seconds (timeout 60 s). Bushes are ignored, trees block.
+- **V015 standing spots:** tops are probed on objects taller than 3.5 m; some towers (ladder-only) may have platforms the
+  AI cannot reach on foot - men are placed there directly and kept by the spot check, but won't climb down on their own.
+- **V015 faction swap:** right after spawn only, skips named / keyed / captive units; a swapped sniper loses the V010
+  relocation loop.
+- **V015 enclosure:** walls are grown by one 2.5 m cell to close entrances; a compound with a wide-open side reads as
+  "no closed compound" (place_vehicle 'near' / 'along' still work).
+
+- **V014 vision:** DeepSeek Flash image input is assumed (V4.1 Flash, Sep 2026). If the API rejects images (400) vision
+  turns itself off; set `models.vision` to another image model or `vision.enabled` false.
+- **V014 compositions:** ZEC scenes use vanilla classes; a few may be missing on some maps and are skipped. Placement
+  of big scenes (35+ objects) in dense towns can fail with DOES_NOT_FIT - the tool tries 3 scenes x 3 spots.
+- **V014 site scan cost:** a 450 m scan runs in a spawned SQF thread (~1-3 s); background scans every 2 min near players.
 
 - **Classes:** police uniforms and cars need Apex; without them police look like civilians. Prop and goods class lists
   are filtered with `isClass` at runtime, so missing ones are skipped silently.
@@ -269,7 +312,7 @@ Town life manager (8 s)                            Memory (clean start), TopicGu
 | --- | --- |
 | `claude/project_context.md` | Older summary (as of V011). This handover supersedes it. |
 | `claude/V012_proposals.md` | The V012 design proposals (eyes, direct control, ops, twists...). |
-| `claude/V012_build.md`, `claude/V013_build.md` | What each build contains and what to check. |
-| `claude/playtest_V011_2026-11-02.md`, `claude/playtest_V012_2026-11-03.md`, `claude/playtest_V012_2026-11-03b.md` | Playtest analyses. |
+| `claude/V012_build.md` … `claude/V015_build.md` | What each build contains and what to check. |
+| `claude/playtest_V011_2026-11-02.md`, `claude/playtest_V012_2026-11-03.md`, `claude/playtest_V012_2026-11-03b.md`, `claude/playtest_V013_2026-11-04.md`, `claude/playtest_V014_2026-11-08.md` | Playtest analyses. |
 | `handover.md` | This file (project copy). |
 | `AI_Zeus_HANDOVER.md`, `Another text` | Old V009b handover (duplicates of each other); superseded. |

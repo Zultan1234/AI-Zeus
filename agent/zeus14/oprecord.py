@@ -65,8 +65,8 @@ class OpRecord:
                     els.append({"id": f"E{pi + 1}.{ei + 1}", "phase": ph.get("name") or f"phase {pi + 1}", "type": t,
                                 "desc": desc[:160], "status": "planned", "key": "", "why": ""})
             self.r = {"name": plan.get("name") or "operation", "type": plan.get("type", ""), "area": area,
-                      "area_pos": list(area_pos[:2]) if area_pos else None, "purpose": plan.get("story") or plan.get("briefing", "")[:300],
-                      "concept": plan.get("concept", ""), "why": plan.get("why", ""), "factions": plan.get("factions") or {},
+                      "area_pos": list(area_pos[:2]) if area_pos else None, "purpose": str(plan.get("story") or plan.get("briefing") or plan.get("concept") or "")[:300],
+                      "concept": str(plan.get("concept") or ""), "why": str(plan.get("why") or ""), "factions": plan.get("factions") or {},
                       "consequences": plan.get("consequences") or {}, "objectives": [], "elements": els, "told": [], "npc": {},
                       "commitments": [], "facts": [], "started": time.time(), "ended": None}
         self.save()

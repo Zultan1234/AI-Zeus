@@ -389,6 +389,9 @@ class Tools14:
         except Exception as e:  # noqa: BLE001
             return f"FAILED: plan unusable ({e}) - set it up by hand"
         name = plan.get("name") or f"Operation {a['area']}"
+        if not plan.get("briefing"):          # V015: the model left it out -> the players still get a brief (V014: crash, no brief)
+            plan["briefing"] = str(plan.get("story") or plan.get("concept") or a["brief"])[:380]
+        plan["story"] = str(plan.get("story") or plan.get("concept") or a["brief"])
         self.memory.start_operation(name, a["area"], float(a.get("minutes") or 0), plan.get("story") or a["brief"])
         self.memory.operation["area_pos"] = area_pos
         fac = self.ctx.get("factions")
@@ -405,7 +408,7 @@ class Tools14:
             hist.add(plan, a["area"])
         runner.load(plan)
         LOG[0]("op", f"OPERATION {name} ({plan.get('type', 'raid')}): {len(plan['phases'])} phases, {plan['units']} enemy units planned"
-                     + (f" - concept: {plan.get('concept', '')[:100]}" if plan.get("concept") else ""))
+                     + (f" - concept: {str(plan.get('concept'))[:100]}" if plan.get("concept") else ""))
         results = []
         for ph in runner.due():
             ph["deployed"] = True
@@ -413,7 +416,7 @@ class Tools14:
         if plan.get("briefing"):
             self.run("radio", {"message": plan["briefing"][:380]}, "designer")
         failed = rec.failed() if rec is not None else []
-        return (f"operation '{name}' designed and phase 1 deployed ({len(results)} elements). Concept: {plan.get('concept', '-')[:140]}. Phases: "
+        return (f"operation '{name}' designed and phase 1 deployed ({len(results)} elements). Concept: {str(plan.get('concept') or '-')[:140]}. Phases: "
                 + " | ".join(f"{ph['name']} [{ph['trigger']}]" for ph in plan["phases"])
                 + (f". Factions: {'; '.join(fac_notes)}" if fac_notes else "")
                 + (f". FAILED elements (REDESIGN them, don't announce them): {'; '.join(e['type'] + ' ' + e['desc'][:40] + ': ' + e['why'][:60] for e in failed)}" if failed else "")

@@ -56,7 +56,7 @@ def install_extension(root: Path | None, src: Path = DLL_SRC) -> tuple[bool, str
         return False, "Arma 3 folder not found - set \"arma_dir\" in config.json (fast DLL channel off)"
     if not src.exists():
         return False, f"{src.name} missing in {src.parent} (fast DLL channel off)"
-    dst = root / "aizeus_x64.dll"
+    dst = root / src.name
     want = hashlib.sha1(src.read_bytes()).hexdigest()
     try:
         if dst.exists() and hashlib.sha1(dst.read_bytes()).hexdigest() == want:
@@ -64,10 +64,10 @@ def install_extension(root: Path | None, src: Path = DLL_SRC) -> tuple[bool, str
         shutil.copyfile(src, dst)
         return True, f"DLL installed in {root}"
     except PermissionError:
-        return False, ("could not update aizeus_x64.dll - Arma is running. Quit Arma, start the agent, THEN start Arma "
+        return False, (f"could not update {src.name} - Arma is running. Quit Arma, start the agent, THEN start Arma "
                        "(BattlEye off)")
     except OSError as e:
-        return False, f"could not install aizeus_x64.dll ({e})"
+        return False, f"could not install {src.name} ({e})"
 
 
 def _is_junction(p: Path) -> bool:
@@ -108,6 +108,10 @@ def setup(cfg: dict, bridge) -> list[str]:
     out = []
     ok, msg = install_extension(root)
     out.append(msg)
+    r2t = ROOT / "extension" / "aizeus_r2t_x64.dll"          # V015: the AI camera (optional, separate from the bridge)
+    if r2t.exists() and str((cfg.get("vision") or {}).get("r2t", "auto")).lower() != "never":   # inert unless called (/r2tprobe)
+        ok3, msg3 = install_extension(root, r2t)
+        out.append(("R2T camera: " + msg3) if ok3 else ("R2T camera off: " + msg3))
     ok2, msg2 = link_game_root(root, getattr(bridge, "dll_dir", None))
     out.append(msg2)
     out.append("REMINDER: untick the old @AIZeus mod in the Launcher - V010 needs only the DLL in the game folder; "

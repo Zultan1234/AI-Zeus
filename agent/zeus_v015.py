@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-AI ZEUS V014
+AI ZEUS V015
 ============
 V011 + the first V011 playtest (2 Nov 2026) + Mahdi's notes ("give Zeus much better eyes and direct control"):
   * EYES (zeus12/eyes.py, aizeus12_eyes.sqf): a true sitrep per player (place, building, vehicle seat, what he looks at,
@@ -161,9 +161,13 @@ from zeus14.pacing import Pacing  # noqa: E402
 from zeus14.sites import SiteDB  # noqa: E402
 from zeus14.tools14 import T14, Tools14, patch_schemas14  # noqa: E402
 from zeus14.twists14 import TwistDeck14  # noqa: E402
-from zeus14.vision import Vision  # noqa: E402
+from zeus14.vision import Vision  # noqa: E402,F401
+from zeus15 import tools15 as ztools15  # noqa: E402
+from zeus15.ground import Ground  # noqa: E402
+from zeus15.tools15 import T15, Tools15, patch_schemas15  # noqa: E402
+from zeus15.vision15 import Vision15  # noqa: E402
 
-VERSION = "V014"
+VERSION = "V015"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -436,6 +440,8 @@ T.update(T13)                                           # V013: town_life, scatt
 patch_schemas13(T)                                      # V013: spawn_units civilian + names, build_set scatter
 T.update(T14)                                           # V014: sites, compositions, build_scene, look, passive, set_faction, ...
 patch_schemas14(T)
+T.update(T15)                                           # V015: scene_detail, move_to_spot, area_map, place_vehicle, replace_vehicle
+patch_schemas15(T)
 OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"} | OBSERVE9 | OBSERVE12
 META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
         "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9 | META10 | META11 | META12
@@ -448,7 +454,8 @@ CONSULT_TOOLS = ["answer_comms", "assign_task", "cancel_task", "find_vehicles", 
                  "sitrep", "journal", "place_for", "build_set", "puppet", "pose",                # V012
                  "town_life", "scatter_props",                                                     # V013
                  "sites", "compositions", "build_scene", "look", "passive", "set_faction", "build_course",
-                 "describe_building"]                                                              # V014
+                 "describe_building",                                                              # V014
+                 "scene_detail", "move_to_spot", "area_map", "place_vehicle", "replace_vehicle"]   # V015
 NOT_DIRECTOR = NOT_DIRECTOR | {"soldier_order"}
 DIRECTOR_TOOLS = [n for n in T if n not in NOT_DIRECTOR]          # full set (used by tests / when officers are off)
 ROLE_TOOLS = {
@@ -635,7 +642,22 @@ V014 - ONE OPERATION RECORD, REAL PLACES, REAL SCENES, KNOW WHEN TO WAIT:
 - LOOK: look(question) sees the host's screen (when he is in the game) - use it when something visual matters.
 - PACING line: when it says quiet, HOLD is the right answer unless the players ask for something. Silence is part of
   the game. Use established groups and people before creating new ones; reinforcements need an origin.
-- ACTIONS that failed verification are listed (ACTIONS FAILED): they are NOT in the game - never report them done."""
+- ACTIONS that failed verification are listed (ACTIONS FAILED): they are NOT in the game - never report them done.
+
+V015 - KNOW THE GROUND LIKE A HUMAN ZEUS (V014: "u cant put a bunch of comps and not know what is inside them"):
+- SCENES lines say what is INSIDE each scene (water tower, bunker 2 floors, barracks...) and who stands where. Use the
+  ground: marksmen on tower tops, bunker guards on the top floor - move_to_spot(group, scene, object, top / floor N).
+  scene_detail(scene) for the full list. An empty tower top next to the players' approach is an opportunity - use it.
+- COMPOUND-SCALE places ("inside our compound", "under the shed", "along the sandbag wall", "where the old trucks were"):
+  area_map(near) FIRST, then place_vehicle(vehicle, inside / under / along / exact, target A..). Swapping a vehicle for
+  another kind = replace_vehicle (same spot, same heading, old one removed). If a tool says DOES_NOT_FIT, say so - never
+  tell the players it is done.
+- "NOT A REGISTERED ENTITY, BUT IT EXISTS" means it is real. Never argue that something a player sees does not exist.
+- Code checks every new AI unit 3 s after it spawns (under a floor, off its spot, wrong faction) and fixes it; the
+  fixes are listed (UNITS FIXED BY CODE) - mention one only if a player complained about it.
+- "X are vanilla" from a player = some units missed the mod faction: set_faction(side, the SAME mod faction,
+  convert_near=where they stand). Never switch a side to vanilla unless a player asks for vanilla.
+- look(question, at=place / key=scene) is for HOW something looks. WHAT is where comes from scene_detail / area_map."""
 
 CONSULT_ADDON = """
 
@@ -1601,7 +1623,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
         return "holding"
 
 
-class Tools(Tools14, Tools13, Tools12, ToolsBase):
+class Tools(Tools15, Tools14, Tools13, Tools12, ToolsBase):
     """V012: eyes, sets, poses, puppets, commander plays + fixes to the older tools (zeus12/tools12.py)."""
 
 
@@ -1841,7 +1863,8 @@ class DirectorAgent(threading.Thread):
                     parts.append("TOWNS (town life, built only near players): " + tb)
             except Exception:  # noqa: BLE001
                 pass
-        for k_, fn_ in (("oprecord", lambda o: o.view("director")), ("pacing", lambda o: o.line()),       # V014
+        for k_, fn_ in (("ground", lambda o: o.brief()),                                                  # V015
+                        ("oprecord", lambda o: o.view("director")), ("pacing", lambda o: o.line()),       # V014
                         ("actions", lambda o: ("ACTIONS FAILED (not in the game): " + o.brief()) if o.brief() else ""),
                         ("vision", lambda o: ("LOOKED (host screen): " + " | ".join(list(o.findings)[-3:])) if o.findings else "")):
             o_ = self.ctx.get(k_)
@@ -2779,6 +2802,12 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
                         world.push_event({"text": txt})
                         if jr is not None:
                             jr.add(txt, "play")
+            elif data.get("type") == "unit_fixed":                                 # V015 the post-spawn check fixed a unit
+                txt = f"{d.get('group')} {d.get('class')}: {d.get('notes')}"
+                cprint("game", f"unit check: {txt}")
+                gr = chat.ctx.get("ground") if chat is not None else None
+                if gr is not None:
+                    gr.fixed(txt)
             elif data.get("type") == "life":                                       # V013 town life spawned / removed
                 if d.get("stage") == "spawned":
                     cprint("game", f"town life: {d.get('town', '')[2:]} is alive now ({d.get('people')} people, {d.get('level')}, {d.get('mood')})")
@@ -2880,6 +2909,9 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
             cprint("order", f"[{oid}] in-game order from {who}: {order}")
         elif chat is not None:
             chat.push(who, what, ch)
+            rc = (getattr(chat, "ctx", None) or {}).get("recent_chat")
+            if rc is not None:
+                rc.append(f"{who}: {what}")
             vis = (getattr(chat, "ctx", None) or {}).get("vision")
             if vis is not None:
                 vis.player_report(who, what)           # V014: "floating / inside the wall / for the log" -> a look at his screen
@@ -2897,6 +2929,7 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
 
 # ===================================================================== APP
 HELP = """
+  V015: /scene [key]  /area [place]  /r2t [place]  /r2tprobe [place]
   V014: /sites [purpose]  /comps <words>  /record  /look [question]  /factions  /pacing  /actions
   plain text -> ORDER for the Director (kept until done; "15 minutes" becomes the operation clock)
   in game: '@zeus <order>' -> order.  direct chat -> nearby civilian.  side/group -> HQ.  global -> Zeus.
@@ -2942,6 +2975,7 @@ def build(cfg, client):
     wire_v012(ctx, cfg)
     wire_v013(ctx, cfg)
     wire_v014(ctx, cfg)
+    wire_v015(ctx, cfg)
     if cfg["features"].get("mission_designer", True):
         ctx["phases"] = PhaseRunner14(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res),
                                       deck=ctx.get("twists"), life=ctx.get("life"), record=ctx.get("oprecord"))
@@ -2986,6 +3020,71 @@ def console_v014(ctx, cmd, text):
         if cmd == "actions":
             al = ctx.get("actions")
             return (json.dumps(al.stats()) + "\n" + (al.brief() or "no failed actions")) if al else "actions off"
+    except Exception as e:  # noqa: BLE001
+        return f"/{cmd} failed: {e}"
+    return ""
+
+
+def wire_v015(ctx, cfg):
+    """V015: ground awareness (scene contents, standing spots, area map), the AI camera / gated screenshots."""
+    ztools15.LOG[0] = cprint
+    ctx["ground"] = Ground(cprint)
+    from collections import deque  # noqa: PLC0415
+    ctx.setdefault("recent_chat", deque(maxlen=30))
+    if ctx.get("vision") is not None:
+        ctx["vision"] = Vision15(ctx, cfg, cprint, shots_dir=ROOT / "shots")
+    return ctx
+
+
+def console_v015(ctx, cmd, text):
+    """V015 console: /scene <key>, /area [place], /r2t [place]"""
+    arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+    tools = ctx.get("tools")
+    try:
+        if cmd == "scene":
+            return tools.run("scene_detail", {"scene": arg or "C1"}, "operator") if arg else (ctx["ground"].brief() or "no scenes yet")
+        if cmd == "area":
+            return tools.run("area_map", {"near": arg or "HQ"}, "operator")
+        if cmd == "r2tprobe":
+            import threading  # noqa: PLC0415
+            pos = list(tools._loc(arg or "HQ")[:2])
+            shots = ROOT / "shots"
+            shots.mkdir(exist_ok=True)
+            f = str((shots / "probe").resolve())
+
+            def _probe():
+                time.sleep(8)
+                r = tools._q(f"[{[round(pos[0]), round(pos[1])]}, {json.dumps(f)}] call AIZ15_fnc_r2tProbe", spawn=True, timeout=40)
+                if not isinstance(r, dict):
+                    cprint("warn", f"/r2tprobe: {r}")
+                    return
+                for row in r.get("results") or []:
+                    cprint("system", f"/r2tprobe {row[0]}: {row[1]}")
+                cprint("system", f"/r2tprobe: PiP {r.get('pip')}, Arma in front {r.get('focus')}, {r.get('fps')} fps, {r.get('ext')}")
+                for line in str(r.get("log") or "").splitlines()[-24:]:
+                    cprint("system", f"  dll: {line}")
+                cprint("system", f"/r2tprobe: pictures in {shots} (probe_A..D.bmp)")
+            threading.Thread(target=_probe, daemon=True).start()
+            return ("/r2tprobe: switch to Arma NOW and keep it in front ~20 s. A thumbnail of the AI camera shows in the bottom-right "
+                    "corner (HQ from above, then a different view) - tell me what it shows. Results print here.")
+        if cmd == "r2t":
+            v = ctx.get("vision")
+            if v is None:
+                return "vision off"
+            import threading  # noqa: PLC0415
+            pos = list(tools._loc(arg or "HQ")[:2])
+
+            def _later():
+                time.sleep(8)
+                v.r2t_mode = "auto"           # a console test turns it on for this one try, even when config says off
+                v.r2t_ok = None
+                v.last_r2t = ""
+                out = v.look("Describe what you see in two sentences.", None, pos)
+                cprint("system", f"/r2t result: {out}")
+                if v.last_r2t:
+                    cprint("warn", f"/r2t details: {v.last_r2t}")
+            threading.Thread(target=_later, daemon=True).start()
+            return "/r2t: switch to Arma NOW (it slows down in the background) - the AI camera shot is taken in 8 s"
     except Exception as e:  # noqa: BLE001
         return f"/{cmd} failed: {e}"
     return ""
@@ -3444,6 +3543,8 @@ def run_app(cfg):
                         sc = ctx.get("shortcut")
                         cprint("system", (f"quick requests: in-op rules {getattr(sc, 'q', {}).get('in_op')}, used this op "
                                           f"{getattr(sc, 'op_count', {})}") if sc else "quick path off")
+                    elif cmd in ("scene", "area", "r2t", "r2tprobe"):                                    # V015
+                        cprint("system", console_v015(ctx, cmd, text))
                     elif cmd in ("sites", "comps", "record", "look", "factions", "pacing", "actions"):   # V014
                         cprint("system", console_v014(ctx, cmd, text))
                     elif cmd == "trace":
