@@ -1,22 +1,21 @@
-# AI Zeus V015
+# AI Zeus V016
 
-*Built 8 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built and played 8 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- Ground awareness: scene manifests (what each structure is, its floors, tower tops).
-- Guards posted like a human Zeus (on guns, tower tops, top floors).
-- Whole-footprint placement (no clipping); a compound-scale area map; place_vehicle and replace_vehicle.
-- An attempt at an AI camera through Arma's render-to-texture.
+- The AI camera: a small picture-in-picture view that the agent screenshots and a vision model checks.
+- Placements are verified by the camera (CAMERA CHECK).
 
 ## What the playtest found
 
-- Nine short technical runs.
-- The render-to-texture camera never delivered a usable picture and was dropped.
+- Played 8 Nov, 52 min, 73 model calls, $0.09.
+- The camera worked and caught a bad move.
+- Zeus was rude; replies were lost; the story's landmarks didn't match the ground.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v015.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v016.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

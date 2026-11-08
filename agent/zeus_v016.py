@@ -166,8 +166,11 @@ from zeus15 import tools15 as ztools15  # noqa: E402
 from zeus15.ground import Ground  # noqa: E402
 from zeus15.tools15 import T15, Tools15, patch_schemas15  # noqa: E402
 from zeus15.vision15 import Vision15  # noqa: E402
+from zeus16 import tools16 as ztools16  # noqa: E402
+from zeus16.camera16 import Vision16  # noqa: E402
+from zeus16.tools16 import Tools16, patch_schemas16  # noqa: E402
 
-VERSION = "V015"
+VERSION = "V016"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -442,6 +445,7 @@ T.update(T14)                                           # V014: sites, compositi
 patch_schemas14(T)
 T.update(T15)                                           # V015: scene_detail, move_to_spot, area_map, place_vehicle, replace_vehicle
 patch_schemas15(T)
+patch_schemas16(T)                                      # V016: placements checked by the AI camera; look for chat roles
 OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"} | OBSERVE9 | OBSERVE12
 META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
         "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9 | META10 | META11 | META12
@@ -463,9 +467,9 @@ ROLE_TOOLS = {
     "soldier": ["npc_say", "soldier_order", "puppet", "nearby_help", "hold"],
     "chatter": ["npc_say", "hold"],
     "gm": ["gm_say", "npc_say", "civ_react", "puppet", "pose", "animate", "attach_object", "detach_object", "reveal_intel",
-           "forward_to_zeus", "lookup", "sitrep", "hold"],
-    "zeus": ["gm_say", "forward_to_zeus", "lookup", "sitrep", "journal", "hold"],
-    "hq": ["radio", "forward_to_zeus", "lookup", "sitrep", "hold"],
+           "forward_to_zeus", "lookup", "sitrep", "look", "hold"],
+    "zeus": ["gm_say", "forward_to_zeus", "lookup", "sitrep", "journal", "look", "hold"],     # V016: look only when a player asks
+    "hq": ["radio", "forward_to_zeus", "lookup", "sitrep", "look", "hold"],
     "ambient": ["gm_say", "hold"],
 }
 
@@ -657,7 +661,15 @@ V015 - KNOW THE GROUND LIKE A HUMAN ZEUS (V014: "u cant put a bunch of comps and
   fixes are listed (UNITS FIXED BY CODE) - mention one only if a player complained about it.
 - "X are vanilla" from a player = some units missed the mod faction: set_faction(side, the SAME mod faction,
   convert_near=where they stand). Never switch a side to vanilla unless a player asks for vanilla.
-- look(question, at=place / key=scene) is for HOW something looks. WHAT is where comes from scene_detail / area_map."""
+- look(question, at=place / key=scene) is for HOW something looks. WHAT is where comes from scene_detail / area_map.
+
+V016 - THE AI CAMERA (a small picture shown about a second in the host's corner, checked by the vision model):
+- place_vehicle / move_vehicle / replace_vehicle check their result with the camera by themselves. Pass expect = what
+  the player asked for ("next to the other offroad"). Read the CAMERA CHECK line: if it found a problem, fix it and
+  tell the truth. "camera check skipped" means it was not looked at - don't claim it was checked.
+- While the operation is being set up (players far away) the camera checks new scenes freely. While players play
+  it is rationed and never used in a fight - don't call look out of curiosity; call it when a player asks you to
+  look / check, or when a result really has to be seen."""
 
 CONSULT_ADDON = """
 
@@ -1623,7 +1635,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
         return "holding"
 
 
-class Tools(Tools15, Tools14, Tools13, Tools12, ToolsBase):
+class Tools(Tools16, Tools15, Tools14, Tools13, Tools12, ToolsBase):
     """V012: eyes, sets, poses, puppets, commander plays + fixes to the older tools (zeus12/tools12.py)."""
 
 
@@ -1866,7 +1878,7 @@ class DirectorAgent(threading.Thread):
         for k_, fn_ in (("ground", lambda o: o.brief()),                                                  # V015
                         ("oprecord", lambda o: o.view("director")), ("pacing", lambda o: o.line()),       # V014
                         ("actions", lambda o: ("ACTIONS FAILED (not in the game): " + o.brief()) if o.brief() else ""),
-                        ("vision", lambda o: ("LOOKED (host screen): " + " | ".join(list(o.findings)[-3:])) if o.findings else "")):
+                        ("vision", lambda o: ("LOOKED: " + " | ".join(list(o.findings)[-3:])) if o.findings else "")):
             o_ = self.ctx.get(k_)
             if o_ is not None:
                 try:
@@ -2929,6 +2941,7 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
 
 # ===================================================================== APP
 HELP = """
+  V016: /cam [place|key]  /campolicy
   V015: /scene [key]  /area [place]  /r2t [place]  /r2tprobe [place]
   V014: /sites [purpose]  /comps <words>  /record  /look [question]  /factions  /pacing  /actions
   plain text -> ORDER for the Director (kept until done; "15 minutes" becomes the operation clock)
@@ -2976,6 +2989,7 @@ def build(cfg, client):
     wire_v013(ctx, cfg)
     wire_v014(ctx, cfg)
     wire_v015(ctx, cfg)
+    wire_v016(ctx, cfg)
     if cfg["features"].get("mission_designer", True):
         ctx["phases"] = PhaseRunner14(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res),
                                       deck=ctx.get("twists"), life=ctx.get("life"), record=ctx.get("oprecord"))
@@ -3010,7 +3024,12 @@ def console_v014(ctx, cmd, text):
             return (rec.view("director") or "no operation running") if rec else "record off"
         if cmd == "look":
             vis = ctx.get("vision")
-            return vis.look(arg or "Describe what you see; anything floating, clipping or broken?") if vis else "vision off"
+            if vis is None:
+                return "vision off"
+            try:
+                return vis.look(arg or "Describe what you see; anything floating, clipping or broken?", purpose="operator")
+            except TypeError:
+                return vis.look(arg or "Describe what you see; anything floating, clipping or broken?")
         if cmd == "factions":
             fx = ctx.get("factions")
             return json.dumps(fx.available(), indent=1)[:3000] if fx else "factions off"
@@ -3034,6 +3053,38 @@ def wire_v015(ctx, cfg):
     if ctx.get("vision") is not None:
         ctx["vision"] = Vision15(ctx, cfg, cprint, shots_dir=ROOT / "shots")
     return ctx
+
+
+def wire_v016(ctx, cfg):
+    """V016: the AI camera by cropping a small framed picture out of a screenshot, with build / play rules."""
+    ztools16.LOG[0] = cprint
+    if ctx.get("vision") is not None and str(((cfg.get("vision") or {}).get("cam") or {}).get("mode", "auto")).lower() != "off":
+        ctx["vision"] = Vision16(ctx, cfg, cprint, shots_dir=ROOT / "shots")
+    return ctx
+
+
+def console_v016(ctx, cmd, text):
+    """V016 console: /cam [place or key] (one test picture), /campolicy"""
+    arg = text.split(None, 1)[1].strip() if len(text.split(None, 1)) > 1 else ""
+    v = ctx.get("vision")
+    if v is None or not hasattr(v, "cam_shot"):
+        return "AI camera off (config vision.cam.mode / vision.enabled)"
+    if cmd == "campolicy":
+        return v.policy.line()
+    import threading  # noqa: PLC0415
+
+    def _later():
+        time.sleep(6)
+        try:
+            out = ctx["tools"].run("look", {"question": "Describe what you see in two sentences.", "at": arg or "HQ"}, "operator")
+        except Exception as e:  # noqa: BLE001
+            out = f"failed: {e}"
+        cprint("system", f"/cam result: {out}")
+        if getattr(v, "last_cam", ""):
+            cprint("warn", f"/cam details: {v.last_cam}")
+        cprint("system", f"/cam: pictures in {v.shots} (cam_N.jpg = the crop, cam_fail_N.jpg = the whole screen when the box was not found)")
+    threading.Thread(target=_later, daemon=True).start()
+    return "/cam: switch to Arma NOW - in 6 s a small framed picture shows bottom-right for about a second"
 
 
 def console_v015(ctx, cmd, text):
@@ -3543,6 +3594,8 @@ def run_app(cfg):
                         sc = ctx.get("shortcut")
                         cprint("system", (f"quick requests: in-op rules {getattr(sc, 'q', {}).get('in_op')}, used this op "
                                           f"{getattr(sc, 'op_count', {})}") if sc else "quick path off")
+                    elif cmd in ("cam", "campolicy"):                                                    # V016
+                        cprint("system", console_v016(ctx, cmd, text))
                     elif cmd in ("scene", "area", "r2t", "r2tprobe"):                                    # V015
                         cprint("system", console_v015(ctx, cmd, text))
                     elif cmd in ("sites", "comps", "record", "look", "factions", "pacing", "actions"):   # V014

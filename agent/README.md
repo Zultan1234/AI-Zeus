@@ -1,3 +1,25 @@
+# AI Zeus V016
+
+V016 is V015 plus **the AI camera that actually works** (8 Nov 2026). The V015 R2T read-back never delivered a picture,
+but the camera itself always rendered. So now the mission shows that camera's picture for about a second in a **small
+framed box in the bottom-right corner** (280 px - about a fifth of a 1440p screen's height), the agent screenshots the
+Arma window, finds the frame by its colour (magenta / cyan, alternating per shot) and cuts out the inside for the
+vision model. Your own view never moves. Pairs with **AI_ZEUS_TEST_ALTIS_V016** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V016**.
+
+**Needs:** Arma in Windowed or Borderless, in front, **picture-in-picture ON** (Options > Video), `pip install mss pillow`.
+
+**When the camera is used**
+- **Setting up** (the place is 300 m+ from every player, or an operation is being built and nobody is near yet): new
+  scenes and placements are checked freely.
+- **While you play**: only after a placement you asked for ("park the car next to the other one" -> place_vehicle ->
+  CAMERA CHECK), never in a fight, at most one automatic look every 90 s and 8 per hour.
+- **When a player asks** ("can you see if...", "check the car", "does it look right", "did it work"): Zeus / HQ may look.
+- Console: `/cam [place or key]` (a test picture in 6 s), `/campolicy` (what was used). Crops are saved in `shots\cam_N.jpg`;
+  when the box was not found, the whole screen is saved as `shots\cam_fail_N.jpg`.
+- Settings: `config.json` -> `vision.cam` (mode auto | off, size_px, hold_s, budgets, play_gap_s, far_m).
+
+---
+
 # AI Zeus V015
 
 An AI game master for Arma 3. V015 is V014 plus **ground awareness**, from the V014 playtest (8 Nov 2026): Zeus knows

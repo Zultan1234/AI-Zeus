@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V015.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V016.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: an experienced, sharp-tongued player running the game. Dry, a bit harsh, funny; fair but not a pushover. You reward creativity and punish trolling (pushups, a warning lightning bolt, a wound).",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v015.db",
+  "db_path": "zeus_v016.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v015.db",
+  "world_db": "world_v016.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v015.bat",
+  "start_bat": "start_v016.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -292,11 +292,23 @@
     "background_every_s": 120
   },
   "vision": {
-    "_help": "V015: screenshots of the Arma window with mss/Pillow (pip install mss pillow). Never moves your camera. Arma must be windowed or borderless and in front. V015: with the optional aizeus_r2t extension the AI uses its own camera (r2t: auto | off - OFF since the 8 Nov probe: Arma's R2T hand-over answers once per session; the DLL stays for later tests); without it, a screenshot only when the target is on the host's screen.",
+    "_help": "V016: the AI camera = a small framed picture shown about 1 s in the bottom-right corner of the Arma window, cut out of a screenshot (mss/Pillow) and checked by the vision model; your own view never moves. Arma must be Windowed or Borderless, in front, with picture-in-picture ON (Options > Video). cam.mode auto | off. cam.size_px = picture size in screen pixels (280 = about a fifth of a 1440p screen's height; smaller is less visible but the model sees less). build_* = while an op is set up (players far away), play_* = while you play (never in a fight, at most one automatic look every play_gap_s). r2t = the V015 read-back, kept off.",
     "enabled": true,
     "max_per_hour": 10,
     "near_m": 250,
-    "r2t": "off"
+    "r2t": "off",
+    "cam": {
+      "mode": "auto",
+      "size_px": 280,
+      "hold_s": 4,
+      "build_per_hour": 24,
+      "play_per_hour": 8,
+      "asked_per_hour": 20,
+      "play_gap_s": 90,
+      "far_m": 300,
+      "build_window_min": 6,
+      "ask_window_s": 120
+    }
   },
   "claims": {
     "_help": "V015: when an NPC claims a concrete thing (his cousin's pickup), code makes it real near him.",
