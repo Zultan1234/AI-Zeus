@@ -1,19 +1,18 @@
-# AI Zeus V018
+# AI Zeus V019
 
-*Built 8-9 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 9 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- The operation controller: operations become a durable SQLite workflow (request, idea, approval, plan, binding to real landmarks, tracked jobs, verification, briefing, live, debrief).
+- Fixes from the V018 session: only map landmarks can be mandatory; a per-operation model-call limit; status questions never start an op.
 
 ## What the playtest found
 
-- Played 16 min.
-- Every operation failed: a "bakery" became a mandatory landmark, a model-call limit was hit, a status question started a new op.
+- One 6-minute run.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v018.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v019.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

@@ -20,7 +20,7 @@ first leg from HQ should be short). Use only factions from FACTIONS.
  "premise": "2 sentences of backstory (authored fiction - do not name people the players must meet here)",
  "player_goal": "1 sentence: what the players must achieve",
  "tone": "a few words",
- "mandatory": ["only landmark words the story REALLY depends on, e.g. church - usually empty"],
+ "mandatory": ["ONLY from: church, mosque, school, hospital, factory, warehouse, barn, hangar, lighthouse, fuel station, water tower, radio tower, castle, ruins - and only if the story cannot work without it; usually empty. A shop, bakery, cafe or hideout is an ordinary house dressed for it - never mandatory"],
  "characters": [{"name": "Greek first + last name", "role": "hostage|informant|witness|officer", "where_hint": "short"}],
  "objectives": [{"id": "O1", "intent": "...", "kind": "rescue|clear|reach|intel|extract|destroy", "prereq": [], "optional": false}],
  "insertion": "heli|ground|foot",
@@ -37,12 +37,19 @@ OP_REQUEST_RX = re.compile(r"\b(make|create|build|set up|setup|design|start|give
                            r"( please)? (make|create|build|do|set up|give))\b[^.!?]{0,60}\b(op|ops|operation|mission|missions|scenario|campaign)\b", re.I)
 CHANGE_RX = re.compile(r"\b(make it|instead|change|more|less|fewer|add|remove|without|at night|night|different|swap|replace|bigger|smaller|"
                        r"harder|easier|shorter|longer|rather|but (make|use|put|have)|use (a|an|the)|set it|move it|put it|i want|i'd like)\b", re.I)
+STATUS_RX = re.compile(r"\b(status|where('s| is| are)|how('s| is)|what('s| is) (happening|going on|the (state|status))|is it (ready|done|built)|"
+                       r"ready yet|done yet|still|stuck|progress|update on|check(ing)? on|any news|how long)\b", re.I)
+RETRY_RX = re.compile(r"\b(retry|try (it )?again|again please|redo it|one more time|build it anyway)\b", re.I)
 TYPES = {"rescue", "raid", "hvt", "recon", "sabotage", "defend", "convoy_ambush"}
 KINDS = {"rescue", "clear", "reach", "intel", "extract", "destroy"}
 
 
 def is_op_request(text: str) -> bool:
-    return bool(OP_REQUEST_RX.search(str(text or "")))
+    """A NEW operation is asked for. A question about one ('status check on the requested operation') is not."""
+    t = str(text or "")
+    if STATUS_RX.search(t) and not re.search(r"\b(new|another|different) (op|operation|mission)\b", t, re.I):
+        return False
+    return bool(OP_REQUEST_RX.search(t))
 
 
 def clean_premise(p: dict, towns: list[str]) -> tuple[dict, list[str]]:
@@ -69,7 +76,15 @@ def clean_premise(p: dict, towns: list[str]) -> tuple[dict, list[str]]:
         out["minutes"] = 30
     out["premise"] = str(p.get("premise") or "").strip()[:400]
     out["player_goal"] = str(p.get("player_goal") or "").strip()[:200]
-    out["mandatory"] = [str(m).lower().strip() for m in (p.get("mandatory") or []) if str(m).strip()][:3]
+    from .binding import LANDMARKS  # noqa: PLC0415
+    mand = [str(m).lower().strip() for m in (p.get("mandatory") or []) if str(m).strip()]
+    # V019: only map landmarks can be mandatory ("bakery", "back room" are a story's dressing of an ordinary house -
+    # the V018 test failed twice on them)
+    out["mandatory"] = [m for m in mand if m in LANDMARKS or m.rstrip("s") in LANDMARKS][:3]
+    soft = [m for m in mand if m not in out["mandatory"]]
+    if soft:
+        probs.append(f"not map landmarks, so they become a dressed ordinary building: {', '.join(soft)}")
+        out["flexible_places"] = soft[:4]
     chars, seen = [], set()
     for c in (p.get("characters") or [])[:3]:
         if not isinstance(c, dict) or not str(c.get("name") or "").strip():

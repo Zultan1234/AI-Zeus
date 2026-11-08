@@ -47,7 +47,9 @@ class Tools18:
 
     def t_operation_status(self, a, who):
         ctl = self._ctl()
-        return ctl.view("director" if not str(who).startswith("chat") else "hq") if ctl is not None else "no operation controller"
+        if ctl is None:
+            return "no operation controller"
+        return ctl.view("director" if not str(who).startswith("chat") else "hq") or ctl.last_line()
 
     def _requester(self, who):
         r = self.ctx.get("replying") or {}

@@ -1,3 +1,19 @@
+# AI Zeus V019
+
+V019 = V018 with the fixes from its first session (9 Nov 2026, `Agent_V018\logs\console_20261108_235225.log`).
+Pairs with **AI_ZEUS_TEST_ALTIS_V019** (RHS) or **..._NORHS_V019**. Operations are stored in `ops_v019.db`.
+- A **bakery / shop / back room** is now an ordinary house dressed for the story. Only real map landmarks (church,
+  mosque, school, factory, water tower...) can be required - V018 failed twice on "the story needs bakery".
+- The model-call limit is **per operation** (V018 counted the whole session, so every op after the second failed at once
+  with "too many model calls while drafting").
+- After a failed op, an approver can say **retry** or describe the change ("use an existing house in Gravia") - it
+  starts again from the last idea. Asking command about it does the same (V018: command "approved" a bakery nobody built).
+- **Status questions** ("is the op ready?", "status check on the operation") answer the real state; they no longer start a new
+  operation, and the status is never empty.
+- Zeus's queued messages are no longer dropped as "duplicates".
+
+---
+
 # AI Zeus V018
 
 V018 = V017 plus an **operation controller**: operations are one durable, checked workflow instead of a model's

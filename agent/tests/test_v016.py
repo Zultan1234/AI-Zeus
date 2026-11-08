@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from PIL import Image, ImageDraw  # noqa: E402
 
-import zeus_v018 as z  # noqa: E402
+import zeus_v019 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus16.camera16 import COLOURS, LOOK_INTENT, CamPolicy, Vision16, find_panel  # noqa: E402
 import test_v012 as t12  # noqa: E402
@@ -23,7 +23,7 @@ import test_v015 as t15  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V018.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V019.Altis"
 W, H, PX, B = 2560, 1440, 280, 4
 
 
@@ -303,7 +303,7 @@ class TestMission16(unittest.TestCase):
 class TestWiring16(unittest.TestCase):
     def test_wiring(self):
         self.assertIn("Tools16", [c.__name__ for c in z.Tools.__mro__])
-        self.assertEqual(z.VERSION, "V018")
+        self.assertEqual(z.VERSION, "V019")
         for role in ("zeus", "hq", "gm"):
             self.assertIn("look", z.ROLE_TOOLS[role])
         self.assertIn("expect", z.T["place_vehicle"]["input_schema"]["properties"])
@@ -312,7 +312,7 @@ class TestWiring16(unittest.TestCase):
         import json
         cfg = json.loads((ROOT / "config.json").read_text())
         self.assertEqual(cfg["vision"]["cam"]["mode"], "auto")
-        self.assertIn("ALTIS_V018", cfg["mission_dir"])
+        self.assertIn("ALTIS_V019", cfg["mission_dir"])
 
 
 if __name__ == "__main__":

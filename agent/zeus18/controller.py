@@ -110,15 +110,64 @@ class OperationController:
                 return self.launch(cur["id"], who)
             elif P.CANCEL_RX.search(t) and re.search(r"\b(op|operation|mission)\b", t, re.I):
                 return self.cancel(cur["id"], who, f"cancelled by {who}")
+        last = self.recent_failed()
+        if not cur and last and self.is_admin(who):
+            if P.RETRY_RX.search(t) or (self.mentions(last, t) and (P.CHANGE_RX.search(t) or P.is_op_request(t))
+                                        and not P.STATUS_RX.search(t) and not re.search(r"\b(new|another|different)\b", t, re.I)):
+                return self.retry(last, t, who, channel)
         if P.is_op_request(t):
             _rid, ack = self.request(t, who, channel, "chat")
             return ack
-        if cur and re.search(r"\b(status|ready yet|done yet|how long|is the op|whats the op|what's the op|op ready)\b", t, re.I) \
-                and re.search(r"\b(op|operation|mission|ready|done)\b", t, re.I):
+        if P.STATUS_RX.search(t) and re.search(r"\b(op|operation|mission|ready|done|built|building|stuck)\b", t, re.I):
             line = self.status_line()
             self.out.say(line, self._voice(channel), who)
             return line
         return None
+
+    def recent_failed(self, within_s=1800):
+        """The latest operation if it FAILED / was CANCELLED in the last 30 min and nothing newer exists."""
+        ops = self.store.ops(1)
+        if not ops or ops[0]["state"] not in ("FAILED", "CANCELLED") or time.time() - float(ops[0]["updated"]) > within_s:
+            return None
+        return ops[0]
+
+    @staticmethod
+    def mentions(op, text) -> bool:
+        """Does a message talk about this (failed) operation? Its own story words, e.g. 'bakery'."""
+        prem = (op.get("contract") or {}).get("premise") or {}
+        words = {w.lower() for w in re.findall(r"[A-Za-z]{5,}", f"{prem.get('title', '')} {prem.get('premise', '')} {op.get('name', '')}")}
+        words -= {"operation", "about", "their", "there", "which", "while", "where", "players", "player", "enemy", "local", "their"}
+        said = {w.lower() for w in re.findall(r"[A-Za-z]{5,}", str(text))}
+        return bool(re.search(r"\b(op|operation|mission)\b", str(text), re.I)) or len(words & said) >= 1
+
+    def retry(self, last, text, who, channel="", source="chat") -> str:
+        """Try a failed operation again: same request + the admin's change. The previous idea is the starting point."""
+        c = dict(last["contract"] or {})
+        prem = dict(c.get("premise") or {})
+        change = str(text).strip()
+        req = f"{c.get('request', '')} | before it failed ({last.get('reason', '')[:120]}); change: {change}"
+        rid, ack = self.request(req[:600], who, channel, source)
+        cur = self.store.current_op()
+        if cur and prem:
+            new = cur["contract"]
+            new["drop_mandatory"] = list(prem.get("mandatory") or [])     # what failed last time is not required again
+            prem["mandatory"] = []
+            new["premise_seed"] = prem
+            new["change"] = change
+            self.store.update_op(cur["id"], contract=new)
+        return ack
+
+    def last_line(self) -> str:
+        ops = self.store.ops(1)
+        if not ops:
+            return "No operation has been requested yet."
+        o = ops[0]
+        if o["state"] in ("FAILED", "CANCELLED"):
+            return (f"No operation is running. The last one ('{o['name'] or 'unnamed'}') {o['state'].lower()}: {o['reason'][:160]}. "
+                    f"An admin can say 'retry' or tell me what to change.")
+        if o["state"] == "ARCHIVED":
+            return f"No operation is running. The last one ('{o['name']}') is finished."
+        return self.status_line()
 
     def approve(self, oid, who) -> str:
         op = self.store.op(oid)
@@ -160,6 +209,7 @@ class OperationController:
             return "Nothing to change."
         c = op["contract"]
         prev = c.get("premise") or {}
+        c["calls"] = int(c.get("calls", 0)) + 1
         new = self._premise_call(P.REVISE_SYS, {"PREVIOUS": prev, "CHANGE_REQUEST": text, **self._discovery_payload(c)})
         if not new:
             msg = "I couldn't rework the idea just now - say 'go' to build the current one, or try the change again."
@@ -207,7 +257,8 @@ class OperationController:
     def view(self, role="director") -> str:
         cur = self.store.current_op()
         if not cur:
-            return ""
+            last = self.recent_failed(600)
+            return f"OPERATION: none running. {self.last_line()}" if last else ""
         lines = [f"OPERATION {cur['id']} '{cur['name']}' state {cur['state']} rev {cur['revision']}: {self.status_line()}"]
         prem = (cur["contract"] or {}).get("premise") or {}
         if prem and cur["state"] in ("READY", "ACTIVE", "DEBRIEF") or role == "director":
@@ -329,13 +380,20 @@ class OperationController:
         c = op["contract"]
         prem = c.get("premise") or {}
         disc = self._discovery_payload(c)
+        if not prem and c.get("premise_seed"):
+            c["calls"] = int(c.get("calls", 0)) + 1
+            prem = self._premise_call(P.REVISE_SYS, {"PREVIOUS": c["premise_seed"], "CHANGE_REQUEST": c.get("change", ""), **disc}) \
+                or dict(c["premise_seed"])
         if not prem:
-            if self.calls >= int(self.c["max_setup_model_calls"]):
+            if int(c.get("calls", 0)) >= int(self.c["max_setup_model_calls"]):
                 return self._fail(op, "too many model calls while drafting")
+            c["calls"] = int(c.get("calls", 0)) + 1
             prem = self._premise_call(P.PREMISE_SYS, {"REQUEST": c.get("request", ""), **disc})
             if not prem:
                 return self._fail(op, "could not draft an idea (model call failed)")
         prem, probs = P.clean_premise(prem, [t["name"] for t in disc["TOWNS"]])
+        if c.get("drop_mandatory"):
+            prem["mandatory"] = [m for m in prem["mandatory"] if m not in c["drop_mandatory"]]
         if not prem.get("area"):
             return self._fail(op, "no usable area near HQ")
         c["premise"], c["discovery"] = prem, {"factions": disc["FACTIONS"], "players": disc["PLAYERS"], "assets": disc["ASSETS"]}
@@ -373,8 +431,9 @@ class OperationController:
         tools = self.ctx["tools"]
         plan = c.get("plan_raw")
         if not plan:
-            if self.calls >= int(self.c["max_setup_model_calls"]) + 1:
+            if int(c.get("calls", 0)) >= int(self.c["max_setup_model_calls"]) + 2:
                 return self._fail(op, "too many model calls while planning")
+            c["calls"] = int(c.get("calls", 0)) + 1
             self.calls += 1
             plan, warns = tools.plan_operation(self._designer_args(prem))
             if not plan:
@@ -1050,7 +1109,7 @@ class OperationController:
         if runner is not None and getattr(runner, "controlled", False):
             runner.clear()
             runner.controlled = False
-        self.out.say(f"I couldn't set the operation up: {why[:200]}. Ask again or change the idea.", "zeus", "all", operation_id=op["id"])
+        self.out.say(f"I couldn't set the operation up: {why[:200]}. Say 'retry', or tell me what to change.", "zeus", "all", operation_id=op["id"])
 
     def _requests_of(self, oid):
         return [r for r in self.store._all("SELECT * FROM requests WHERE operation_id=?", (oid,))]

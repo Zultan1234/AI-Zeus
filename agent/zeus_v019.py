@@ -181,7 +181,7 @@ from zeus16 import tools16 as ztools16  # noqa: E402
 from zeus16.camera16 import Vision16  # noqa: E402
 from zeus16.tools16 import Tools16, patch_schemas16  # noqa: E402
 
-VERSION = "V018"
+VERSION = "V019"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -699,7 +699,9 @@ support nobody asked for. If a task for this already exists (TASK BOARD), answer
  - a request you refuse or can't do now: answer_comms(decision="denied", answer = the honest reason).
  - a question: answer_comms(decision="info") using only facts you see.
 Always end with exactly one answer_comms.
-Moving an existing vehicle to a player = move_vehicle (instant, a fitting spot near him) - not a task."""
+Moving an existing vehicle to a player = move_vehicle (instant, a fitting spot near him) - not a task.
+OPERATIONS (a mission, a story, a place for one - "turn a house into the bakery for the op") are never arranged here:
+the operation controller owns them. Never answer "approved" for one; say it goes through the operation queue."""
 
 ROLE_SYS = {
     "hq": """You are HQ on the side radio net of an Arma 3 session. {hq_tone}
@@ -847,7 +849,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
             bad = check_args(name, args)
             if bad:
                 return f"INVALID ARGUMENTS: {bad}"
-            if name not in META:
+            if name not in META and agent_name != "comms18":         # V019: outbox messages are idempotent by id already
                 dup = self._dup(name, args)
                 if dup:
                     return dup
@@ -1495,7 +1497,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
 
     def t_gm_say(self, a, who):
         last = getattr(self, "_last_gm", (0, ""))
-        if time.time() - last[0] < 60 and last[1][:40].lower() == a["message"][:40].lower():
+        if who != "comms18" and time.time() - last[0] < 60 and last[1][:40].lower() == a["message"][:40].lower():
             return "REFUSED: you just said that (same text within 60 s)."
         if who == "chat:zeus" and not a.get("display"):
             a = dict(a, display="global")
@@ -1764,6 +1766,19 @@ class DirectorAgent(threading.Thread):
         self._consults += 1
         name = f"consult:{self._consults}"
         ctl = self.ctx.get("controller")
+        if ctl is not None:
+            from zeus18.premise import STATUS_RX  # noqa: PLC0415
+            r = self.ctx.get("replying") or {}
+            who = r.get("who") or "player"
+            last = ctl.recent_failed()
+            if not ctl.current() and last and ctl.is_admin(who) and ctl.mentions(last, question) and not STATUS_RX.search(question):
+                # V019: "use an existing house as the bakery" after the op failed -> retry it with that change (V018: the
+                # consult 'approved' a bakery that was never built)
+                ack = ctl.retry(last, question, who, "", "consult")
+                return (f"COMMAND: the operation is being redone with that change, through the operation queue. The players were told: "
+                        f"\"{ack}\". Promise nothing else.")
+            if STATUS_RX.search(question) and re.search(r"\b(op|operation|mission|bakery|build)", question, re.I):
+                return f"COMMAND STATUS (true, from the operation controller): {ctl.view('hq') or ctl.last_line()}"
         if ctl is not None and is_op_request(question):
             # V018: never squeeze an operation into a 3-action consult (V016: "approved", then 20 silent minutes)
             r = self.ctx.get("replying") or {}

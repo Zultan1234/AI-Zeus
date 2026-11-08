@@ -1,4 +1,4 @@
-# AI Zeus for Arma 3: handover (V1 to V018)
+# AI Zeus for Arma 3: handover (V1 to V019)
 
 As of 2026-11-08. **Read this first** in any new session. It replaces the older handovers (`AI_Zeus_HANDOVER.md`,
 `Another text`, the V011/V012 `handover.md`). Playtest notes and build notes live in the Claude project "Ai_zeus"
@@ -42,7 +42,11 @@ spawns enemies, runs missions and plays characters live.
 
 ## 3. Current state
 
-- **Latest build: V018** (built 9 Nov 2026), **not played yet, offline-tested only**: the OPERATION CONTROLLER
+- **Latest build: V019** (9 Nov 2026): V018 + fixes from its first session (`claude/playtest_V018_2026-11-09.md`): only map
+  landmarks can be mandatory (a bakery is a dressed house), model-call limit per operation, status questions never start
+  ops and never come back empty, retry / change after a failure goes through the controller, outbox exempt from the
+  duplicate guards. Agent `Agent_V019`, missions `..._V019`, db `ops_v019.db`. 445 offline tests pass.
+- **V018** (built 9 Nov 2026), played once (16 min, failed to build an op - fixed in V019): the OPERATION CONTROLLER
   (`zeus18/`, `aizeus18.sqf`; full design, tests and checklist in `claude/V018_build.md` = `Agent_V018\V018_HANDOVER.md`;
   work log `claude/V018_progress.md`). Operations are a durable SQLite workflow (`ops_v018.db`): request -> idea ->
   approver says go -> plan + site/character binding -> tracked idempotent jobs -> checks -> briefing -> live -> debrief.
@@ -57,7 +61,7 @@ spawns enemies, runs missions and plays characters live.
   - Agent: `Agent_V015`.
   - Missions: `AI_ZEUS_TEST_ALTIS_V015.Altis` (RHS) and `AI_ZEUS_TEST_ALTIS_NORHS_V015.Altis` (vanilla; only `mission.sqm`
     differs).
-- **Tests:** V018: 434 offline tests pass (4 skipped). The V015 / V016 mission scripts are sqflint-clean.
+- **Tests:** V019: 445 offline tests pass (4 skipped). The V015 / V016 mission scripts are sqflint-clean.
 - **R2T camera (AI's own camera):** `extension/aizeus_r2t_x64.dll` (source `mod_src/aizeus_r2t.c`, built with zig
   `python -m ziglang cc -target x86_64-windows-gnu -shared -O2 -s`). Game functions found with GetProcAddress on the game
   exe (`RVExtensionGLock` -> guard, vtable[0] = ReleaseLock; `RVExtensionGGetR2TTexture(name, onResult)`), device from the
@@ -66,7 +70,7 @@ spawns enemies, runs missions and plays characters live.
   (`vision.r2t: off`); V016 replaces it with the crop capture.
   The wiki text (Game Functions / Context / Feature Flags) was pasted by the user on 8 Nov - the page is behind Cloudflare.
 - **New host requirements (V014):** `pip install mss pillow`; Arma in Windowed or Borderless mode (screenshots).
-- `config.json` `mission_dir` points at the RHS V018 mission. If the other mission is hosted, the agent notices from
+- `config.json` `mission_dir` points at the RHS V019 mission. If the other mission is hosted, the agent notices from
   the `AIZ12_MISSION` log line and switches folders by itself.
 - **Best playtest score so far:** 6/10, for V008.
 - **Bridge:** solid since V010, but it flapped between channels in the V013 playtest (not seen in the V014 playtest). The host needs
@@ -75,14 +79,14 @@ spawns enemies, runs missions and plays characters live.
   bottom-right (`AIZ16_fnc_camShow`), the agent screenshots and crops it (`zeus16/camera16.py`, frame colour magenta/cyan
   per shot). Build phase (players far / op being set up) = checks freely; play phase = only after placements, never in a
   fight, 1 per 90 s; chat roles may `look` only after a player asks. Placement tools end with a CAMERA CHECK line.
-- **Next step:** a V018 playtest with the checklist in `claude/V018_build.md` section 7. V017 was never played.
+- **Next step:** a V019 playtest with the checklist in `claude/V018_build.md` section 7.
 
 ## 4. Paths
 
 | What | Where |
 | --- | --- |
 | Agents root | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\` |
-| Current agent | `...\Agents\Agent_V018` (`zeus_v018.py`, `start_v018.bat`, `start_v018_background.bat`, `stop_v018.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
+| Current agent | `...\Agents\Agent_V019` (`zeus_v019.py`, `start_v019.bat`, `start_v019_background.bat`, `stop_v019.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
 | Missions | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\` |
 | Arma log | `%LOCALAPPDATA%\Arma 3\Arma3_x64_<date>.rpt` (`C:\Users\mahdi\AppData\Local\Arma 3`) |
 | DLL command folder | `%LOCALAPPDATA%\AIZeus\bridge\` |
@@ -232,6 +236,7 @@ V018: `/op [status|approve|go|cancel|list|load <file>|jobs|messages|requests]`
 
 | Built | Version | What changed | Why |
 | --- | --- | --- | --- |
+| 9 Nov 2026 | **V019** | Fixes from the V018 session: mandatory = map landmarks only; per-op model-call limit; status never a request / never empty; retry or change after failure via the controller; outbox not blocked by duplicate guards | V018 session |
 | 9 Nov 2026 | **V018** | Operation controller: durable request queue (chat / console / consult / design_operation), premise + approval, landmark + character binding, idempotent jobs with reconcile, verification before READY, briefing from bindings, verified markers, outbox with receipts, claim guard, objective predicates + fallback, uid roster, transport reuse + honest pickup + longer boarding wait, camera PASS/FAIL/UNKNOWN with cache, beat gate, campaign outcomes + playbooks, Director tool bundles | V016 playtest + user's V018 architecture proposal |
 | 8 Nov 2026 | **V017** | Friendly Zeus; replies always delivered (after ask_director, final answer round); budget talk hidden from players; keys / area ids / grids as locations; 2 looks per request; camera fov 0.55 | V016 playtest |
 | 8 Nov 2026 | **V016** | AI camera by cropping a small framed PiP box out of a screenshot; build vs play usage rules; placements verified by the camera (CAMERA CHECK); look for chat roles only when a player asks | R2T read-back failed; user wants verified placements without distraction |
@@ -253,6 +258,7 @@ V018: `/op [status|approve|go|cancel|list|load <file>|jobs|messages|requests]`
 
 | Playtest | Worked | Problems | Led to |
 | --- | --- | --- | --- |
+| V018 (8-9 Nov, 16 min, solo, RHS): `playtest_V018_2026-11-09.md` | Request -> ack -> idea -> approval worked | Every op failed: 'bakery' as mandatory landmark, session-wide model-call limit, status question made a new op, empty status, consult approved an unbuilt bakery, outbox dropped as duplicate | V019 |
 | V016 (8 Nov, 53 min, solo, RHS): `playtest_V016_2026-11-08.md` | Camera works (CAMERA CHECK caught a bad move); op deployed; NPC defector | Zeus rude; replies lost after ask_director / out of rounds; `V2` / `A4` not locations; chat op request stalled 20 min; story landmarks not matching the ground (church 250 m off, baker / Marek never made); marker skipped but claimed; pickup LZ 330 m away | V017 (+ V018 ideas) |
 | V014 (8 Nov, 55 min, RHS): `playtest_V014_2026-11-08.md` | Bridge stable; set_faction; checkpoint scene; Telos fight; crash-site twist | design_operation TypeError (no brief); bunker system clipping through Telos; scene contents unknown (water tower "doesn't exist", guards on the ground / under barracks); factions missed by snipers / shortcut / HQ units, then set to vanilla by mistake; vision 10 looks wasted on the host's view; Black Hawk never got inside the compound; swapped trucks in random spots, into walls; "under the shed" / "along the sandbag wall" not understood | V015 |
 | V013 (4 Nov): `playtest_V013_2026-11-04.md` | Town life, NPC talk, kart course in the end | Join counted as death; "big white house" from class name; promise check blocked planned hostage; invented pickup; posed worker NOT MOVING; RHS faction failed; officer wasted rounds on find_class; QRF badly placed; large op slow and silent; objective went "gone"; "Hunter" spawned a man; bridge flapping | V014 |
