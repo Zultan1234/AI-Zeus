@@ -255,6 +255,7 @@ class Vision16(Vision15):
         c = ((cfg.get("vision") or {}).get("cam") or {})
         self.cam_mode = str(c.get("mode", "auto")).lower()   # auto | off
         self.size_px = int(c.get("size_px", 280))
+        self.size_px_build = int(c.get("size_px_build", 360))   # V018: bigger while setting up (players are far away)
         self.hold_s = float(c.get("hold_s", 4))
         self.policy = CamPolicy(ctx, cfg)
         self._colour = 0
@@ -268,7 +269,7 @@ class Vision16(Vision15):
         super().player_report(who, text)
 
     # -- the camera
-    def cam_shot(self, tgt, view="over", size=4.0):
+    def cam_shot(self, tgt, view="over", size=4.0, px=None):
         """-> (PIL image, None, meta) or (None, why, meta). Shows the framed picture ~1 s, screenshots, crops, hides."""
         from zeus5 import dsl  # noqa: PLC0415
         tools = self.ctx["tools"]
@@ -276,7 +277,7 @@ class Vision16(Vision15):
             self._colour = (self._colour + 1) % 2
             col = self._colour
             p = [round(float(tgt[0]), 1), round(float(tgt[1]), 1)] + ([round(float(tgt[2]), 1)] if len(tgt) > 2 else [])
-            r = tools._q(f"[{dsl.sqf_value(p)}, {dsl.sqf_str(view)}, {float(size)}, [], {self.size_px}, {self.hold_s}, {col}] call AIZ16_fnc_camShow",
+            r = tools._q(f"[{dsl.sqf_value(p)}, {dsl.sqf_str(view)}, {float(size)}, [], {int(px or self.size_px)}, {self.hold_s}, {col}] call AIZ16_fnc_camShow",
                          spawn=True, timeout=12)
             if not (isinstance(r, dict) and r.get("ok")):
                 why = (r or {}).get("code") if isinstance(r, dict) else f"no answer from the game ({str(r)[:60]})"
@@ -322,7 +323,10 @@ class Vision16(Vision15):
                 size = 14.0 if (key and str(key).upper().startswith("C")) else 4.0
                 if key and g is not None and key in g.scenes:
                     size = float(g.scenes[key].get("radius") or g.scenes[key].get("r") or 14)   # V017: 25 was too far (67 m)
-            img, why, meta = self.cam_shot(tgt, view or ("over" if key else "over"), size)
+            try:
+                img, why, meta = self.cam_shot(tgt, view or "over", size, px=self.size_px_build if ph == "build" else self.size_px)
+            except TypeError:                                     # test doubles without px
+                img, why, meta = self.cam_shot(tgt, view or "over", size)
             if img is not None:
                 self.policy.record(purpose, ph)
                 listing = ""

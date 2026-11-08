@@ -1,3 +1,34 @@
+# AI Zeus V018
+
+V018 = V017 plus an **operation controller**: operations are one durable, checked workflow instead of a model's
+best effort. Pairs with **AI_ZEUS_TEST_ALTIS_V018** (RHS) or **AI_ZEUS_TEST_ALTIS_NORHS_V018**. Not tested in Arma yet.
+
+## Start
+1. Close Arma. Run `start_v018.bat` (same API key setup as V017 - it was copied on the PC, never through chat).
+2. Start Arma (Windowed/Borderless, picture-in-picture on, BattlEye off for the host), host `AI_ZEUS_TEST_ALTIS_V018`.
+3. The console shows `mission: V018 loaded: operation controller helpers`.
+
+## Operations, the new way
+- Ask in any chat: "make us an op", "can you create a mission with a rescue". You get an answer at once (it is saved first).
+- Zeus shows a short **idea**. An approver (the host, the console, or names in `operations.admins`) says **go** / **yes**,
+  or asks for a change ("make it at night"). Nothing is built before that.
+- The controller then plans, ties every place and person to the real map, builds each part as a tracked job, checks it
+  (people exist with the right names, objectives are where they should be, markers really exist), and only then briefs you.
+- Status at any time: ask "is the op ready?" in chat, or `/op` in the console.
+- Console: `/op` status | `/op approve` | `/op go` | `/op cancel` | `/op list` | `/op load general_rescue` (files in `operations\`)
+  | `/op jobs` | `/op messages` | `/op requests`.
+- Everything is in `ops_v018.db` (SQLite); a restarted agent continues the operation where it was.
+
+## Other changes
+- Helicopter pickups: if the LZ is far, you are told how far and which way; the aircraft waits while you walk to it; a
+  ride that came back unused is sent again instead of a second helicopter.
+- "Marked on your map", "landed", "the op is ready" are refused unless the game confirms it.
+- Camera checks answer PASS / FAIL / UNKNOWN; UNKNOWN is never taken as "it isn't there". Pictures are bigger (360 px)
+  while an operation is being set up, 280 px while you play.
+- The Director sees ~45 tools for orders and ~25 otherwise (was ~100); old overlapping tools are hidden (`tools.legacy: true` restores them).
+
+---
+
 # AI Zeus V017
 
 V017 = V016 plus fixes from the V016 test (8 Nov 2026). Pairs with **AI_ZEUS_TEST_ALTIS_V017** (RHS) or **..._NORHS_V017**.

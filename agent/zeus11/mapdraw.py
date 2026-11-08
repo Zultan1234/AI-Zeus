@@ -85,8 +85,16 @@ def layout(items: list, intel_known: bool, owner: str, start_n: int = 1, max_mar
             notes.append(f"{kind}: over {max_markers} markers - keep it simple")
             continue
         if any(math.dist(pos, q) < (25 if must else spacing) for q in placed):
-            notes.append(f"{kind}: too close to another marker - skipped")
-            continue
+            if not must:
+                notes.append(f"{kind}: too close to another marker - skipped")
+                continue
+            # V018: a mandatory marker is never dropped (V016: the objective was skipped and HQ said "it's on your map")
+            for step in range(1, 7):
+                cand = [pos[0] + 30 * step * math.sin(math.radians(60 * step)), pos[1] + 30 * step * math.cos(math.radians(60 * step))]
+                if all(math.dist(cand, q) >= 25 for q in placed):
+                    notes.append(f"{kind}: moved {30 * step} m so it doesn't sit on another marker")
+                    pos = cand
+                    break
         size = [250, 250] if kind in ENEMY_KINDS else ([200, 200] if kind == "search_area" else [1, 1])
         text = clean_text(it.get("text"), dtext)
         name = f"aiz11_{owner}_{n}"

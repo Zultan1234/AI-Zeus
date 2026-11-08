@@ -118,6 +118,14 @@ from zeus6.verifier import Verifier, normalise  # noqa: E402
 from zeus8 import voices as v8  # noqa: E402
 from zeus17 import voice17  # noqa: E402
 from zeus17.tools17 import Tools17  # noqa: E402
+from zeus18 import tools18 as ztools18  # noqa: E402
+from zeus18.bundles import director_bundle  # noqa: E402
+from zeus18.comms import ClaimGuard, Outbox  # noqa: E402
+from zeus18.controller import OperationController  # noqa: E402
+from zeus18.premise import is_op_request  # noqa: E402
+from zeus18.store import OpStore  # noqa: E402
+from zeus18.tools18 import T18, Tools18  # noqa: E402
+from zeus18.vision18 import Inspector  # noqa: E402
 v8.ZEUS_TEXT_SYS = voice17.ZEUS_TEXT_SYS                 # V017: a fun, friendly Zeus (V016 playtest: rude, too serious)
 from zeus8.comms import CommsContext  # noqa: E402
 from zeus8.livesync import LiveSync  # noqa: E402
@@ -173,7 +181,7 @@ from zeus16 import tools16 as ztools16  # noqa: E402
 from zeus16.camera16 import Vision16  # noqa: E402
 from zeus16.tools16 import Tools16, patch_schemas16  # noqa: E402
 
-VERSION = "V017"
+VERSION = "V018"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"
@@ -449,6 +457,7 @@ patch_schemas14(T)
 T.update(T15)                                           # V015: scene_detail, move_to_spot, area_map, place_vehicle, replace_vehicle
 patch_schemas15(T)
 patch_schemas16(T)                                      # V016: placements checked by the AI camera; look for chat roles
+T.update(T18)                                           # V018: request_operation, operation_status
 OBSERVE = {"get_player_context", "find_vehicles", "find_spots", "find_site"} | OBSERVE9 | OBSERVE12
 META = {"brief_npc", "start_operation", "end_operation", "forward_to_zeus", "remember", "complete_order", "hold", "create_skill",
         "set_criteria", "task_note", "cancel_task", "tell_comms", "ask_director", "answer_comms", "lookup", "describe", "find_class"} | OBSERVE | META9 | META10 | META11 | META12
@@ -471,8 +480,8 @@ ROLE_TOOLS = {
     "chatter": ["npc_say", "hold"],
     "gm": ["gm_say", "npc_say", "civ_react", "puppet", "pose", "animate", "attach_object", "detach_object", "reveal_intel",
            "forward_to_zeus", "lookup", "sitrep", "look", "hold"],
-    "zeus": ["gm_say", "forward_to_zeus", "lookup", "sitrep", "journal", "look", "hold"],     # V016: look only when a player asks
-    "hq": ["radio", "forward_to_zeus", "lookup", "sitrep", "look", "hold"],
+    "zeus": ["gm_say", "forward_to_zeus", "lookup", "sitrep", "journal", "look", "operation_status", "request_operation", "hold"],
+    "hq": ["radio", "forward_to_zeus", "lookup", "sitrep", "look", "operation_status", "request_operation", "hold"],     # V018
     "ambient": ["gm_say", "hold"],
 }
 
@@ -665,6 +674,11 @@ V015 - KNOW THE GROUND LIKE A HUMAN ZEUS (V014: "u cant put a bunch of comps and
 - "X are vanilla" from a player = some units missed the mod faction: set_faction(side, the SAME mod faction,
   convert_near=where they stand). Never switch a side to vanilla unless a player asks for vanilla.
 - look(question, at=place / key=scene) is for HOW something looks. WHAT is where comes from scene_detail / area_map.
+
+V018 - OPERATIONS HAVE ONE OWNER: request_operation / design_operation put a request in the operation queue. The
+operation controller drafts the idea, gets an admin's go, builds every part as a tracked job, checks it and briefs the
+players. While the OPERATION line is not ACTIVE, never build parts of it yourself and never tell players it is ready.
+During ACTIVE you direct the live play (reactions, pacing, players' requests) - the controller still owns its parts.
 
 V016 - THE AI CAMERA (a small picture shown about a second in the host's corner, checked by the vision model):
 - place_vehicle / move_vehicle / replace_vehicle check their result with the camera by themselves. Pass expect = what
@@ -1434,7 +1448,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
     # ---------------------------------------------------------- voices & effects
     def t_radio(self, a, who):
         # V006 honest comms: no "inbound / on the way / behind you" unless a real task backs it
-        if self.feat("honest_comms") and self.board is not None and who not in ("designer", "pilot", "shortcut") \
+        if self.feat("honest_comms") and self.board is not None and who not in ("designer", "pilot", "shortcut", "comms18") \
                 and not who.startswith("officer:") and PROMISE_RE.search(a["message"]) and not self.board.promise_backed():
             return ("REFUSED: that message promises support/movement but NO task exists on the board. "
                     + ("ask_director first, or say you're checking." if who.startswith("chat") else "assign_task first."))
@@ -1456,7 +1470,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
 
     def _radio_quiet(self, a, who) -> Optional[str]:
         """V007 quiet radio: word cap, no unsolicited chatter right after another call, silence in contact."""
-        if not self.feat("quiet_radio") or who in ("pilot", "shortcut"):     # V010: a direct answer to a player is never "chatter"
+        if not self.feat("quiet_radio") or who in ("pilot", "shortcut", "comms18"):     # V010: answers are never "chatter"; V018: outbox
             return None
         words = len(a["message"].split())
         cap = int(self.cfg.get("radio_max_words", 30)) * (2 if who == "designer" else 1)
@@ -1485,7 +1499,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
             return "REFUSED: you just said that (same text within 60 s)."
         if who == "chat:zeus" and not a.get("display"):
             a = dict(a, display="global")
-        if self.feat("quiet_radio") and len(a["message"].split()) > int(self.cfg.get("gm_max_words", 40)):
+        if self.feat("quiet_radio") and who != "comms18" and len(a["message"].split()) > int(self.cfg.get("gm_max_words", 40)):
             a = dict(a, message=trim_words(a["message"], int(self.cfg.get("gm_max_words", 40))))    # V011: trimmed, not refused
         r = self._q(f"[{q(a['message'])}, {q(a.get('display', 'hint'))}, {q(a.get('player', ''))}] call AIZ5_fnc_gm")
         cprint("gm", f"Zeus[{a.get('display', 'hint')}]: {a['message']}")
@@ -1638,7 +1652,7 @@ class ToolsBase(Tools11, Tools10, Tools9):
         return "holding"
 
 
-class Tools(Tools17, Tools16, Tools15, Tools14, Tools13, Tools12, ToolsBase):
+class Tools(Tools18, Tools17, Tools16, Tools15, Tools14, Tools13, Tools12, ToolsBase):
     """V012: eyes, sets, poses, puppets, commander plays + fixes to the older tools (zeus12/tools12.py)."""
 
 
@@ -1749,6 +1763,13 @@ class DirectorAgent(threading.Thread):
         """HQ asks command. Runs one short Director decision and returns its answer (V006 Comms <-> Director)."""
         self._consults += 1
         name = f"consult:{self._consults}"
+        ctl = self.ctx.get("controller")
+        if ctl is not None and is_op_request(question):
+            # V018: never squeeze an operation into a 3-action consult (V016: "approved", then 20 silent minutes)
+            r = self.ctx.get("replying") or {}
+            rid, ack = ctl.request(question, r.get("who") or "player", "", "consult")
+            return (f"COMMAND: operation request {rid} recorded in the operation queue. The players were already told: \"{ack}\". "
+                    f"Say nothing more about it unless asked; it reports back by itself.")
         got = self.busy.acquire(timeout=float(self.cfg.get("consult_timeout_s", 45)))
         if not got:
             oid = self.push_directive(f"(request via HQ) {question}", "player request")
@@ -1777,6 +1798,12 @@ class DirectorAgent(threading.Thread):
         return f"COMMAND {ans['decision'].upper()}: {ans['answer']}" + (f" [{tasks} - progress will be on the task board]" if tasks else "")
 
     def push_directive(self, text, who="operator"):
+        ctl = self.ctx.get("controller")              # V018: approvals and op requests go to the operation controller
+        if ctl is not None:
+            r = ctl.handle_chat(who if who in ("operator",) or who in (self.cfg.get("admins") or []) else who, text, "console")
+            if r:
+                cprint("op", f"operation controller: {r[:200]}")
+                return "OP"
         oid = self.memory.add_order(text, who)
         self._q.put(oid)
         return oid
@@ -2002,7 +2029,7 @@ class DirectorAgent(threading.Thread):
         while not self._stop.is_set():
             time.sleep(1)
             runner = self.ctx.get("phases")
-            if runner is not None and runner.active() and self.state.ready():
+            if runner is not None and runner.active() and self.state.ready() and not getattr(runner, "controlled", False):
                 try:
                     runner.tick()
                 except Exception as e:
@@ -2051,7 +2078,8 @@ class DirectorAgent(threading.Thread):
             think = urgent or not self.cfg.get("features", {}).get("thinking_on_demand", True)
             with self.busy:
                 run_llm(self.ctx, self.cfg, "director", "role:director" if think else "role:director_fast", self.system(),
-                        self.obs(oid, internal), director_tools(self.cfg), budget, self.cfg["director_max_tokens"],
+                        self.obs(oid, internal), director_bundle(self.cfg, director_tools(self.cfg), trig, self.ctx), budget,
+                        self.cfg["director_max_tokens"],
                         rounds=6 if urgent else int(self.cfg.get("followup_rounds", 2)), must_act=urgent,
                         temperature=self.temp())
             self._last_fp = self._fingerprint()
@@ -2135,6 +2163,19 @@ class ChatAgent(threading.Thread):
         acts = ACTION_RE.findall(text)
         desk, sc = self.ctx.get("desk"), self.ctx.get("shortcut")
         handled = False
+        ctl = self.ctx.get("controller")
+        if ctl is not None and not acts and channel != "direct":
+            try:
+                r = ctl.handle_chat(who, text, channel)        # V018: approvals, op requests, op status - code, $0
+            except Exception as e:  # noqa: BLE001
+                cprint("warn", f"operation controller: {e}")
+                r = None
+            if r:
+                cprint("chat", f"[controller] {who}: {text[:60]} -> {r[:100]}")
+                cm = self.ctx.get("comms_memory")
+                if cm is not None:
+                    cm.add(who, text)
+                return True
         try:
             if len(acts) == 1 and desk is not None:
                 handled = desk.handle(who, acts[0].strip())
@@ -2305,6 +2346,11 @@ class ChatAgent(threading.Thread):
         cm = self.ctx.get("comms_memory")
         if cm is not None:
             lines.append("NOTES FROM COMMAND:\n" + cm.notes())
+        ctl = self.ctx.get("controller")
+        if ctl is not None:
+            v18 = ctl.view("hq")
+            if v18:
+                lines.append(v18)
         out = "\n".join(lines)
         return zfuzzy.vague(out) if self.cfg.get("features", {}).get("fuzzy_enemy_info", True) else out
 
@@ -2698,18 +2744,24 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
         elif tag == "AIZ3_EVT" and data.get("type") == "objective_state":
             d = data.get("data", {})
             txt = f"objective {d.get('name')}: {d.get('from') or 'new'} -> {d.get('to')}"
+            ctl18 = chat.ctx.get("controller") if chat is not None else None
+            if ctl18 is not None:
+                ctl18.on_event("objective_state", d)
             cprint("game", txt)
             world.push_event({"text": txt})
             if d.get("to") in ("captured", "lost") and director is not None and (director.memory.operation or director.memory.open_orders()):
                 director.push_internal(f"EVENT: {txt} - react (next step of the operation / new objective / finale)")
         elif tag == "AIZ5_EVT":
             d = data.get("data", {})
+            ctl18 = chat.ctx.get("controller") if chat is not None else None
+            if ctl18 is not None:
+                ctl18.on_event(data.get("type"), d)
             voices = chat is not None and hasattr(chat, "push_voice") and chat.cfg.get("features", {}).get("pilot_voice", True)
             if data.get("type") == "transport":
                 stage = d.get("stage")
                 with world._lock:
                     tr = world.transports.get(d.get("task"))
-                    if tr and stage in ("touchdown", "hovering"):          # V012: landing state only, not a new stage
+                    if tr and stage in ("touchdown", "hovering", "waiting"):   # V012: landing state only; V018: waiting = a note
                         tr["note"] = d.get("note", "")
                     elif tr:
                         tr["stage"], tr["note"] = stage, d.get("note", "")
@@ -2730,6 +2782,11 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
                                               f"{tr.get('callsign', 'Hawk 2-1')}: on short final, give me a second to put her down."])
                     elif stage == "touchdown":
                         line = f"{tr.get('callsign', 'Hawk 2-1')}: skids on the ground now. Load up."
+                    elif stage == "waiting":
+                        line = None if tr.get("_waited") else f"{tr.get('callsign', 'Hawk 2-1')}: still on the LZ, {d.get('note', '')} - we'll wait."
+                        tr["_waited"] = True
+                    if line and stage == "at_pickup" and tr.get("pickup_far"):
+                        line += " LZ is " + "; ".join(tr["pickup_far"])[:120] + "."
                     if line:
                         chat.push_voice("line", {"text": line, "identity": "AirBase"})
                 tasked = chat is not None and chat.ctx.get("board") is not None and chat.ctx.get("officers") is not None
@@ -2970,6 +3027,7 @@ def dispatch(line, world: WorldState, bridge: Bridge, asm: Assembler, director, 
 # ===================================================================== APP
 HELP = """
   V016: /cam [place|key]  /campolicy
+  V018: /op [status|approve|go|cancel|list|load <file>|jobs|messages|requests]
   V015: /scene [key]  /area [place]  /r2t [place]  /r2tprobe [place]
   V014: /sites [purpose]  /comps <words>  /record  /look [question]  /factions  /pacing  /actions
   plain text -> ORDER for the Director (kept until done; "15 minutes" becomes the operation clock)
@@ -3018,6 +3076,7 @@ def build(cfg, client):
     wire_v014(ctx, cfg)
     wire_v015(ctx, cfg)
     wire_v016(ctx, cfg)
+    wire_v018(ctx, cfg)
     if cfg["features"].get("mission_designer", True):
         ctx["phases"] = PhaseRunner14(ctx["tools"], world, memory, cprint, on_phase=lambda ph, res: _on_phase(ctx, ph, res),
                                       deck=ctx.get("twists"), life=ctx.get("life"), record=ctx.get("oprecord"))
@@ -3083,12 +3142,88 @@ def wire_v015(ctx, cfg):
     return ctx
 
 
+def wire_v018(ctx, cfg, db_path=None):
+    """V018: the durable operation store, outbox, claim guard, camera inspector and the operation controller."""
+    ztools18.LOG[0] = cprint
+    store = OpStore(db_path or (ROOT / cfg.get("operations", {}).get("db", "ops_v018.db")))
+    ctx["opstore"] = store
+    ctx["outbox"] = Outbox(ctx, store, cprint)
+    ctx["claimguard"] = ClaimGuard(ctx)
+    ctx["inspector"] = Inspector(ctx, store, cprint)
+    ctx["controller"] = OperationController(ctx, cfg, store, ctx["outbox"], cprint)
+    try:
+        if store.note_count("playbook") == 0:
+            for pb in json.loads((ROOT / "zeus18" / "playbooks.json").read_text(encoding="utf-8")):
+                store.add_note("playbook", pb["title"], pb["body"])
+    except Exception as e:  # noqa: BLE001
+        cprint("warn", f"playbooks: {e}")
+    director = ctx.get("director")
+    if director is not None and not getattr(director, "_v18", False):
+        director._v18 = True
+        base_obs = director.obs
+
+        def obs18(new_order=None, internal=None):
+            v = ctx["controller"].view("director")
+            o = base_obs(new_order, internal)
+            return (v + "\n" + o) if v else o
+        director.obs = obs18
+    deck = ctx.get("twists")
+    if deck is not None and hasattr(deck, "_factor") and not getattr(deck, "_v18", False):
+        deck._v18 = True
+        base_factor = deck._factor
+
+        def factor18():
+            ok, _why = ctx["controller"].beats_allowed()
+            return base_factor() if ok else 0.0
+        deck._factor = factor18
+    cur = store.current_op()
+    if cur:
+        cprint("op", f"V018: resuming operation {cur['id']} '{cur['name']}' in state {cur['state']} (from {store.path})")
+    return ctx
+
+
 def wire_v016(ctx, cfg):
     """V016: the AI camera by cropping a small framed picture out of a screenshot, with build / play rules."""
     ztools16.LOG[0] = cprint
     if ctx.get("vision") is not None and str(((cfg.get("vision") or {}).get("cam") or {}).get("mode", "auto")).lower() != "off":
         ctx["vision"] = Vision16(ctx, cfg, cprint, shots_dir=ROOT / "shots")
     return ctx
+
+
+def console_v018(ctx, text):
+    """V018 /op: status | approve | go | cancel | list | load <file> | jobs | messages | requests"""
+    ctl, store = ctx.get("controller"), ctx.get("opstore")
+    if ctl is None:
+        return "operation controller off"
+    parts = text.split()
+    sub = parts[1].lower() if len(parts) > 1 else "status"
+    cur = store.current_op()
+    if sub == "status":
+        return ctl.view("director") or "no operation"
+    if sub in ("approve", "yes") and cur:
+        return ctl.approve(cur["id"], "operator")
+    if sub in ("go", "launch") and cur:
+        return ctl.launch(cur["id"], "operator") if cur["state"] == "READY" else ctl.approve(cur["id"], "operator")
+    if sub == "cancel" and cur:
+        return ctl.cancel(cur["id"], "operator", "cancelled from the console")
+    if sub == "list":
+        from zeus18.premise import list_files  # noqa: PLC0415
+        files = [p.stem for p in list_files(ROOT / ctl.c["files_dir"])]
+        return "operation files: " + (", ".join(files) or "none") + f" | recent: " + "; ".join(f"{o['id']} {o['name']} {o['state']}" for o in store.ops(5))
+    if sub == "load" and len(parts) > 2:
+        from zeus18.premise import load_file  # noqa: PLC0415
+        prem, approved, probs = load_file(ROOT / ctl.c["files_dir"] / (parts[2] if parts[2].endswith(".json") else parts[2] + ".json"))
+        if probs:
+            return "; ".join(probs)
+        rid, ack = ctl.request(f"operation file {parts[2]}", "operator", "console", "file", premise=prem, approved=approved)
+        return f"{rid}: {ack}"
+    if sub == "jobs" and cur:
+        return "\n".join(f"{j['element_id']} {j['tool']} {j['status']} try {j['attempt']} {j['result_keys']} {j['receipt'][:60]}" for j in store.jobs(cur["id"])) or "no jobs"
+    if sub in ("messages", "msgs"):
+        return "\n".join(f"{m['id']} [{m['state']}] {m['voice']}->{m['audience']}: {m['text'][:80]}" for m in store.messages()[-12:]) or "none"
+    if sub == "requests":
+        return "\n".join(f"{r['id']} {r['status']} {r['who']} via {r['source']}: {r['text'][:60]}" for r in store.open_requests()) or "no open requests"
+    return "usage: /op [status|approve|go|cancel|list|load <file>|jobs|messages|requests]"
 
 
 def console_v016(ctx, cmd, text):
@@ -3519,6 +3654,9 @@ def run_app(cfg):
         ctx["livesync"] = LiveSync(ctx["registry"], lambda e: bridge.query(e, timeout=8), float(cfg.get("livesync_every_s", 10)), cprint)
         ctx["livesync"].start()
     threading.Thread(target=heartbeat, args=(ctx,), daemon=True).start()
+    if ctx.get("controller") is not None:                                   # V018: operations + message outbox
+        ctx["controller"].start()
+        ctx["outbox"].start()
     for k in ("eyes", "commander", "twists", "life", "vision", "sites"):     # V012: eyes, commander plays, twist deck; V013: town life; V014: vision
         if ctx.get(k) is not None:
             ctx[k].start()
@@ -3575,7 +3713,7 @@ def run_app(cfg):
                         for o in ctx["memory"].open_orders():
                             cprint("order", f"[{o['id']}] {o['text']} | {'; '.join(o.get('log') or []) or '-'}")
                     elif cmd == "op":
-                        cprint("op", json.dumps(ctx["memory"].operation, default=str) if ctx["memory"].operation else "no operation")
+                        cprint("op", console_v018(ctx, text))
                     elif cmd == "tasks":
                         b = ctx.get("board")
                         cprint("order", b.for_prompt("director") if b else "task board off")

@@ -176,14 +176,22 @@ AIZ5_fnc_transport = {
         private _pax = allPlayers select { alive _x && {_names isEqualTo [] || {(name _x) in _names}} && {(_x distance2D _veh) < 1500} };
         // V012: people who follow a player (freed hostages, escorts) board too
         { private _f = _x; if (alive _f && {(_f getVariable ["AIZ10_escort", objNull]) in _pax || {(_f getVariable ["AIZ12_follow", objNull]) in _pax}}) then { _pax pushBackUnique _f } } forEach allUnits;
-        private _t = time;
-        waitUntil { sleep 2; [_veh, _padA] call _keepDown; _pax = _pax select { alive _x }; !alive _veh || {({ vehicle _x == _veh } count _pax) == (count _pax) && {(count _pax) > 0}} || {time - _t > 300} };
+        // V018: the boarding clock starts at the pickup and is EXTENDED while the passengers are walking towards it
+        // (V016: the LZ was 330 m away, the player was walking, the heli left after 5 min and a second one came).
+        private _t = time; private _lim = 300; private _best = 1e9; private _tp = time;
+        waitUntil {
+            sleep 2; [_veh, _padA] call _keepDown; _pax = _pax select { alive _x };
+            private _d = 1e9; { _d = _d min (_x distance2D _veh) } forEach _pax;
+            if (_d < _best - 15) then { _best = _d; if (time - _t > _lim - 60) then { _lim = (_lim + 60) min 720 } };
+            if (time - _tp > 60) then { _tp = time; ["waiting", format ["%1 m from the nearest passenger", round _d]] call _ev };
+            !alive _veh || {({ vehicle _x == _veh } count _pax) == (count _pax) && {(count _pax) > 0}} || {time - _t > _lim}
+        };
         if (_air) then { (driver _veh) enableAI "MOVE" };
         if (!alive _veh) exitWith { ["failed", "vehicle destroyed at pickup"] call _ev };
         private _aboard = { vehicle _x == _veh } count _pax;
-        ["boarded", format ["%1 of %2 passengers aboard", _aboard, count _pax]] call _ev;
+        if (_aboard > 0) then { ["boarded", format ["%1 of %2 passengers aboard", _aboard, count _pax]] call _ev };
         if (_aboard == 0) exitWith {
-            ["failed", "nobody boarded within 5 minutes - returning"] call _ev;
+            ["failed", "nobody boarded - returning to base (call again and the same aircraft comes back)"] call _ev;
             ([_veh, _grp, _ret, "LAND", _air] call _goLand) params ["_padR"];
             { deleteVehicle _x } forEach [_padA, _padR];
         };

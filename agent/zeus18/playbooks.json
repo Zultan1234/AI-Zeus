@@ -1,0 +1,10 @@
+[
+ {"title": "Rescue with a redundant clue", "body": "Rescue: the hostage is held in a real house at the edge of town; an informant in the market knows which house. If the informant dies, his notes are searchable in his home. A QRF arrives only after the hostage is freed. Extraction by the same ride that brought the players."},
+ {"title": "Raid on a checkpoint first", "body": "Raid: a checkpoint scene on the road into town is the first contact; the real objective is a command post in a compound. Defenders take cover (dig-in). Counter-attack from one direction, announced on the radio 30 s before."},
+ {"title": "HVT that moves", "body": "HVT: the officer moves between two real buildings every few minutes with two bodyguards; a civilian witness says where he sleeps. If the officer escapes, he can be intercepted on the road out of town."},
+ {"title": "Recon without contact", "body": "Recon: observe a camp from a hill with a view, count vehicles and report; a patrol on the way back gives optional pressure. Success is the report, not kills."},
+ {"title": "Sabotage with a choice", "body": "Sabotage: an AA site or supply cache with guards; players choose stealth (night, satchel) or assault. A mortar responds only once the players are spotted."},
+ {"title": "Travel beat that helps", "body": "Optional beat: a damaged civilian car on the route; helping the driver gives the approach route of the enemy. Ignored, it expires quietly. Never spawn it in view, never twice."},
+ {"title": "Staging rules", "body": "Build the objective and its people before the briefing; build ahead of the players' route; nothing appears in sight; markers only where the thing really is; first leg from HQ short."},
+ {"title": "Believable logistics", "body": "Solo: one helicopter with an AI pilot or a car at HQ; the pickup is next to the player or he is told the distance and direction; the ride waits while he walks; the same aircraft is reused."}
+]

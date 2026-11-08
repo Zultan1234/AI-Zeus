@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v017 as z  # noqa: E402
+import zeus_v018 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus17 import voice17  # noqa: E402
 import test_v016 as t16  # noqa: E402
@@ -32,7 +32,7 @@ class TestVoice(unittest.TestCase):
         self.assertNotIn("slightly harsh", sys_txt)
 
     def test_budget_refusal_not_for_players(self):
-        src = (ROOT / "zeus_v017.py").read_text(encoding="utf-8")
+        src = (ROOT / "zeus_v018.py").read_text(encoding="utf-8")
         self.assertIn("Do NOT mention budgets, cycles or limits", src)
 
 
@@ -131,10 +131,10 @@ class TestLocations(unittest.TestCase):
 
 class TestWiring17(unittest.TestCase):
     def test_wiring(self):
-        self.assertEqual(z.Tools.__mro__[1].__name__, "Tools17")
-        self.assertEqual(z.VERSION, "V017")
+        self.assertIn("Tools17", [c.__name__ for c in z.Tools.__mro__])
+        self.assertEqual(z.VERSION, "V018")
         cfg = json.loads((ROOT / "config.json").read_text())
-        self.assertIn("ALTIS_V017", cfg["mission_dir"])
+        self.assertIn("ALTIS_V018", cfg["mission_dir"])
 
 
 if __name__ == "__main__":

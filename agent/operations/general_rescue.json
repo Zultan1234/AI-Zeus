@@ -1,0 +1,20 @@
+{
+  "_help": "Example operation file. Load with /op load general_rescue. 'approved': true builds it without asking. The area must be a town name on the map.",
+  "approved": false,
+  "title": "Operation Lost General",
+  "type": "rescue",
+  "area": "Telos",
+  "minutes": 35,
+  "premise": "A NATO liaison general was taken from a convoy near Telos last night. The kidnappers are a local cell working with CSAT.",
+  "player_goal": "Find where the general is held, free him and bring him back to HQ alive.",
+  "tone": "tense, careful",
+  "mandatory": [],
+  "characters": [{"name": "Nikos Pappas", "role": "informant", "where_hint": "a shopkeeper who saw the convoy"},
+                 {"name": "Andreas Kostas", "role": "hostage", "where_hint": "the general (call him General Kostas)"}],
+  "objectives": [{"id": "O1", "intent": "Learn where the general is held (the shopkeeper or documents)", "kind": "intel", "prereq": [], "optional": true},
+                 {"id": "O2", "intent": "Free the general", "kind": "rescue", "prereq": [], "optional": false},
+                 {"id": "O3", "intent": "Bring the general back to HQ", "kind": "extract", "prereq": ["O2"], "optional": false}],
+  "insertion": "ground",
+  "factions": {"enemy": "", "friendly": ""},
+  "beats": [{"purpose": "information", "idea": "a damaged car on the road whose driver saw the kidnappers' truck"}]
+}

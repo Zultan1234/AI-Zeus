@@ -1,19 +1,19 @@
-# AI Zeus V017
+# AI Zeus V018
 
-*Built 8 November 2026 (not played). Part of the project history; the latest version is on the main branch's last commit.*
+*Built 8-9 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- A friendly Zeus voice; replies always reach the game.
-- Locations accept short keys and grids; two camera looks per request.
+- The operation controller: operations become a durable SQLite workflow (request, idea, approval, plan, binding to real landmarks, tracked jobs, verification, briefing, live, debrief).
 
 ## What the playtest found
 
-- Not played on its own; folded into V018.
+- Played 16 min.
+- Every operation failed: a "bakery" became a mandatory landmark, a model-call limit was hit, a status question started a new op.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v017.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v018.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

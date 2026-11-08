@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v017 as z  # noqa: E402
+import zeus_v018 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus5.skillsmith import check_request  # noqa: E402
 from zeus6.designer import validate_plan  # noqa: E402
