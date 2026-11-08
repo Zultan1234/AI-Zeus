@@ -348,11 +348,22 @@ class OperationController:
         self._stop.set()
 
     def run(self):
+        errors = {}
         while not self._stop.wait(float(self.c["tick_s"])):
             try:
                 self.tick()
+                errors.clear()
             except Exception as e:  # noqa: BLE001
-                self.log("warn", f"operation controller: {type(e).__name__}: {e}")
+                # V019b: a bug in one step must not loop forever in silence (V019: 2 min of the same TypeError every 2.5 s)
+                import traceback  # noqa: PLC0415
+                cur = self.store.current_op()
+                k = (cur or {}).get("id", "") + ":" + (cur or {}).get("state", "")
+                errors[k] = errors.get(k, 0) + 1
+                where = traceback.extract_tb(e.__traceback__)[-1]
+                self.log("warn", f"operation controller: {type(e).__name__}: {e} ({where.name} line {where.lineno})")
+                if cur and errors[k] >= 3:
+                    errors.pop(k, None)
+                    self._fail(cur, f"internal error while {self._state_words(cur['state'])} ({type(e).__name__} in {where.name})")
 
     def tick(self):
         st = self.ctx.get("state")
@@ -597,7 +608,7 @@ class OperationController:
                                 "pos": list(o["pos"][:2]), "side": "east", "description": f"at objective {o.get('name')}", "_added": True})
             for ei, e in enumerate(els):
                 ty = e.get("type", "")
-                req = (ty in CRITICAL_TYPES or (ty == "set" and e.get("_added"))) and not (ty == "civilians" and not e.get("informant_name"))
+                req = bool((ty in CRITICAL_TYPES or (ty == "set" and e.get("_added"))) and not (ty == "civilians" and not e.get("informant_name")))
                 spec = dict(e)
                 spec["_phase"], spec["_phase_start"], spec["_trigger"] = ph.get("name") or f"phase {pi + 1}", start, ph.get("trigger", "start")
                 if ph.get("trigger_pos"):

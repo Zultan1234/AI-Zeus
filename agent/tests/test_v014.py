@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v019 as z  # noqa: E402
+import zeus_v020 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus14 import sqe  # noqa: E402
 from zeus14.actions import ActionLog  # noqa: E402
@@ -30,7 +30,7 @@ import test_v013 as t13  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V019.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V020.Altis"
 LIB = CompositionLibrary()
 
 
@@ -263,7 +263,7 @@ class TestConfig(unittest.TestCase):
         self.assertIn("vision", c["models"])
         for k in ("sites", "vision", "claims", "pacing", "actions", "compositions"):
             self.assertIn(k, c)
-        self.assertEqual(z.VERSION, "V019")
+        self.assertEqual(z.VERSION, "V020")
         self.assertFalse(re.search(r"sk-[A-Za-z0-9]{16,}", json.dumps(c)))
 
 

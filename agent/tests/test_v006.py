@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v019 as z  # noqa: E402
+import zeus_v020 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus5.library import SkillLibrary  # noqa: E402
 from zeus5.seeds import seed_library  # noqa: E402

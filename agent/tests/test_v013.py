@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v019 as z  # noqa: E402
+import zeus_v020 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus6 import verifier as V  # noqa: E402
 from zeus12 import sets as S  # noqa: E402
@@ -480,11 +480,11 @@ class TestWiring13(unittest.TestCase):
         z.DIRECTOR_SYS.format(persona="x")                      # braces escaped
         cfg = json.loads((ROOT / "config.json").read_text())
         self.assertEqual(cfg["placement"]["hq_exclusion_m"], 600)
-        self.assertEqual(cfg["start_bat"], "start_v019.bat")
+        self.assertEqual(cfg["start_bat"], "start_v020.bat")
         for k in ("quick", "life"):
             self.assertIn(k, cfg)
         self.assertTrue(cfg["features"]["promise_guard"])
-        self.assertEqual(z.VERSION, "V019")
+        self.assertEqual(z.VERSION, "V020")
         for s in S.sets().values():
             self.assertIn(s["scatter"][0], ("military", "camp", "civil", "farm", "junk"))
 

@@ -1,3 +1,13 @@
+# AI Zeus V020
+
+V020 = V019 with one hotfix from its first run (9 Nov 2026, 00:25): the operation hung in PLANNING with
+`TypeError: int() ... NoneType` every 2.5 s. Cause: an optional plan part (an enemy "force") got the flag
+`required = None`, which the store could not save. Fixed, and any step that crashes 3 times in a row now FAILS the
+operation with a message ("say 'retry'") instead of looping silently. Pairs with **AI_ZEUS_TEST_ALTIS_V020** /
+**..._NORHS_V020**; operations in `ops_v020.db`.
+
+---
+
 # AI Zeus V019
 
 V019 = V018 with the fixes from its first session (9 Nov 2026, `Agent_V018\logs\console_20261108_235225.log`).

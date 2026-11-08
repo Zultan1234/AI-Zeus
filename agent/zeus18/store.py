@@ -208,7 +208,7 @@ class OpStore:
     def put_element(self, oid, el: dict):
         self._x("INSERT OR REPLACE INTO elements VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                 (el["id"], oid, el.get("objective_id") or "", el.get("role", ""), _j(el.get("spec") or {}), _j(el.get("keys") or []),
-                 el.get("build") or "planned", el.get("verify") or "unverified", int(el.get("required", True)), el.get("why", ""), time.time()))
+                 el.get("build") or "planned", el.get("verify") or "unverified", int(bool(el.get("required", True))), el.get("why", "") or "", time.time()))
 
     def elements(self, oid):
         out = []

@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v019 as z  # noqa: E402
+import zeus_v020 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus11.mapdraw import layout  # noqa: E402
 from zeus18 import binding as B  # noqa: E402
@@ -29,7 +29,7 @@ import test_v016 as t16  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V019.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V020.Altis"
 
 
 class Rig:
@@ -598,13 +598,13 @@ class TestMission18(unittest.TestCase):
 class TestWiring18(unittest.TestCase):
     def test_wiring(self):
         self.assertIn("Tools18", [c.__name__ for c in z.Tools.__mro__])
-        self.assertEqual(z.VERSION, "V019")
+        self.assertEqual(z.VERSION, "V020")
         for n in ("request_operation", "operation_status"):
             self.assertIn(n, z.T)
             self.assertIn(n, z.ROLE_TOOLS["zeus"])
         cfg = json.loads((ROOT / "config.json").read_text())
         self.assertTrue(cfg["operations"]["confirm_premise"])
-        self.assertIn("ALTIS_V019", cfg["mission_dir"])
+        self.assertIn("ALTIS_V020", cfg["mission_dir"])
         self.assertTrue((ROOT / "zeus18" / "playbooks.json").exists())
 
 

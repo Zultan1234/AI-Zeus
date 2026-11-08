@@ -181,7 +181,7 @@ from zeus16 import tools16 as ztools16  # noqa: E402
 from zeus16.camera16 import Vision16  # noqa: E402
 from zeus16.tools16 import Tools16, patch_schemas16  # noqa: E402
 
-VERSION = "V019"
+VERSION = "V020"
 
 MEMORY_PATH = ROOT / "zeus_memory.json"
 TASKS_PATH = ROOT / "zeus_tasks.json"

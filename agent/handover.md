@@ -1,4 +1,4 @@
-# AI Zeus for Arma 3: handover (V1 to V019)
+# AI Zeus for Arma 3: handover (V1 to V020)
 
 As of 2026-11-08. **Read this first** in any new session. It replaces the older handovers (`AI_Zeus_HANDOVER.md`,
 `Another text`, the V011/V012 `handover.md`). Playtest notes and build notes live in the Claude project "Ai_zeus"
@@ -42,7 +42,10 @@ spawns enemies, runs missions and plays characters live.
 
 ## 3. Current state
 
-- **Latest build: V019** (9 Nov 2026): V018 + fixes from its first session (`claude/playtest_V018_2026-11-09.md`): only map
+- **Latest build: V020** (9 Nov 2026): V019 + hotfix - the op hung in PLANNING (`TypeError int(None)`: an optional
+  'force' element had required=None); a step that crashes 3x now FAILS the op with a message. `Agent_V020`, missions
+  `..._V020`, `ops_v020.db`. 447 offline tests pass; the real 9 Nov plan was replayed offline with the real tools to ACTIVE.
+- **V019** (9 Nov 2026): V018 + fixes from its first session (`claude/playtest_V018_2026-11-09.md`): only map
   landmarks can be mandatory (a bakery is a dressed house), model-call limit per operation, status questions never start
   ops and never come back empty, retry / change after a failure goes through the controller, outbox exempt from the
   duplicate guards. Agent `Agent_V019`, missions `..._V019`, db `ops_v019.db`. 445 offline tests pass.
@@ -61,7 +64,7 @@ spawns enemies, runs missions and plays characters live.
   - Agent: `Agent_V015`.
   - Missions: `AI_ZEUS_TEST_ALTIS_V015.Altis` (RHS) and `AI_ZEUS_TEST_ALTIS_NORHS_V015.Altis` (vanilla; only `mission.sqm`
     differs).
-- **Tests:** V019: 445 offline tests pass (4 skipped). The V015 / V016 mission scripts are sqflint-clean.
+- **Tests:** V020: 447 offline tests pass (4 skipped). The V015 / V016 mission scripts are sqflint-clean.
 - **R2T camera (AI's own camera):** `extension/aizeus_r2t_x64.dll` (source `mod_src/aizeus_r2t.c`, built with zig
   `python -m ziglang cc -target x86_64-windows-gnu -shared -O2 -s`). Game functions found with GetProcAddress on the game
   exe (`RVExtensionGLock` -> guard, vtable[0] = ReleaseLock; `RVExtensionGGetR2TTexture(name, onResult)`), device from the
@@ -70,7 +73,7 @@ spawns enemies, runs missions and plays characters live.
   (`vision.r2t: off`); V016 replaces it with the crop capture.
   The wiki text (Game Functions / Context / Feature Flags) was pasted by the user on 8 Nov - the page is behind Cloudflare.
 - **New host requirements (V014):** `pip install mss pillow`; Arma in Windowed or Borderless mode (screenshots).
-- `config.json` `mission_dir` points at the RHS V019 mission. If the other mission is hosted, the agent notices from
+- `config.json` `mission_dir` points at the RHS V020 mission. If the other mission is hosted, the agent notices from
   the `AIZ12_MISSION` log line and switches folders by itself.
 - **Best playtest score so far:** 6/10, for V008.
 - **Bridge:** solid since V010, but it flapped between channels in the V013 playtest (not seen in the V014 playtest). The host needs
@@ -79,14 +82,14 @@ spawns enemies, runs missions and plays characters live.
   bottom-right (`AIZ16_fnc_camShow`), the agent screenshots and crops it (`zeus16/camera16.py`, frame colour magenta/cyan
   per shot). Build phase (players far / op being set up) = checks freely; play phase = only after placements, never in a
   fight, 1 per 90 s; chat roles may `look` only after a player asks. Placement tools end with a CAMERA CHECK line.
-- **Next step:** a V019 playtest with the checklist in `claude/V018_build.md` section 7.
+- **Next step:** a V020 playtest with the checklist in `claude/V018_build.md` section 7.
 
 ## 4. Paths
 
 | What | Where |
 | --- | --- |
 | Agents root | `C:\Users\mahdi\OneDrive\Desktop\Agentic_Ammar\Project\Project\Agents\` |
-| Current agent | `...\Agents\Agent_V019` (`zeus_v019.py`, `start_v019.bat`, `start_v019_background.bat`, `stop_v019.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
+| Current agent | `...\Agents\Agent_V020` (`zeus_v020.py`, `start_v020.bat`, `start_v020_background.bat`, `stop_v020.bat`, `zeus_console.bat`, `run_tests.bat`, `config.json`, `logs\console_<date>.log`) |
 | Missions | `C:\Users\mahdi\OneDrive\Documents\Arma 3\mpmissions\` |
 | Arma log | `%LOCALAPPDATA%\Arma 3\Arma3_x64_<date>.rpt` (`C:\Users\mahdi\AppData\Local\Arma 3`) |
 | DLL command folder | `%LOCALAPPDATA%\AIZeus\bridge\` |
@@ -236,6 +239,7 @@ V018: `/op [status|approve|go|cancel|list|load <file>|jobs|messages|requests]`
 
 | Built | Version | What changed | Why |
 | --- | --- | --- | --- |
+| 9 Nov 2026 | **V020** | Hotfix: required=None crash in PLANNING; repeated step errors fail the op loudly | V019 run (00:25) |
 | 9 Nov 2026 | **V019** | Fixes from the V018 session: mandatory = map landmarks only; per-op model-call limit; status never a request / never empty; retry or change after failure via the controller; outbox not blocked by duplicate guards | V018 session |
 | 9 Nov 2026 | **V018** | Operation controller: durable request queue (chat / console / consult / design_operation), premise + approval, landmark + character binding, idempotent jobs with reconcile, verification before READY, briefing from bindings, verified markers, outbox with receipts, claim guard, objective predicates + fallback, uid roster, transport reuse + honest pickup + longer boarding wait, camera PASS/FAIL/UNKNOWN with cache, beat gate, campaign outcomes + playbooks, Director tool bundles | V016 playtest + user's V018 architecture proposal |
 | 8 Nov 2026 | **V017** | Friendly Zeus; replies always delivered (after ask_director, final answer round); budget talk hidden from players; keys / area ids / grids as locations; 2 looks per request; camera fov 0.55 | V016 playtest |

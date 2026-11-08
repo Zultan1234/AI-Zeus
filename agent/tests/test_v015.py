@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v019 as z  # noqa: E402
+import zeus_v020 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus14.oprecord import OpRecord  # noqa: E402
 from zeus14.creative import OpsHistory  # noqa: E402
@@ -24,7 +24,7 @@ import test_v014 as t14  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V019.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V020.Altis"
 
 ROWS = [[0, "cargo watchtower", "tower", "north", 9, 2, 1], [3, "water tower", "tower", "west", 14, 0, 2],
         [5, "sandbag bunker tower (2 floors)", "bunker", "east", 7, 2, 0], [8, "barracks", "building", "south", 12, 1, 0],
@@ -267,7 +267,7 @@ class TestWiring15(unittest.TestCase):
         self.assertIn("Tools15", [c.__name__ for c in z.Tools.__mro__])
         self.assertIn("KNOW THE GROUND LIKE A HUMAN ZEUS", z.DIRECTOR_SYS)
         z.DIRECTOR_SYS.format(**{k: "" for k in re.findall(r"(?<!\{)\{([a-z_]+)\}(?!\})", z.DIRECTOR_SYS)})
-        self.assertEqual(z.VERSION, "V019")
+        self.assertEqual(z.VERSION, "V020")
 
 
 if __name__ == "__main__":

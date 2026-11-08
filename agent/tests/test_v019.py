@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import zeus_v019 as z  # noqa: E402
+import zeus_v020 as z  # noqa: E402
 from zeus5 import runtime as rt  # noqa: E402
 from zeus18 import premise as P  # noqa: E402
 import fake18 as F  # noqa: E402
@@ -135,12 +135,49 @@ class TestV018SessionFailures(unittest.TestCase):
 
 class TestWiring19(unittest.TestCase):
     def test_version(self):
-        self.assertEqual(z.VERSION, "V019")
+        self.assertEqual(z.VERSION, "V020")
         import json
         cfg = json.loads((ROOT / "config.json").read_text())
-        self.assertIn("ALTIS_V019", cfg["mission_dir"])
-        self.assertEqual(cfg["operations"]["db"], "ops_v019.db")
+        self.assertIn("ALTIS_V020", cfg["mission_dir"])
+        self.assertEqual(cfg["operations"]["db"], "ops_v020.db")
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestV019Session(unittest.TestCase):
+    def test_optional_element_types_store_cleanly(self):
+        """9 Nov 00:25: TypeError int(None) in put_element for a 'force' element - the op hung in PLANNING."""
+        from zeus18.store import OpStore
+        s = OpStore(":memory:")
+        s.put_element("OP1", {"id": "E1", "role": "force", "spec": {}, "required": None})
+        self.assertFalse(s.elements("OP1")[0]["required"])
+        plan = F.designer_plan({})
+        plan["phases"][0]["elements"].append({"type": "force", "side": "east", "composition": "squad", "pos": [16300, 17300]})
+        plan["phases"][0]["elements"].append({"type": "encounter", "kind": "refugees", "pos": [15800, 17300]})
+        r = Rig(plan=lambda a: plan)
+        to_waiting(r)
+        r.ctl.handle_chat("mahdi", "go", "global")
+        r.ticks(40, until={"ACTIVE", "FAILED"})
+        self.assertEqual(r.op()["state"], "ACTIVE", r.op()["reason"])
+
+    def test_repeated_internal_error_fails_the_op_loudly(self):
+        r = Rig()
+        to_waiting(r)
+        r.ctl.handle_chat("mahdi", "go", "global")
+        r.ctl._step_planning = lambda op: (_ for _ in ()).throw(TypeError("boom"))
+        r.ctl.c["tick_s"] = 0.001
+        import threading
+        t = threading.Thread(target=r.ctl.run, daemon=True)
+        t.start()
+        import time
+        for _ in range(200):
+            if r.op()["state"] == "FAILED":
+                break
+            time.sleep(0.01)
+        r.ctl.stop()
+        self.assertEqual(r.op()["state"], "FAILED")
+        self.assertIn("internal error", r.op()["reason"])
+        r.out.flush()
+        self.assertIn("retry", r.said())
