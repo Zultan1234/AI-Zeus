@@ -1,0 +1,45 @@
+{
+  "_help": "HQ's briefed knowledge at mission start (plan 2, handoff 5.4: source 'brief'). Every entry must be true in the scenario or worded as a report. Owner-approved 2026-11-15 (option B).",
+  "text": "Russian infantry holds Kalithea and is believed to be in prepared positions; strength unknown. Enemy patrols, on foot and in vehicles, have been reported between Telos and Kalithea. There are unconfirmed reports of mines off the roads. Your task is to take Kalithea. Expect the enemy to reinforce.",
+  "entries": [
+    {
+      "topic": "enemy_presence",
+      "place": "Kalithea",
+      "content": "Russian infantry holds the village, believed in prepared positions",
+      "fidelity": "existence only",
+      "source": "brief"
+    },
+    {
+      "topic": "enemy_presence",
+      "place": "road Telos-Kalithea",
+      "content": "patrols on foot and in vehicles reported",
+      "fidelity": "approximate",
+      "source": "brief"
+    },
+    {
+      "topic": "hazard",
+      "place": "off-road",
+      "content": "unconfirmed reports of mines",
+      "fidelity": "unconfirmed report",
+      "source": "brief",
+      "note": "no mines are placed; HQ may only call this unconfirmed"
+    },
+    {
+      "topic": "task",
+      "place": "Kalithea",
+      "content": "take Kalithea",
+      "fidelity": "exact",
+      "source": "brief"
+    },
+    {
+      "topic": "enemy_intent",
+      "place": "",
+      "content": "expect the enemy to reinforce",
+      "fidelity": "existence only",
+      "source": "brief"
+    }
+  ],
+  "later_features": [
+    "Zeus places a few mines in places far from the road, as a human Zeus would with the mine tool (owner, 2026-11-15)"
+  ]
+}

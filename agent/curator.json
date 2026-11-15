@@ -1,0 +1,31 @@
+{
+  "_help": "Curator prototype (V020P) settings. Every threshold the prototype uses is here; see curator/config.py for defaults. No API key belongs in this file.",
+  "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V020P.Altis",
+  "mission_tag": "V020P",
+  "agents_root": "",
+  "lock_path": "",
+  "journal_dir": "journal",
+  "expected_switches": {
+    "digIn": false,
+    "unitCheck": false,
+    "autoCleanup": false,
+    "legacyImport": false
+  },
+  "expected_lists": {
+    "playGroups": 0,
+    "puppets": 0,
+    "townsWithLife": 0
+  },
+  "status_stale_s": 20,
+  "heartbeat_stale_s": 25,
+  "rescan_controllers_s": 10,
+  "report_every_s": 60,
+  "base": {
+    "pos": [
+      15193,
+      17347
+    ],
+    "radius_m": 400
+  }
+}

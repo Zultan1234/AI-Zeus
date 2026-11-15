@@ -23,7 +23,7 @@ import test_v015 as t15  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V020.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V020P.Altis"
 W, H, PX, B = 2560, 1440, 280, 4
 
 

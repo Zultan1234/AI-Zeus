@@ -29,7 +29,7 @@ import test_v016 as t16  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V020.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V020P.Altis"
 
 
 class Rig:
