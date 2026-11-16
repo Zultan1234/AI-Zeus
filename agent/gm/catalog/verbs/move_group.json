@@ -1,0 +1,78 @@
+{
+ "verb": "move_group",
+ "level": 2,
+ "rung": 2,
+ "shape": "run",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "admin",
+  "prep"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "sends an existing group somewhere (or holds it)",
+  "params": "group, to, offset, mode, posture"
+ },
+ "params": [
+  "group",
+  "to",
+  "offset",
+  "mode",
+  "posture"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vMove",
+  "calls": "AIZ6_fnc_moveGroup",
+  "args": [
+   "group",
+   "dest",
+   "mode",
+   "behaviour",
+   "combat_mode",
+   "speed",
+   "formation",
+   "stance"
+  ],
+  "guards": [
+   "group_ok"
+  ],
+  "products": "none",
+  "max_s": 10,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "displacement",
+  "within_s": 40
+ },
+ "undo": {
+  "verb": "rest_group",
+  "how": "back to its post"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus6.sqf",
+  "line": 264,
+  "function": "AIZ6_fnc_moveGroup",
+  "found": "deletes waypoints after the first, adds one MOVE waypoint (or doStop for hold); no text"
+ },
+ "retry": "same_id_only",
+ "run": {
+  "stages": [
+   "ordered",
+   "moving",
+   "arrived",
+   "in_contact",
+   "stalled",
+   "lost"
+  ],
+  "stall_s": 60,
+  "arrive_m": 40
+ },
+ "evidence": "[ARMA] one order through V020P's hand-run tool",
+ "confirm": [
+  "AIZ6_fnc_moveGroup shows no text: confirmed by reading"
+ ]
+}

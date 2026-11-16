@@ -1,0 +1,675 @@
+{
+ "_help": "Schemas for zeus21.json and standing/*.json (V021 D1 §10). gm.config refuses any key not listed here. A later work package that adds a setting adds it here in the same change.",
+ "zeus21_file": {
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+   "_help": {
+    "type": "string"
+   },
+   "version": {
+    "type": "string",
+    "enum": [
+     "V021.0"
+    ]
+   },
+   "mission_name": {
+    "type": "string"
+   },
+   "paths": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "rpt_dir": {
+      "type": "string"
+     },
+     "bridge_dir": {
+      "type": "string"
+     },
+     "journal_dir": {
+      "type": "string"
+     },
+     "mission_dir": {
+      "type": "string"
+     },
+     "agents_root": {
+      "type": "string"
+     },
+     "lock_path": {
+      "type": "string"
+     }
+    }
+   },
+   "max_level": {
+    "type": "integer",
+    "minimum": 0,
+    "maximum": 5
+   },
+   "core": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "resume_max_age_s": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "selftest": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "required": {
+      "type": "boolean"
+     },
+     "auto_at_epoch": {
+      "type": "boolean"
+     },
+     "min_distance_m": {
+      "type": "number",
+      "minimum": 0
+     },
+     "abort_distance_m": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "model": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "provider": {
+      "type": "string",
+      "enum": [
+       "deepseek"
+      ]
+     },
+     "model": {
+      "type": "string"
+     },
+     "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "fast": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "thinking": {
+          "type": "boolean"
+         }
+        }
+       },
+       "reason": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+         "thinking": {
+          "type": "boolean"
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "link": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "status_stale_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "heartbeat_stale_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "blind_gap_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "hb_expected_s": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "control": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "mission_tag": {
+      "type": "string",
+      "minLength": 1
+     },
+     "expected_switches": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "digIn": {
+        "type": "boolean"
+       },
+       "unitCheck": {
+        "type": "boolean"
+       },
+       "autoCleanup": {
+        "type": "boolean"
+       },
+       "legacyImport": {
+        "type": "boolean"
+       }
+      }
+     },
+     "expected_lists": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "playGroups": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "puppets": {
+        "type": "integer",
+        "minimum": 0
+       },
+       "townsWithLife": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "rescan_controllers_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "report_every_s": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "assess": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "contact_decay_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "recovery_floor_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "awareness_knows": {
+      "type": "number",
+      "minimum": 0
+     },
+     "awareness_dist_m": {
+      "type": "number",
+      "minimum": 0
+     },
+     "hostile_near_m": {
+      "type": "number",
+      "minimum": 0
+     },
+     "moving_kmh": {
+      "type": "number",
+      "minimum": 0
+     },
+     "drought_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "standdown_onset_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "standdown_release_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "standdown_max_mind_s": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "desk": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "checkin_s": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "movement": {
+        "type": "number",
+        "minimum": 0
+       },
+       "staging": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     },
+     "recovery_checkin_after_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "max_gap_after_hold_s": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "movement": {
+        "type": "number",
+        "minimum": 0
+       },
+       "staging": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     },
+     "min_spacing_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "perceivable_window_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "unsolicited": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+       "staging": {
+        "type": "number",
+        "minimum": 0
+       },
+       "movement_per_s": {
+        "type": "number",
+        "minimum": 0
+       },
+       "contact": {
+        "type": "number",
+        "minimum": 0
+       },
+       "recovery": {
+        "type": "number",
+        "minimum": 0
+       }
+      }
+     },
+     "min_create_dist_m": {
+      "type": "number",
+      "minimum": 0
+     },
+     "urgent_casualties": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "urgent_window_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "prepared_max": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "prepared_max_expiry_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "max_gm_units": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "mind": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "deliberate_deadline_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "interpret_deadline_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "max_rounds": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max_queries": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max_tokens_deliberate": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "max_tokens_interpret": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "interpret_confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+     }
+    }
+   },
+   "act": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "ack_wait_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "status_first_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "status_max_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "order_spacing_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "expiry_s_default": {
+      "type": "number",
+      "minimum": 0
+     },
+     "lease_renew_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "lease_span_s": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "speak": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "same_line_s": {
+      "type": "number",
+      "minimum": 0
+     },
+     "max_words": {
+      "type": "number",
+      "minimum": 0
+     },
+     "unsolicited_per_10min": {
+      "type": "number",
+      "minimum": 0
+     },
+     "hq_callsign": {
+      "type": "string"
+     },
+     "zeus_banter_model": {
+      "type": "boolean"
+     }
+    }
+   },
+   "build": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "min_build_dist_m": {
+      "type": "number",
+      "minimum": 0
+     },
+     "home_area_km": {
+      "type": "number",
+      "minimum": 0
+     },
+     "population": {
+      "type": "boolean"
+     },
+     "max_gm_units": {
+      "type": "number",
+      "minimum": 0
+     },
+     "max_items_per_epoch": {
+      "type": "number",
+      "minimum": 0
+     }
+    }
+   },
+   "packs": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "enum": [
+        "base",
+        "rhs"
+       ]
+      }
+     }
+    }
+   },
+   "transport": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     }
+    }
+   },
+   "vision": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     }
+    }
+   },
+   "v020_tools": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "mission_dir": {
+      "type": "string"
+     },
+     "admins": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "fallback_for_requests": {
+      "type": "boolean"
+     },
+     "state_dir": {
+      "type": "string"
+     }
+    }
+   }
+  }
+ },
+ "standing": {
+  "style.json": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "_help": {
+     "type": "string"
+    },
+    "style": {
+     "type": "string",
+     "enum": [
+      "relaxed",
+      "realistic"
+     ]
+    },
+    "intel": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "enabled": {
+       "type": "boolean"
+      },
+      "sources": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "density": {
+     "type": "string",
+     "enum": [
+      "light",
+      "medium",
+      "heavy"
+     ]
+    },
+    "offer_operation": {
+     "type": "boolean"
+    },
+    "confirm_operations": {
+     "type": "boolean"
+    },
+    "open_requests": {
+     "type": "boolean"
+    },
+    "admins": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "factions": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "enemy_side": {
+       "type": "string",
+       "enum": [
+        "east",
+        "independent",
+        "west"
+       ]
+      },
+      "enemy": {
+       "type": "string"
+      },
+      "player_side": {
+       "type": "string",
+       "enum": [
+        "west",
+        "east",
+        "independent"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "base.json": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "_help": {
+     "type": "string"
+    },
+    "pos": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 3,
+     "items": {
+      "type": "number"
+     }
+    },
+    "radius_m": {
+     "type": "number",
+     "minimum": 0
+    },
+    "motor_pool": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     }
+    },
+    "selftest_sites": {
+     "type": "array",
+     "items": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "items": {
+       "type": "number"
+      }
+     }
+    }
+   }
+  },
+  "hq_brief.json": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "_help": {
+     "type": "string"
+    },
+    "text": {
+     "type": "string"
+    },
+    "entries": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "later_features": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "personas.json": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "_help": {
+     "type": "string"
+    },
+    "hq": {
+     "type": "object"
+    },
+    "zeus": {
+     "type": "object"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "_help": "Owner-editable: operation style (relaxed | realistic), HQ intel sources, enemy density, operation offers and confirmations, admins (V021 D2 §4.3, D11 Q3-Q5). WP0 uses style and intel only; the source names are V020P's.",
+  "style": "relaxed",
+  "intel": {
+    "enabled": true,
+    "sources": [
+      "drone",
+      "intercepted radio",
+      "spies",
+      "locals"
+    ]
+  },
+  "density": "medium",
+  "offer_operation": true,
+  "confirm_operations": true,
+  "open_requests": true,
+  "admins": []
+}

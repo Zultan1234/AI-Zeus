@@ -1,0 +1,59 @@
+{
+ "verb": "speak",
+ "level": 2,
+ "rung": 3,
+ "shape": "instant",
+ "lock": "none",
+ "model_facing": false,
+ "lanes": [
+  "reply",
+  "deliberate",
+  "admin",
+  "selftest"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "a line from HQ (side radio) or Zeus (global chat)",
+  "params": "voice, channel, text"
+ },
+ "params": [
+  "voice",
+  "channel",
+  "text"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vSay",
+  "calls": "AIZ5_fnc_radio / AIZ5_fnc_gm",
+  "args": [
+   "voice",
+   "channel",
+   "text"
+  ],
+  "guards": [],
+  "products": "none",
+  "max_s": 5,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "delivery",
+  "within_s": 5
+ },
+ "undo": {
+  "verb": "speak",
+  "how": "one correction line"
+ },
+ "player_visible": "text",
+ "text_audit": {
+  "file": "aizeus5_effects.sqf",
+  "line": 23,
+  "function": "AIZ5_fnc_radio / AIZ5_fnc_gm (line 72)",
+  "found": "radio: sideChat to the side via remoteExec + diag_log; gm: systemChat 'Zeus: ...' (global) + diag_log. Neither writes a registry or memory"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[CODE]",
+ "confirm": [
+  "display on another player's screen is [U] until a friend session"
+ ]
+}

@@ -1,0 +1,20 @@
+{"type": "object",
+ "required": ["verb", "level", "rung", "shape", "lock", "model_facing", "lanes", "enabled", "card", "params", "mission", "probe",
+              "undo", "player_visible", "text_audit", "retry", "evidence", "confirm"],
+ "properties": {
+  "verb": {"type": "string"}, "level": {"type": "integer"}, "rung": {"type": "integer"},
+  "shape": {"enum": ["instant", "bounded", "run"]}, "lock": {"enum": ["world", "none"]},
+  "model_facing": {"type": "boolean"}, "enabled": {"type": "boolean"}, "selftest_lane": {"type": "boolean"},
+  "lanes": {"type": "array", "items": {"enum": ["reflex", "reply", "admin", "deliberate", "prep", "selftest"]}},
+  "card": {"type": "object", "required": ["does", "params"]},
+  "params": {"type": "array", "items": {"type": "string"}},
+  "mission": {"type": "object", "required": ["body", "args", "guards", "products", "max_s", "expiry_s"],
+              "properties": {"args": {"type": "array", "items": {"type": "string"}}, "max_s": {"type": "number"},
+                             "expiry_s": {"type": "number"}}},
+  "probe": {"type": "object", "required": ["name", "within_s"]},
+  "player_visible": {"enum": ["none", "world", "text"]},
+  "text_audit": {"type": "object", "required": ["file", "function", "found"]},
+  "retry": {"enum": ["same_id_only", "free"]},
+  "evidence": {"type": "string"},
+  "confirm": {"type": "array", "items": {"type": "string"}}
+ }}

@@ -1,0 +1,64 @@
+{
+ "verb": "garrison_building",
+ "level": 3,
+ "rung": 6,
+ "shape": "bounded",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "prep",
+  "admin"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "puts a new group inside a building, out of sight",
+  "params": "size, at, side"
+ },
+ "params": [
+  "size",
+  "at",
+  "side"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vSpawnGroup",
+  "calls": "AIZ5_fnc_placeGroup",
+  "args": [
+   "side",
+   "composition",
+   "pos",
+   "posture",
+   "radius",
+   "count",
+   "guard"
+  ],
+  "guards": [
+   "unseen(pos, 300)"
+  ],
+  "products": "returned+diff",
+  "max_s": 30,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "group_created",
+  "within_s": 30
+ },
+ "undo": {
+  "verb": "remove",
+  "how": "by tag"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus5_forces.sqf",
+  "line": 34,
+  "function": "AIZ5_fnc_placeGroup",
+  "found": "posture garrison: building positions within radius, units stopped (doStop, PATH off); no text"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[CODE]",
+ "confirm": [
+  "V020's garrison_building tool needs a building key from a find_building query (zeus9/tools9.py:168), so the D4 default is used: placeGroup with posture garrison at the building"
+ ]
+}

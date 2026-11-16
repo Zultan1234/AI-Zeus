@@ -1,0 +1,12 @@
+{
+ "_help": "D5 \u00a72.2 slots for this density. checkpoint needs build_set (disabled in V021.0) and is skipped.",
+ "density": "light",
+ "slots": {
+  "garrison": 1,
+  "foot_patrol": 1,
+  "motor_patrol": 0,
+  "reserve": 1,
+  "checkpoint": 0,
+  "overwatch": 0
+ }
+}

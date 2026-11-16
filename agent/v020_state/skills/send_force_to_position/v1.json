@@ -1,0 +1,195 @@
+{
+  "skill_id": "send_force_to_position",
+  "version": 1,
+  "name": "send_force_to_position",
+  "lifecycle": "validated_offline",
+  "description": "Spawn 1-2 hidden AI groups out of player sight at a distance band and bearing from a target, and send them to it (attack, move, guard). Use for reinforcements, counterattacks, QRF.",
+  "contract": {
+    "purpose": "Spawn 1-2 hidden AI groups out of player sight at a distance band and bearing from a target, and send them to it (attack, move, guard). Use for reinforcements, counterattacks, QRF.",
+    "inputs": [
+      {
+        "name": "target_pos",
+        "type": "position",
+        "description": "where the force goes"
+      },
+      {
+        "name": "side",
+        "type": "side",
+        "enum": [
+          "east",
+          "west",
+          "independent"
+        ],
+        "default": "east"
+      },
+      {
+        "name": "template",
+        "type": "string",
+        "enum": [
+          "inf_fireteam",
+          "inf_squad",
+          "inf_at_team"
+        ],
+        "default": "inf_fireteam"
+      },
+      {
+        "name": "groups",
+        "type": "integer",
+        "default": 1,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "name": "approach_bearing",
+        "type": "number",
+        "default": -1,
+        "description": "bearing FROM target to spawn area; -1 = any"
+      },
+      {
+        "name": "spawn_min",
+        "type": "number",
+        "default": 600
+      },
+      {
+        "name": "spawn_max",
+        "type": "number",
+        "default": 1000
+      },
+      {
+        "name": "min_player_distance",
+        "type": "number",
+        "default": 400
+      },
+      {
+        "name": "waypoint_type",
+        "type": "string",
+        "enum": [
+          "SAD",
+          "MOVE",
+          "GUARD"
+        ],
+        "default": "SAD"
+      },
+      {
+        "name": "max_units",
+        "type": "integer",
+        "default": 12,
+        "min": 1,
+        "max": 16
+      }
+    ],
+    "family": "forces",
+    "capabilities": [
+      "assign_waypoints",
+      "find_hidden_spawn_position",
+      "spawn_infantry_group"
+    ],
+    "enforced_constraints": [],
+    "postconditions": [],
+    "verification": [],
+    "worst_case": {
+      "units": 16,
+      "vehicles": 0
+    }
+  },
+  "implementation": {
+    "dsl_version": "1",
+    "steps": [
+      {
+        "op": "call",
+        "id": "find",
+        "primitive": "find_spawn_position",
+        "args": {
+          "center": "input.target_pos",
+          "min_distance": "input.spawn_min",
+          "max_distance": "input.spawn_max",
+          "bearing": "input.approach_bearing",
+          "arc": "90",
+          "min_player_distance": "input.min_player_distance",
+          "require_hidden": "true"
+        },
+        "out": "spot"
+      },
+      {
+        "op": "let",
+        "var": "keys",
+        "expr": "[]"
+      },
+      {
+        "op": "repeat",
+        "var": "i",
+        "count": "clamp(input.groups, 1, 2)",
+        "max": 2,
+        "body": [
+          {
+            "op": "call",
+            "id": "spawn",
+            "primitive": "spawn_group",
+            "args": {
+              "template": "input.template",
+              "side": "input.side",
+              "position": "offset(spot.position, i * 40, spot.bearingFromCenter + 90)",
+              "min_player_distance": "input.min_player_distance",
+              "require_hidden": "true",
+              "max_action_units": "input.max_units"
+            },
+            "out": "g"
+          },
+          {
+            "op": "call",
+            "id": "wp",
+            "primitive": "add_waypoint",
+            "args": {
+              "group": "g.group",
+              "position": "input.target_pos",
+              "type": "input.waypoint_type",
+              "behaviour": "'AWARE'",
+              "combat_mode": "'RED'",
+              "completion_radius": "60"
+            }
+          },
+          {
+            "op": "append",
+            "var": "keys",
+            "expr": "g.group"
+          }
+        ]
+      },
+      {
+        "op": "output",
+        "key": "group_keys",
+        "expr": "keys"
+      }
+    ]
+  },
+  "sqf_body": "params [\"_in\"];\nprivate _i_target_pos = [_in, \"target_pos\"] call AIZ3_fnc_get;\nprivate _i_side = [_in, \"side\"] call AIZ3_fnc_get;\nprivate _i_template = [_in, \"template\"] call AIZ3_fnc_get;\nprivate _i_groups = [_in, \"groups\"] call AIZ3_fnc_get;\nprivate _i_approach_bearing = [_in, \"approach_bearing\"] call AIZ3_fnc_get;\nprivate _i_spawn_min = [_in, \"spawn_min\"] call AIZ3_fnc_get;\nprivate _i_spawn_max = [_in, \"spawn_max\"] call AIZ3_fnc_get;\nprivate _i_min_player_distance = [_in, \"min_player_distance\"] call AIZ3_fnc_get;\nprivate _i_waypoint_type = [_in, \"waypoint_type\"] call AIZ3_fnc_get;\nprivate _i_max_units = [_in, \"max_units\"] call AIZ3_fnc_get;\nprivate _v_spot = [\"find\", _i_target_pos, _i_spawn_min, _i_spawn_max, _i_approach_bearing, 90, _i_min_player_distance, true, false] call AIZ3_fnc_pFindSpawnPos;\nprivate _v_keys = [];\nfor \"_ix_i\" from 0 to (((floor ((((_i_groups) max (1)) min (2)))) min 2) - 1) do {\n    private _v_i = _ix_i;\n    private _v_g = [(format [\"spawn/%1\", _ix_i]), _i_template, _i_side, ([([_v_spot, \"position\"] call AIZ3_fnc_get), ((_v_i) * (40)), ((([_v_spot, \"bearingFromCenter\"] call AIZ3_fnc_get)) + (90))] call AIZ3_fnc_offset), _i_min_player_distance, true, _i_max_units] call AIZ3_fnc_pSpawnGroup;\n    [(format [\"wp/%1\", _ix_i]), ([_v_g, \"group\"] call AIZ3_fnc_get), _i_target_pos, _i_waypoint_type, \"AWARE\", \"RED\", \"NORMAL\", 60] call AIZ3_fnc_pAddWaypoint;\n    _v_keys pushBack (([_v_g, \"group\"] call AIZ3_fnc_get));\n};\n[\"group_keys\", _v_keys] call AIZ3_fnc_out;",
+  "primitive_api_version": "3.0.0",
+  "dependencies": [
+    "add_waypoint",
+    "find_spawn_position",
+    "spawn_group"
+  ],
+  "compatibility": {},
+  "validation_evidence": [
+    {
+      "kind": "seed_validation"
+    }
+  ],
+  "parent_version": null,
+  "origin": "seed",
+  "created_at": 1794868326.740751,
+  "updated_at": 1794868326.740751,
+  "execution_history": {
+    "total": 0,
+    "technical_success": 0,
+    "technical_failure": 0,
+    "by_backend": {}
+  },
+  "mission_outcomes": {
+    "pending": 0,
+    "evaluated": 0,
+    "verdicts": {},
+    "mean_score": null
+  },
+  "known_failures": []
+}

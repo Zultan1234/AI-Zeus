@@ -1,0 +1,57 @@
+{
+ "verb": "sniper_team",
+ "level": 3,
+ "rung": 6,
+ "shape": "bounded",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "prep",
+  "admin"
+ ],
+ "enabled": true,
+ "selftest_lane": false,
+ "card": {
+  "does": "a sniper and spotter on high ground",
+  "params": "at"
+ },
+ "params": [
+  "at"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_v_sniper_team",
+  "calls": "AIZ10_fnc_sniperTeam",
+  "args": [
+   "pos",
+   "side",
+   "guard"
+  ],
+  "guards": [
+   "unseen(pos, 300)"
+  ],
+  "products": "returned+diff",
+  "max_s": 30,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "group_created",
+  "within_s": 30
+ },
+ "undo": {
+  "verb": "remove",
+  "how": "by tag"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus10.sqf",
+  "function": "AIZ10_fnc_sniperTeam",
+  "found": "creates two units on a high spot; a loop keeps them watching; no text"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[CODE] V020 tool, now through the gate",
+ "confirm": [
+  "V020 tool sniper_team: one mission call (AIZ10_fnc_sniperTeam) with plain arguments, read in aizeus10.sqf"
+ ]
+}

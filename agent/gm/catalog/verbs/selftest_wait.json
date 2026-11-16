@@ -1,0 +1,46 @@
+{
+ "verb": "selftest_wait",
+ "level": 1,
+ "rung": 0,
+ "shape": "bounded",
+ "lock": "world",
+ "model_facing": false,
+ "lanes": [
+  "selftest"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "a body that never returns (self-test B9 only)",
+  "params": "max_s"
+ },
+ "params": [
+  "max_s"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vWait",
+  "calls": "",
+  "args": [
+   "max_s"
+  ],
+  "guards": [],
+  "products": "none",
+  "max_s": 8,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "none",
+  "within_s": 0
+ },
+ "undo": null,
+ "player_visible": "none",
+ "text_audit": {
+  "file": "aizeus21_verbs.sqf",
+  "function": "AIZ21_fnc_vWait",
+  "found": "waitUntil false; creates nothing"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[E]",
+ "confirm": []
+}

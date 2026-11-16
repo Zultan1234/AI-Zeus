@@ -1,0 +1,182 @@
+{
+ "alarms": [
+  "UNATTRIBUTED change (the prototype ordered nothing): new vehicle 2:234 (B_Heli_Light_01_F)"
+ ],
+ "decisions": [
+  {
+   "decided_by": "policy",
+   "id": "D1",
+   "intents": [],
+   "next_checkin_in_s": 120,
+   "outcome": "HOLD",
+   "phase": "movement",
+   "read": null,
+   "reason": "no_model_yet (P3a): the model is added in P3b",
+   "result": null,
+   "t": 264,
+   "trigger": "checkin",
+   "vetoes": [],
+   "waiting_for": "P3b"
+  },
+  {
+   "decided_by": "policy",
+   "id": "D2",
+   "intents": [],
+   "next_checkin_in_s": 120,
+   "outcome": "HOLD",
+   "phase": "movement",
+   "read": null,
+   "reason": "no_model_yet (P3a): the model is added in P3b",
+   "result": null,
+   "t": 384,
+   "trigger": "checkin",
+   "vetoes": [],
+   "waiting_for": "P3b"
+  },
+  {
+   "decided_by": "policy",
+   "id": "D3",
+   "intents": [],
+   "next_checkin_in_s": 120,
+   "outcome": "HOLD",
+   "phase": "movement",
+   "read": null,
+   "reason": "no_model_yet (P3a): the model is added in P3b",
+   "result": null,
+   "t": 494,
+   "trigger": "drought",
+   "vetoes": [],
+   "waiting_for": "P3b"
+  },
+  {
+   "decided_by": "policy",
+   "id": "D4",
+   "intents": [],
+   "next_checkin_in_s": 120,
+   "outcome": "HOLD",
+   "phase": "movement",
+   "read": null,
+   "reason": "no_model_yet (P3a): the model is added in P3b",
+   "result": null,
+   "t": 614,
+   "trigger": "checkin",
+   "vetoes": [],
+   "waiting_for": "P3b"
+  },
+  {
+   "decided_by": "policy",
+   "id": "D5",
+   "intents": [],
+   "next_checkin_in_s": 120,
+   "outcome": "HOLD",
+   "phase": "movement",
+   "read": null,
+   "reason": "no_model_yet (P3a): the model is added in P3b",
+   "result": null,
+   "t": 734,
+   "trigger": "checkin",
+   "vetoes": [],
+   "waiting_for": "P3b"
+  },
+  {
+   "decided_by": "policy",
+   "id": "D6",
+   "intents": [],
+   "next_checkin_in_s": 80,
+   "outcome": "HOLD",
+   "phase": "movement",
+   "read": null,
+   "reason": "players look like they are having fun (mahdi: airborne in B_Heli_Light_01_F at 204 km/h): stand down",
+   "result": null,
+   "t": 774,
+   "trigger": "standdown_start",
+   "vetoes": [
+    2
+   ],
+   "waiting_for": "next check-in"
+  },
+  {
+   "decided_by": "policy",
+   "id": "D7",
+   "intents": [],
+   "next_checkin_in_s": 300,
+   "outcome": "HOLD",
+   "phase": "staging",
+   "read": null,
+   "reason": "stand-down over: normal evaluation resumes at the next check-in",
+   "result": null,
+   "t": 834,
+   "trigger": "standdown_end",
+   "vetoes": [
+    5
+   ],
+   "waiting_for": "next check-in"
+  },
+  {
+   "decided_by": "policy",
+   "id": "D8",
+   "intents": [],
+   "next_checkin_in_s": 120,
+   "outcome": "HOLD",
+   "phase": "movement",
+   "read": null,
+   "reason": "no_model_yet (P3a): the model is added in P3b",
+   "result": null,
+   "t": 963,
+   "trigger": "checkin",
+   "vetoes": [
+    5
+   ],
+   "waiting_for": "P3b"
+  }
+ ],
+ "kinds": [
+  "alarm",
+  "assessment",
+  "census",
+  "census_note",
+  "chat_ignored",
+  "decision",
+  "epoch",
+  "event",
+  "mission",
+  "status",
+  "switches_line"
+ ],
+ "phases": [
+  [
+   1,
+   "unknown"
+  ],
+  [
+   15,
+   "staging"
+  ],
+  [
+   144,
+   "movement"
+  ],
+  [
+   154,
+   "staging"
+  ],
+  [
+   194,
+   "movement"
+  ],
+  [
+   784,
+   "staging"
+  ],
+  [
+   843,
+   "movement"
+  ],
+  [
+   993,
+   "contact"
+  ]
+ ],
+ "prints": [],
+ "produced_by": "V020P curator package at v020p_ro"
+}

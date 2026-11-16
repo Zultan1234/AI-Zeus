@@ -1,0 +1,3 @@
+{"_help": "spawn_object: the closed list of object labels (D4 §5.3). Label -> vanilla class.",
+ "ammo cache": "Box_East_Ammo_F", "supply crate": "B_supplyCrate_F", "radio set": "Land_PortableLongRangeRadio_F",
+ "fuel drums": "Land_MetalBarrel_F", "selftest marker": "Land_Can_V3_F"}

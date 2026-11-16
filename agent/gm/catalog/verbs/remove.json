@@ -1,0 +1,54 @@
+{
+ "verb": "remove",
+ "level": 3,
+ "rung": 7,
+ "shape": "bounded",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "reflex",
+  "reply",
+  "admin",
+  "deliberate",
+  "prep"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "removes everything one action created, where no player can see it",
+  "params": "tag, unseen_only"
+ },
+ "params": [
+  "tag",
+  "unseen_only"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vRemove",
+  "calls": "",
+  "args": [
+   "tag",
+   "unseen_only"
+  ],
+  "guards": [],
+  "products": "none",
+  "max_s": 20,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "tag_empty",
+  "within_s": 15
+ },
+ "undo": null,
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus21_verbs.sqf",
+  "function": "AIZ21_fnc_vRemove",
+  "found": "deleteVehicle / deleteGroup / deleteMarker of tagged entities only; no text"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[E]",
+ "confirm": [
+  "new body; self-test B12"
+ ]
+}

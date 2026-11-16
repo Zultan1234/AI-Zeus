@@ -1,0 +1,10 @@
+{
+  "_help": "The base: position and radius (players at base = staging), motor-pool spots and self-test fallback sites (filled in WP3/WP8).",
+  "pos": [
+    15193,
+    17347
+  ],
+  "radius_m": 400,
+  "motor_pool": [],
+  "selftest_sites": []
+}

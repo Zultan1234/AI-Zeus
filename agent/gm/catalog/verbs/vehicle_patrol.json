@@ -1,0 +1,59 @@
+{
+ "verb": "vehicle_patrol",
+ "level": 3,
+ "rung": 6,
+ "shape": "bounded",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "prep",
+  "admin"
+ ],
+ "enabled": true,
+ "selftest_lane": false,
+ "card": {
+  "does": "an armed vehicle that patrols between towns on the roads",
+  "params": "at, radius"
+ },
+ "params": [
+  "at",
+  "radius"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_v_vehicle_patrol",
+  "calls": "AIZ10_fnc_vehiclePatrol",
+  "args": [
+   "pos",
+   "radius",
+   "side",
+   "guard"
+  ],
+  "guards": [
+   "unseen(pos, 300)"
+  ],
+  "products": "returned+diff",
+  "max_s": 30,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "group_created",
+  "within_s": 30
+ },
+ "undo": {
+  "verb": "remove",
+  "how": "by tag"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus10.sqf",
+  "function": "AIZ10_fnc_vehiclePatrol",
+  "found": "creates an armed vehicle and crew with a road route; no text"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[CODE] V020 tool, now through the gate",
+ "confirm": [
+  "V020 tool vehicle_patrol: one mission call (AIZ10_fnc_vehiclePatrol) with plain arguments, read in aizeus10.sqf"
+ ]
+}

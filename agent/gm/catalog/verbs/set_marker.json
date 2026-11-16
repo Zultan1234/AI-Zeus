@@ -1,0 +1,58 @@
+{
+ "verb": "set_marker",
+ "level": 2,
+ "rung": 3,
+ "shape": "instant",
+ "lock": "none",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "reply",
+  "admin",
+  "selftest"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "a map marker at a place (label written by Python)",
+  "params": "place, kind, label"
+ },
+ "params": [
+  "place",
+  "kind",
+  "label"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vMarker",
+  "calls": "",
+  "args": [
+   "name",
+   "pos",
+   "kind",
+   "label",
+   "alpha"
+  ],
+  "guards": [],
+  "products": "returned",
+  "max_s": 5,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "marker_state",
+  "within_s": 10
+ },
+ "undo": {
+  "verb": "clear_marker",
+  "how": "by name"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus21_verbs.sqf",
+  "function": "AIZ21_fnc_vMarker",
+  "found": "createMarker (global) with type, colour, text, alpha; no text message"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[E]",
+ "confirm": []
+}

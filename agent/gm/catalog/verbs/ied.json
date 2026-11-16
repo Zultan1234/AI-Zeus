@@ -1,0 +1,59 @@
+{
+ "verb": "ied",
+ "level": 3,
+ "rung": 6,
+ "shape": "bounded",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "prep",
+  "admin"
+ ],
+ "enabled": true,
+ "selftest_lane": false,
+ "card": {
+  "does": "one roadside IED",
+  "params": "at, marked"
+ },
+ "params": [
+  "at",
+  "marked"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_v_ied",
+  "calls": "AIZ10_fnc_ied",
+  "args": [
+   "pos",
+   "side",
+   "marked",
+   "guard"
+  ],
+  "guards": [
+   "unseen(pos, 200)"
+  ],
+  "products": "returned+diff",
+  "max_s": 20,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "entity_exists",
+  "within_s": 30
+ },
+ "undo": {
+  "verb": "remove",
+  "how": "by tag"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus10.sqf",
+  "function": "AIZ10_fnc_ied",
+  "found": "places one mine object near a road; no text"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[CODE] V020 tool, now through the gate",
+ "confirm": [
+  "V020 tool ied: one mission call (AIZ10_fnc_ied) with plain arguments, read in aizeus10.sqf"
+ ]
+}

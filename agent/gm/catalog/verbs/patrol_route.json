@@ -1,0 +1,72 @@
+{
+ "verb": "patrol_route",
+ "level": 2,
+ "rung": 2,
+ "shape": "run",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "admin",
+  "prep"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "gives a group a patrol route of 2-6 points",
+  "params": "group, points, cycle, posture"
+ },
+ "params": [
+  "group",
+  "points",
+  "cycle",
+  "posture"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vPatrol",
+  "calls": "",
+  "args": [
+   "group",
+   "points",
+   "cycle",
+   "behaviour",
+   "combat_mode",
+   "speed",
+   "formation",
+   "stance"
+  ],
+  "guards": [
+   "group_ok"
+  ],
+  "products": "none",
+  "max_s": 10,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "waypoints_readback",
+  "within_s": 40
+ },
+ "undo": {
+  "verb": "rest_group",
+  "how": "back to its post"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus21_verbs.sqf",
+  "function": "AIZ21_fnc_vPatrol",
+  "found": "replaces waypoints with MOVE points and a CYCLE; no text"
+ },
+ "retry": "same_id_only",
+ "run": {
+  "stages": [
+   "ordered",
+   "patrolling",
+   "in_contact",
+   "stalled",
+   "lost"
+  ],
+  "stall_s": 60
+ },
+ "evidence": "[E]",
+ "confirm": []
+}

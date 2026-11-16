@@ -1,22 +1,22 @@
-# AI Zeus V020P (prototype)
+# AI Zeus V021
 
-*Built 13-15 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 15-16 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- A prototype after an outside architecture review: a "curator" that thinks but does not act (shadow mode).
-- Scheduled check-ins, prepared moves, a single decision desk with vetoes, a mission-side action gate with epochs.
-- Host markers during play (/fun, /boring, /good, /bad) to rate decisions.
+- A full rebuild to the architecture spec: an action gate with ids, epochs and expiry; an automatic in-game self-test that unlocks acting levels L0-L3.
+- HQ limited to what it could know; per-player memory.
+- Rules learned from recordings of human Zeus sessions (telegraph danger, one warning per fight, no respawn on cleared ground).
 
 ## What the playtest found
 
-- Shadow sessions on 15 Nov.
-- 86% of AI decisions rated good or acceptable, 0 unsafe.
-- The model once invented a motive for the player.
+- Eight short sessions on 16 Nov.
+- The self-test passed; nothing was duplicated or popped in.
+- But it was too limited to be fun: a quad 100 m away for every vehicle request, canned replies, no operations.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v020p.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v021.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

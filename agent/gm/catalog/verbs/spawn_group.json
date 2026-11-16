@@ -1,0 +1,69 @@
+{
+ "verb": "spawn_group",
+ "level": 3,
+ "rung": 6,
+ "shape": "bounded",
+ "lock": "world",
+ "model_facing": true,
+ "lanes": [
+  "deliberate",
+  "prep",
+  "admin"
+ ],
+ "enabled": true,
+ "selftest_lane": true,
+ "card": {
+  "does": "creates a new enemy group out of sight",
+  "params": "role, size, kind, at, stance, side"
+ },
+ "params": [
+  "role",
+  "size",
+  "kind",
+  "at",
+  "stance",
+  "side"
+ ],
+ "mission": {
+  "body": "AIZ21_fnc_vSpawnGroup",
+  "calls": "AIZ5_fnc_placeGroup",
+  "args": [
+   "side",
+   "composition",
+   "pos",
+   "posture",
+   "radius",
+   "count",
+   "guard"
+  ],
+  "guards": [
+   "unseen(pos, 300)"
+  ],
+  "products": "returned+diff",
+  "max_s": 30,
+  "expiry_s": 20
+ },
+ "probe": {
+  "name": "group_created",
+  "within_s": 30
+ },
+ "undo": {
+  "verb": "remove",
+  "how": "by tag"
+ },
+ "player_visible": "world",
+ "text_audit": {
+  "file": "aizeus5_forces.sqf",
+  "line": 34,
+  "function": "AIZ5_fnc_placeGroup",
+  "found": "createGroup/createUnit; skips spots a player sees when hidden=true; emits AIZ5_EVT placed (log line only); adds the units to curators; no hint, chat or title. Its unit cap counts AIZ3 ledger units and NPCs only, so desk.max_gm_units is the real cap"
+ },
+ "retry": "same_id_only",
+ "run": null,
+ "evidence": "[CODE]",
+ "confirm": [
+  "composition: fireteam | squad | sentries | at_team (AIZ5_comp)",
+  "posture: garrison | defend | patrol | hold | ambush | wander",
+  "returns {ok, group (AIZ5 key), units, skippedVisible, npcs, pos}"
+ ]
+}
