@@ -24,7 +24,7 @@ import test_v014 as t14  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V022.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V023.Altis"
 
 ROWS = [[0, "cargo watchtower", "tower", "north", 9, 2, 1], [3, "water tower", "tower", "west", 14, 0, 2],
         [5, "sandbag bunker tower (2 floors)", "bunker", "east", 7, 2, 0], [8, "barracks", "building", "south", 12, 1, 0],

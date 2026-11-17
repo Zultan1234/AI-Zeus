@@ -30,7 +30,7 @@ import test_v013 as t13  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V022.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V023.Altis"
 LIB = CompositionLibrary()
 
 

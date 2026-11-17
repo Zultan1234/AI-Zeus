@@ -17,3 +17,5 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus15_init.sqf";
 [] execVM "aizeus16_init.sqf";
 [] execVM "aizeus18_init.sqf";
+// V023: attach by key, map features, passive groups react when attacked; loaded last
+[] execVM "aizeus23_init.sqf";

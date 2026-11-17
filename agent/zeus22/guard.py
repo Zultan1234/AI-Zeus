@@ -24,7 +24,7 @@ ASKING = re.compile(r"\b(ask(ing|ed)?|check(ing)? with|consult(ing)?|forward(ing
 ASKING_REFUSAL = ("REFUSED: you are Zeus, the one brain of this game - nobody is above you. Never say you are asking "
                   "command, checking with Zeus or forwarding anything. Decide and act now; if it takes a moment, say "
                   "\"Working on it, give me a moment.\"")
-EXEMPT = ("pilot", "twists", "operator", "comms18", "brain:ack")
+EXEMPT = ("pilot", "twists", "operator", "comms18", "brain:ack", "designer", "controller")
 
 T22 = {
     "update_briefing": {"description": "The operation really changed (a twist, a new objective, the players took another "
@@ -187,6 +187,14 @@ def patch_bridge(Bridge):
                 if b is not None:
                     b["sent_t"] = time.time()
             return n
+
+        def query(self, expr, timeout=None, spawn=False):
+            """V023: the reply wraps the expression in ( ); several statements there are a script error (the V022
+            playtest's 'Error Missing )' from the NPC-claims check). Statements are run inside call { }."""
+            e = str(expr).strip()
+            if ";" in e and not e.startswith("call {"):
+                e = "call {" + e + "}"
+            return super().query(e, timeout=timeout, spawn=spawn)
 
         def on_marker(self, kind, n):
             if kind == "BEGIN":

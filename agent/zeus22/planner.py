@@ -58,6 +58,8 @@ RULES:
 5. Use the players' real names only if given. Fit the difficulty and the twists level: low = 5 events, gentle;
    normal = 6; high = 7-8 with sharper twists.
 6. Use only place names from AREA_PLACES or the operation's area, or positions relative to the players.
+7. OWNER_IDEAS_ZEUS_ONLY are the owner's own story beats: build the events from them first (keep their order and
+   spirit), then fill the gaps. They are secret: never put them in hq_knows unless a beat says HQ learns it.
 """
 
 
@@ -93,7 +95,8 @@ class Planner:
         else:
             disc = ctl._discovery_payload({"request": briefing})
             req = (f"{briefing}\nPlayers: {self.op.data.get('players') or 'see PLAYERS'}. Difficulty: "
-                   f"{self.op.data.get('difficulty')}.")
+                   f"{self.op.data.get('difficulty')}."
+                   + (f"\nThe owner's story notes (secret from the players): {self.op.zeus_only}" if self.op.zeus_only else ""))
             prem = ctl._premise_call(P.PREMISE_SYS, {"REQUEST": req, **disc})
             if not prem:
                 return False, "the premise call failed (model)"
@@ -116,6 +119,7 @@ class Planner:
         except Exception:                                   # noqa: BLE001
             places = []
         payload = {"BRIEFING": briefing, "ZEUS_BEHAVIOR": self.op.behavior, "PREMISE": prem,
+                   "OWNER_IDEAS_ZEUS_ONLY": self.op.zeus_only or "(none - invent)",
                    "DESIGN_SUMMARY": _design_summary(design), "AREA_PLACES": places,
                    "PLAYERS": [p.get("name") for p in st.players()], "DIFFICULTY": self.op.data.get("difficulty"),
                    "TWISTS_LEVEL": self.op.data.get("twists"), "HQ_INTEL_SOURCES": self.op.data.get("hq_intel_sources")}

@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "made": "2026-11-17 22:43",
+  "from_briefing": "Last night a NATO courier van carrying an encryption laptop went off the coast road near a fishing town. The driver, Corporal Benny Marsh, radioed that locals were helping him - then went silent. Intercepted radio says the insurgents want to sell the laptop off a boat leaving the harbour tonight. Go alone: find the van, follow the trail to the harbour, recover the laptop (or destroy it if you cannot carry it out) and come home. Weapons tight in town - there are civilians about. Unconfirmed chatter about 'a surprise' on the coast road.",
+  "premise": {
+    "title": "The Grey Case",
+    "type": "rescue",
+    "area": "Gravia",
+    "minutes": 40,
+    "premise": "A NATO courier van vanished off the coast road near the fishing town of Kalithea, and intercepted chatter says the insurgents are selling a stolen encryption laptop off a boat in the harbour tonight. The driver, Corporal Benny Marsh, went silent mid-sentence - and may still be alive.",
+    "player_goal": "Recover the encryption laptop from the harbour (or destroy it) and bring Corporal Marsh home alive if he can be found.",
+    "tone": "tense, fish-and-diesel, dark comedy",
+    "mandatory": [],
+    "characters": [
+      {
+        "name": "Kostas Petrakis",
+        "role": "informant",
+        "where_hint": "edge of the docks, fussing over his boat"
+      },
+      {
+        "name": "Corporal Benny Marsh",
+        "role": "hostage",
+        "where_hint": "held in a waterfront shed 150-300 m from the fish warehouse"
+      }
+    ],
+    "objectives": [
+      {
+        "id": "O1",
+        "intent": "Search the abandoned courier van off the coast road for a lead on the laptop",
+        "kind": "intel",
+        "prereq": [],
+        "optional": false
+      },
+      {
+        "id": "O2",
+        "intent": "Meet Kostas at the edge of the docks and learn where the grey case is kept",
+        "kind": "meet",
+        "prereq": [],
+        "optional": false
+      },
+      {
+        "id": "O3",
+        "intent": "Take the grey case from the truck by the fish warehouse on the piers - or destroy it",
+        "kind": "destroy",
+        "prereq": [
+          "O2"
+        ],
+        "optional": false
+      },
+      {
+        "id": "O4",
+        "intent": "Rescue Corporal Marsh from the waterfront shed and extract with him to HQ",
+        "kind": "rescue",
+        "prereq": [
+          "O3"
+        ],
+        "optional": false
+      }
+    ],
+    "insertion": "ground",
+    "factions": {
+      "enemy": "FIA (east)",
+      "friendly": "CTRG (west)"
+    },
+    "beats": [
+      {
+        "purpose": "atmosphere",
+        "idea": "On the coast road out of HQ a civilian car is broken down, the driver kicking a tyre and waving - harmless, says nothing, just makes the road feel lived-in."
+      },
+      {
+        "purpose": "pressure",
+        "idea": "When the laptop is taken or the harbour guards are dealt with, Benny's ID tag is found in the case - he is alive in a nearby shed; HQ cuts in: 'Overlord: change of plan, we are not leaving Corporal Marsh behind.'"
+      }
+    ],
+    "_features": {
+      "docks": null,
+      "industry": [
+        14477,
+        17585
+      ]
+    }
+  },
+  "design": {
+    "name": null,
+    "story": "Courier van ambushed off the coast road; the encryption laptop is being sold in the harbour while the driver is held for trade in a waterfront shed.",
+    "briefing": "Courier van ambushed off the coast road; the encryption laptop is being sold in the harbour while the driver is held for trade in a waterfront shed.",
+    "secrets": null,
+    "phases": [
+      {
+        "name": "Phase 1",
+        "trigger": "start",
+        "trigger_pos": null,
+        "trigger_radius": 300,
+        "elements": [
+          {
+            "type": "radio",
+            "message": "All callsigns, this is HQ. Couriers went silent off the coast road near Gravia - van's still there. Search it for a lead on the encryption laptop. Corporal Marsh may be alive. Local contact Kostas Petrakis is at the edge of the docks. Do not spook the town - it's scared."
+          },
+          {
+            "type": "hint",
+            "message": "Coast road, then the harbour. Eyes open."
+          },
+          {
+            "type": "objective",
+            "id": "OBJ1",
+            "name": "Search the courier van",
+            "location": "Gravia",
+            "radius": 80,
+            "kind": "reach",
+            "offset_m": 400,
+            "offset_bearing": 65,
+            "pos": [
+              14843,
+              17783
+            ]
+          },
+          {
+            "type": "civilians",
+            "location": "Gravia",
+            "count": 4,
+            "informant_name": "Kostas Petrakis",
+            "informant_persona": "thin, nervous harbour fisherman who keeps looking at the water",
+            "informant_knowledge": "The grey case with the laptop is in a pick-up by the fish warehouse on the piers, guarded by men off a boat. The NATO driver is in the waterfront shed down the quay. The boat leaves before dawn.",
+            "pos": [
+              14480,
+              17614
+            ]
+          },
+          {
+            "type": "composition",
+            "want": "outpost",
+            "at": "site:X313",
+            "pos": [
+              14241,
+              17618
+            ],
+            "side": "east",
+            "people": 3,
+            "description": "Two gunmen watching the coast road from the van's blind side, one on a knee by the shoulder."
+          }
+        ],
+        "deployed": false
+      },
+      {
+        "name": "Phase 2",
+        "trigger": "players_near:Gravia",
+        "trigger_pos": [
+          14480,
+          17614
+        ],
+        "trigger_radius": 900,
+        "elements": [
+          {
+            "type": "encounter",
+            "kind": "civilian_checkpoint",
+            "location": "Gravia",
+            "knowledge": "A scared fisherman says men with rifles took the driver down to the waterfront shed and told everyone to stay indoors. He asks the players to keep it quiet - the town has already lost enough.",
+            "pos": [
+              14480,
+              17614
+            ]
+          },
+          {
+            "type": "twist",
+            "card": "civilian_wanders",
+            "on": "travel"
+          }
+        ],
+        "deployed": false
+      },
+      {
+        "name": "Phase 3",
+        "trigger": "after_objective:OBJ1",
+        "trigger_pos": null,
+        "trigger_radius": 300,
+        "elements": [
+          {
+            "type": "radio",
+            "message": "HQ to all callsigns: word from the docks is the grey case is moving tonight. Find Kostas at the edge of the harbour, get the location, then take the case at the fish warehouse - or destroy it. Marsh is still unaccounted for."
+          },
+          {
+            "type": "objective",
+            "id": "OBJ3",
+            "name": "Take or destroy the grey case",
+            "location": "Gravia",
+            "radius": 100,
+            "kind": "clear",
+            "pos": [
+              14480,
+              17614
+            ]
+          },
+          {
+            "type": "stronghold",
+            "side": "east",
+            "building": "industrial",
+            "location": "Gravia",
+            "what": "squad",
+            "count": 4,
+            "description": "Boat crew holed up in the fish warehouse, case in a pick-up out front, two men at the roller door.",
+            "pos": [
+              14480,
+              17614
+            ]
+          },
+          {
+            "type": "force",
+            "side": "east",
+            "composition": "sentries",
+            "location": "Gravia",
+            "posture": "defend",
+            "radius": 60,
+            "offset_m": 40,
+            "offset_bearing": 180,
+            "description": "Two lookouts on the pier approach, watching the road in.",
+            "pos": [
+              14480,
+              17574
+            ]
+          }
+        ],
+        "deployed": false
+      },
+      {
+        "name": "Phase 4",
+        "trigger": "after_objective:OBJ3",
+        "trigger_pos": null,
+        "trigger_radius": 300,
+        "elements": [
+          {
+            "type": "radio",
+            "message": "HQ: case is ours or it's ash - good. Marsh is in the waterfront shed. Go get him and bring him home to HQ. Expect company - the boat crew will not take this quietly."
+          },
+          {
+            "type": "hint",
+            "message": "They know we're here now."
+          },
+          {
+            "type": "objective",
+            "id": "OBJ4",
+            "name": "Rescue Corporal Marsh",
+            "location": "Gravia",
+            "radius": 80,
+            "kind": "reach",
+            "offset_m": 120,
+            "offset_bearing": 200,
+            "pos": [
+              14439,
+              17501
+            ]
+          },
+          {
+            "type": "hostage",
+            "location": "Gravia",
+            "building": "house",
+            "hostage": "pilot",
+            "name": "Corporal Benny Marsh",
+            "persona": "bound, bruised, still sharp - he counted the guards and knows the boat timetable",
+            "knowledge": "The men who took him answer to the boat crew; a second group nobody briefed is waiting by the piers; the boat leaves before dawn.",
+            "guards": 2,
+            "pos": [
+              14480,
+              17614
+            ]
+          },
+          {
+            "type": "twist",
+            "card": "qrf"
+          }
+        ],
+        "deployed": false
+      }
+    ],
+    "units": 8,
+    "type": "rescue",
+    "towns": [
+      {
+        "town": "Gravia",
+        "level": "low",
+        "mood": "fearful",
+        "police": false,
+        "market": false,
+        "cars": "locked"
+      },
+      {
+        "town": "Athira",
+        "level": "normal",
+        "mood": "tense",
+        "police": true,
+        "market": true,
+        "cars": "mixed"
+      }
+    ],
+    "concept": "Courier van ambushed off the coast road; the encryption laptop is being sold in the harbour while the driver is held for trade in a waterfront shed.",
+    "why": "The insurgents ambushed the NATO courier to sell the encryption laptop to a buyer before dawn and kept Corporal Marsh alive as a bargaining chip. The harbour town of Gravia is where the buyer's boat waits, so the laptop and the hostage are both in the same small dockside area, and the scared locals ",
+    "concepts": [
+      "A courier's van is found wrecked off the coast road and the stolen laptop is being sold from a boat in the harbour of Gravia.",
+      "Insurgents hold a captured driver in a waterfront shed and will trade him for the encryption laptop they already sold.",
+      "A scared fishing town hides a hostage and a buyer's case; the players must thread between them before the boat leaves."
+    ],
+    "consequences": {
+      "success": "The laptop never reaches the buyer and Corporal Marsh is returned to NATO; the harbour cell is broken and Gravia slowly opens back up.",
+      "failure": "The encryption laptop is sold and the buyer's boat slips away; Corporal Marsh is moved out of Gravia and the trail goes cold.",
+      "delay": "If the players are slow the boat leaves with the case and Marsh is moved to a new place inland."
+    },
+    "factions": {
+      "enemy": "default",
+      "friendly": "default"
+    },
+    "area_pos": [
+      14480,
+      17614
+    ]
+  },
+  "design_warnings": [],
+  "hq_knows": [
+    "Courier van went off the coast road near the fishing town of Kalithea; the van is still there, driver Corporal Benny Marsh missing.",
+    "Encryption laptop believed to be in a grey case, insurgents planning to sell it off a boat leaving the harbour tonight.",
+    "Local contact Kostas Petrakis can be found at the edge of the docks.",
+    "Unconfirmed chatter about 'a surprise' on the coast road.",
+    "Weapons tight in town - civilians about."
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "kind": "atmosphere",
+      "when": {
+        "after_min": 3
+      },
+      "what": "Place a civilian car broken down on the shoulder of the coast road 200-300 m ahead of the players, driver out kicking a tyre and waving. Harmless, no dialogue needed.",
+      "telegraph": "",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": true,
+      "tries": 3,
+      "fired_at": "23:08:43",
+      "result": "Placed a broken-down civilian car (driver Sofia out kicking a tyre and waving) on the road out of HQ toward Gravia at [14888, 17648], out of the player's sight. Harmless, no dialogue, no HQ knowledge."
+    },
+    {
+      "id": "E2",
+      "kind": "information",
+      "when": {
+        "objective_done": "O1"
+      },
+      "what": "When the van is searched, the notebook in the glovebox is readable: 'Kostas at the harbour says he can help. Laptop is in the grey case. If you read this, I owe you a beer.' Mark Kostas's meeting point on the map.",
+      "telegraph": "",
+      "hq_learns": "HQ reads the notebook over the radio: 'Notebook says Kostas at the harbour. Meeting point marked.'",
+      "fire_in_contact": false,
+      "done": true,
+      "tries": 1,
+      "fired_at": "23:16:23",
+      "result": "Already delivered earlier this run: the notebook was found in the courier van's glovebox and read, Kostas's docks meeting point is marked and was visited. Nothing new to place."
+    },
+    {
+      "id": "E3",
+      "kind": "pressure",
+      "when": {
+        "players_near": "coast road between van and Kalithea",
+        "radius_m": 500
+      },
+      "what": "A suspicious parked car with a large IED beside it sits on the coast road between the van and the town. It can be found, shot at from range to detonate, or driven/walked around.",
+      "telegraph": "HQ earlier warned of 'a surprise' on the coast road; at 500 m a local or intercepted radio confirms 'something nasty by a parked car on the coast road'.",
+      "hq_learns": "Intercepted radio: 'something nasty by a parked car on the coast road.'",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E4",
+      "kind": "relief",
+      "when": {
+        "objective_done": "O2"
+      },
+      "what": "After meeting Kostas, place an old fishing pickup with keys in it, parked out of sight 100-200 m from the waterfront shed, before the players reach it. Kostas or Benny points to it later: 'Kostas's cousin's truck. Don't tell Kostas.'",
+      "telegraph": "Kostas mentions it in passing: 'There's a truck around the back if you need wheels. My cousin's. It's fine.'",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E5",
+      "kind": "twist",
+      "when": {
+        "objective_done": "O3"
+      },
+      "what": "When the grey case is taken or the warehouse guards are dealt with, Benny's ID tag is found in the case. Benny is alive in a waterfront shed 150-300 m away. Move a hostage_situation (Benny plus 1-2 guards) there now if not already present. Update briefing and mark the shed only once the player knows.",
+      "telegraph": "HQ cuts in: 'Overlord: change of plan, we are not leaving Corporal Marsh behind.'",
+      "hq_learns": "HQ: 'Change of plan. Marsh is alive in a waterfront shed. ID tag was in the case.'",
+      "fire_in_contact": false,
+      "done": true,
+      "result": "Grey case (laptop) placed IN the truck by the fish warehouse (V136) as searchable intel; its lid holds Corporal Marsh's ID tag. Taking it reveals the waterfront shed marker at [14611,17578]. Benny already exists there as hostage N58 with guards P59 - HQ change-of-plan line goes out when the case is "
+    },
+    {
+      "id": "E6",
+      "kind": "pressure",
+      "when": {
+        "after_contact": true
+      },
+      "what": "An enemy technical with 3-4 men drives in from outside the town along a road the players have not cleared, heading toward the harbour area. Spawn it at the town edge, not on cleared ground.",
+      "telegraph": "One HQ warning first: 'Intercepted radio: a technical heading your way from the east.'",
+      "hq_learns": "Intercepted radio: a technical heading your way from the east.",
+      "fire_in_contact": false,
+      "done": false,
+      "result": "Deferred: mahdi is still inside the harbour with ~9 hostiles within 50-240 m and only just won the shed fight. A technical on top of that would be a pile-on. Will fire it once he breaks contact and starts moving out."
+    },
+    {
+      "id": "E7",
+      "kind": "endgame",
+      "when": {
+        "objective_done": "O4"
+      },
+      "what": "On the way back to HQ, place a small enemy patrol (or a passing convoy) at a junction ahead of the players, avoidable if spotted. HQ talks more: one steer ('Take the inland road, the coast road is still hot'), one 'well done', and a closing joke about the beer Benny owes.",
+      "telegraph": "If the patrol is placed, a local on the road waves them down and warns of 'men with guns at the junction'.",
+      "hq_learns": "HQ: 'Well done. Take the inland road - coast road is still hot. And tell Marsh the beer's on him.'",
+      "fire_in_contact": false,
+      "done": false
+    }
+  ],
+  "notes": "Normal difficulty, 7 events. Shape: atmosphere on the road, van intel, telegraphed IED pressure, relief truck after Kostas, mid-op twist (Benny alive) after the laptop, QRF technical after first contact, endgame patrol on the way home. Watch that the IED gets its warning and the shed is only marked once the ID tag is found."
+}

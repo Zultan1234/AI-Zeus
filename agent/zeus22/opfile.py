@@ -32,6 +32,7 @@ DEFAULT_OP = {
     "twists": "normal",
     "hq_intel_sources": ["intercepted radio", "locals", "patrol reports", "drone"],
     "plan_file": "",
+    "zeus_only": "",
     "briefing_changes": [],
 }
 
@@ -107,7 +108,17 @@ class OperationFile:
                 f"name: {d.get('name')}\nbriefing: {self.briefing or '(none)'}\n"
                 f"players: {d.get('players') or '(see the world)'} | difficulty: {d.get('difficulty')} | "
                 f"twists: {d.get('twists')}\n"
-                f"HOW ZEUS MUST BEHAVE (from the players - follow it): {self.behavior or '(no special wishes)'}")
+                f"HOW ZEUS MUST BEHAVE (from the players - follow it): {self.behavior or '(no special wishes)'}"
+                + (f"\nZEUS ONLY (the owner's secret ideas for this op - HQ does NOT know these, never reveal them early): "
+                   f"{self.zeus_only}" if self.zeus_only else ""))
+
+    @property
+    def zeus_only(self) -> str:
+        z = self.data.get("zeus_only") or ""
+        if isinstance(z, (list, dict)):
+            import json as _j
+            z = _j.dumps(z, ensure_ascii=False)
+        return str(z).strip()
 
 
 class Plan:

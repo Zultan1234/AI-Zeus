@@ -134,7 +134,7 @@ class TestWiring17(unittest.TestCase):
         self.assertIn("Tools17", [c.__name__ for c in z.Tools.__mro__])
         self.assertEqual(z.VERSION, "V020")
         cfg = json.loads((ROOT / "config.json").read_text())
-        self.assertIn("ALTIS_V022", cfg["mission_dir"])
+        self.assertIn("ALTIS_V023", cfg["mission_dir"])
 
 
 if __name__ == "__main__":
