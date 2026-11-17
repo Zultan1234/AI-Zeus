@@ -1,4 +1,8 @@
 {
+ "i drag this crate to the back of the offroad truck and put it in the bed of the offroad truck for transport": {
+  "object": "ammo_crate",
+  "type": "attach_load"
+ },
  "i loa this wooden box next to me into the truck that is next to me": {
   "object": "ammo_crate",
   "type": "attach_load"

@@ -29,7 +29,7 @@ SENT = []
 
 
 def _mission_dir():
-    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V021.Altis", ROOT.parent / "mission"):
+    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V022.Altis", ROOT.parent / "mission"):
         if (p / "aizeus12.sqf").exists():
             return p
     try:
@@ -350,8 +350,8 @@ class TestWiring(unittest.TestCase):
 
     def test_config(self):
         cfg = json.loads((ROOT / "config.json").read_text())
-        self.assertIn("AI_ZEUS_TEST_ALTIS_V021.Altis", cfg["mission_dir"])
-        self.assertEqual(cfg["start_bat"], "no_legacy_start.bat")
+        self.assertIn("AI_ZEUS_TEST_ALTIS_V022.Altis", cfg["mission_dir"])
+        self.assertEqual(cfg["start_bat"], "start_v022.bat")
         self.assertFalse(cfg["models"]["designer"]["thinking"])
         for f in ("eyes", "truth_gate", "puppet_gate", "commander"):
             self.assertTrue(cfg["features"][f], f)

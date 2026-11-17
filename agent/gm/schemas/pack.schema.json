@@ -1,9 +1,0 @@
-{"type": "object", "required": ["id", "priority", "requires", "vehicles", "factions"],
- "additionalProperties": false,
- "properties": {
-  "_help": {"type": "string"}, "id": {"type": "string"}, "priority": {"type": "integer"},
-  "requires": {"type": "array", "items": {"type": "string"}},
-  "vehicles": {"type": "object"},
-  "factions": {"type": "object"},
-  "notes": {"type": "array", "items": {"type": "string"}}
- }}

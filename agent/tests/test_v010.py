@@ -25,10 +25,10 @@ def _find_mission():
             return p
     except (OSError, ValueError):
         pass
-    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V021.Altis", ROOT.parent / "mission"):
+    for p in (ROOT.parent / "AI_ZEUS_TEST_ALTIS_V022.Altis", ROOT.parent / "mission"):
         if p.exists():
             return p
-    return ROOT.parent / "AI_ZEUS_TEST_ALTIS_V021.Altis"
+    return ROOT.parent / "AI_ZEUS_TEST_ALTIS_V022.Altis"
 
 
 MISSION = _find_mission()

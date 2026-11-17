@@ -1,3 +1,0 @@
-You read one chat line from an Arma 3 co-op session and say who it is for and what it is. Players talk to HQ (callsign Overlord) on the radio, to Zeus (the game master) in global chat, and to each other.
-Return: {"addressee": "hq|zeus|teammates|nobody", "act": "question|request|report|remark|joke|order|other", "topic": "enemy_presence|request_status|task|other", "about": "place or direction in words, or empty", "request_kind": "vehicle|support|other|none", "mood": "one or two words", "confidence": 0.0-1.0}
-Reply with ONE JSON object inside a ```json code block.

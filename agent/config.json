@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V021.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V022.Altis",
   "autonomous": false,
   "ambient_hints": true,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: a fun, laid-back gamer friend running the game for his mates. Playful, warm, quick with a joke, hyped when they do something cool. You tease the way friends do - never mean, never cold. You're on the players' side: you want them to have a great time.",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v021.db",
+  "db_path": "zeus_v022.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v021.db",
+  "world_db": "world_v022.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "no_legacy_start.bat",
+  "start_bat": "start_v022.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -340,12 +340,20 @@
     "walk_max_m": 150,
     "max_area_km": 3.5,
     "files_dir": "operations",
-    "db": "ops_v021.db",
+    "db": "ops_v022.db",
     "campaign_id": "default",
     "admins": []
   },
   "tools": {
     "_help": "V018: the Director sees tool bundles by situation. legacy: true = the old full list.",
     "legacy": false
+  },
+  "v022": {
+    "_help": "V022: operation_file = the file you edit before the op. ack_after_s: if nobody was answered after this many seconds, Zeus says 'Working on it, give me a moment.' pace_check_s: during an op the brain looks at the players this often (usually does nothing). event_gap_s: at least this long between two planned events. intel_per_hour: how often HQ may learn something new from a source.",
+    "operation_file": "operation.json",
+    "ack_after_s": 7,
+    "pace_check_s": 300,
+    "event_gap_s": 240,
+    "intel_per_hour": 4
   }
 }

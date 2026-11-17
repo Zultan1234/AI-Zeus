@@ -1,0 +1,17 @@
+{
+  "_help": "Edit before the operation. briefing: a short briefing (what, where, why). zeus_behavior: how Zeus should behave. /plan makes the plan file from this; /op start runs it. Zeus may update the briefing during play.",
+  "name": "Operation Night Ferry",
+  "briefing": "A smuggling ring is moving weapons for the insurgents through a fishing town on the coast. Find where they store them, destroy the cache and get out before their reinforcements arrive.",
+  "zeus_behavior": "Be a fair, immersive game master. Short radio lines, no lectures. Help when we are really stuck, otherwise let us work it out. Surprise us, but never cheat: warn us before anything that can kill us unseen.",
+  "players": "",
+  "difficulty": "normal",
+  "twists": "normal",
+  "hq_intel_sources": [
+    "intercepted radio",
+    "locals",
+    "patrol reports",
+    "drone"
+  ],
+  "plan_file": "",
+  "briefing_changes": []
+}
