@@ -17,6 +17,7 @@ import re
 import time
 import types
 
+from zeus5.dsl import sqf_value as sqv
 from zeus5.runtime import cprint
 from zeus23.world23 import Markers
 
@@ -112,7 +113,7 @@ def install(ctx, cfg, v):
             return ("WHICH: give KEYS (from lookup or the spawn result), e.g. object V20, vehicle V8. "
                     f"Could not find '{a['object'] if not ok_ else a['vehicle']}'.")
         where = a.get("where") or ""
-        r = self._q(f"[{json.dumps(ok_)}, {json.dumps(vk)}, {json.dumps(where)}, {json.dumps(a.get('orient') or 'normal')}] call AIZ23_fnc_attach",
+        r = self._q(f"[{sqv(ok_)}, {sqv(vk)}, {sqv(where)}, {sqv(a.get('orient') or 'normal')}] call AIZ23_fnc_attach",
                     timeout=8)
         if not (isinstance(r, dict) and r.get("ok")):
             return f"FAILED: {(r or {}).get('code') if isinstance(r, dict) else r}"
@@ -134,7 +135,7 @@ def install(ctx, cfg, v):
         k = key_of(self, a["object"], who)
         if not k:
             return f"WHICH: no key for '{a['object']}' - use attachments to see what is attached"
-        r = self._q(f"[{json.dumps(k)}] call AIZ23_fnc_detach", timeout=8)
+        r = self._q(f"[{sqv(k)}] call AIZ23_fnc_detach", timeout=8)
         if not (isinstance(r, dict) and r.get("ok")):
             return f"{(r or {}).get('code', 'FAILED') if isinstance(r, dict) else 'FAILED'}"
         att = v.get("attachments")
@@ -145,7 +146,7 @@ def install(ctx, cfg, v):
     def t_attachments(self, a, who):
         keys = [key_of(self, k) for k in a.get("keys") or []]
         keys = [k for k in keys if k]
-        r = self._q(f"[{json.dumps(keys)}] call AIZ23_fnc_attachments", timeout=8)
+        r = self._q(f"[{sqv(keys)}] call AIZ23_fnc_attachments", timeout=8)
         if not (isinstance(r, dict) and r.get("ok")):
             return f"FAILED: {r}"
         att = v.get("attachments")
@@ -216,7 +217,7 @@ def install(ctx, cfg, v):
         subject = str(a.get("subject") or a.get("label") or a["at"])
         name = mk.name_for(purpose, subject)
         if a.get("remove"):
-            self._q(f"[[{json.dumps(name)}, {json.dumps(name + '_l')}]] call AIZ11_fnc_mapDelete", timeout=6)
+            self._q(f"[[{sqv(name)}, {sqv(name + '_l')}]] call AIZ11_fnc_mapDelete", timeout=6)
             mk.items.pop(name, None)
             return f"marker {name} removed"
         try:
@@ -238,7 +239,7 @@ def install(ctx, cfg, v):
             items.append([name, "ICON", "mil_end", col, p1, [1, 1], label, 1, "Solid", 0])
         else:
             items.append([name, "ICON", typ, col, p, [1, 1], label, 1, "Solid", 0])
-        r = self._q(f"[{json.dumps(items)}] call AIZ11_fnc_mapDraw", timeout=6)
+        r = self._q(f"[{sqv(items)}] call AIZ11_fnc_mapDraw", timeout=6)
         if not (isinstance(r, dict) and r.get("ok")):
             return f"FAILED: {r}"
         mk.items[name] = {"purpose": purpose, "subject": subject, "label": label, "pos": [round(x) for x in p], "t": time.time()}
@@ -257,8 +258,8 @@ def install(ctx, cfg, v):
         reveal = list(self._loc(a["reveals"])[:2]) if a.get("reveals") else []
         title = a.get("title") or "documents"
         hid = a.get("hidden_in") or "in the cab"
-        r = self._q(f"[{json.dumps(k)}, {json.dumps(title)}, {json.dumps(a.get('text') or '')}, {json.dumps(reveal)}, "
-                    f"{json.dumps(hid)}] call AIZ23_fnc_vehicleIntel", timeout=8)
+        r = self._q(f"[{sqv(k)}, {sqv(title)}, {sqv(a.get('text') or '')}, {sqv(reveal)}, "
+                    f"{sqv(hid)}] call AIZ23_fnc_vehicleIntel", timeout=8)
         if not (isinstance(r, dict) and r.get("ok")):
             return f"FAILED: {r}"
         self._register("intel", f"{k}-intel", title, f"{title} hidden {hid} of {r.get('vehicle')} ({k}): {str(a.get('text'))[:100]}",
@@ -281,7 +282,7 @@ def install(ctx, cfg, v):
             sv = "objective:" + sv.upper()
             return old_loc(sv, a)
         if KEY.match(sv.upper()) and sv.upper()[0] in "VTKNPC" and not sv.isdigit():
-            r = self._q(f'private _o = [{json.dumps(sv.upper())}] call AIZ11_fnc_objOf; if (isNull _o) then {{[]}} else {{getPosATL _o}}',
+            r = self._q(f'private _o = [{sqv(sv.upper())}] call AIZ11_fnc_objOf; if (isNull _o) then {{[]}} else {{getPosATL _o}}',
                         timeout=5)
             if isinstance(r, list) and len(r) >= 2 and (r[0] or r[1]):
                 return [float(r[0]), float(r[1])]
@@ -349,7 +350,7 @@ def _check(ctx, v, tools, name, args, agent) -> str:
         if not asked and loc and not loc.lower().startswith("player:"):
             try:
                 pos = list(tools._loc(loc)[:2])
-                r = tools._q(f"[{json.dumps(pos)}] call AIZ23_fnc_seen", timeout=5)
+                r = tools._q(f"[{sqv(pos)}] call AIZ23_fnc_seen", timeout=5)
                 if isinstance(r, dict) and int(r.get("seen") or 0) > 0:
                     return ("REFUSED (no pop-in): a player can see that spot right now. Choose a spot out of their sight (sites "
                             "near it with min_m, a building, the far side of a hill) or wait until they move on.")

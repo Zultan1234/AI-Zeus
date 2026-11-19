@@ -3,10 +3,6 @@
   "object": "ammo_crate",
   "type": "attach_load"
  },
- "i load this crate into the back of the offroad": {
-  "object": "ammo_crate",
-  "type": "attach_load"
- },
  "i load this crate onto the truck bed": {
   "object": "ammo_crate",
   "type": "attach_load"

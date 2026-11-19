@@ -36,7 +36,7 @@ DEFAULT_OP = {
     "briefing_changes": [],
 }
 
-EVENT_KINDS = ("pressure", "information", "choice", "atmosphere", "relief", "twist", "endgame")
+EVENT_KINDS = ("pressure", "information", "choice", "atmosphere", "relief", "twist", "endgame", "diversion")
 TRIGGERS = ("after_min", "objective_done", "players_near", "quiet_min", "after_contact", "players_at_base", "manual")
 
 
@@ -212,6 +212,8 @@ def check_plan(d: dict) -> list:
         probs.append("no atmosphere/civilian event")
     if not kinds & {"relief"}:
         probs.append("no relief/help event")
+    if sum(1 for e in ev if e.get("kind") == "diversion") < 2:
+        probs.append("fewer than 2 diversions on the way (V024: operations have travel, and things happen on the road)")
     for e in ev:
         if not str(e.get("what") or "").strip():
             probs.append(f"{e.get('id')}: no 'what'")

@@ -134,7 +134,9 @@ class EventRunner:
         text = (f"PLANNED EVENT {e.get('id')} ({e.get('kind', 'event')}) is due now ({by}): {e.get('what')}\n"
                 f"Telegraph first if it can hurt them unseen: {e.get('telegraph') or 'n/a'}\n"
                 f"What HQ may learn and say about it: {e.get('hq_learns') or 'nothing - HQ does not know'}\n"
-                f"Carry it out now with your tools, out of the players' sight, fitting where they actually are. Then "
+                + (f"Map: {'ONE question mark only (mark purpose=unknown, no label)' if e.get('marker') == 'question' else 'NO marker - it just happens'}.\n"
+                   if e.get("kind") == "diversion" else "")
+                + f"Carry it out now with your tools, out of the players' sight, fitting where they actually are. Then "
                 f"call event_done with id {e.get('id')} and what you did (or why it does not fit right now).")
         self.log("op", f"event {e.get('id')} due ({by}): {str(e.get('what'))[:100]}")
         self.push(text)

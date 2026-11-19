@@ -29,7 +29,7 @@ import test_v016 as t16  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V023.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V024.Altis"
 
 
 class Rig:
@@ -604,7 +604,7 @@ class TestWiring18(unittest.TestCase):
             self.assertIn(n, z.ROLE_TOOLS["zeus"])
         cfg = json.loads((ROOT / "config.json").read_text())
         self.assertTrue(cfg["operations"]["confirm_premise"])
-        self.assertIn("ALTIS_V023", cfg["mission_dir"])
+        self.assertIn("ALTIS_V024", cfg["mission_dir"])
         self.assertTrue((ROOT / "zeus18" / "playbooks.json").exists())
 
 

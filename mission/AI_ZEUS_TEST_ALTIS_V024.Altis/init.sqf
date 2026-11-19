@@ -19,3 +19,5 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus18_init.sqf";
 // V023: attach by key, map features, passive groups react when attacked; loaded last
 [] execVM "aizeus23_init.sqf";
+// V024: attach v2, off-road scenes, one task at a time, nets, secret people, heli stays down; loaded last
+[] execVM "aizeus24_init.sqf";

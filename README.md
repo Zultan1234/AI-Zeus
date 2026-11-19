@@ -1,22 +1,23 @@
-# AI Zeus V023
+# AI Zeus V024
 
-*Built and played 17 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 17-19 November, played 19-20 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- Attach by key with a ledger (verified in the game).
-- A vehicle given to a player stays his; no pop-in where a player can see.
-- A survey of named map features (docks, churches...); directions with real distances; one marker per objective; meet and capture tasks.
+- Talk less: one short sentence per line.
+- One task at a time on the map; secret people.
+- Operations 2.5-6 km from HQ with diversions on the way.
+- Decoration capped; attach v2 with camera checks; helicopters pinned while boarding.
 
 ## What the playtest found
 
-- Played 17 Nov, 40 min, 55 model calls, $0.22.
-- Zeus talked too much; the map was cluttered.
-- A secret rescue was announced at the start; everything was within 1 km of HQ.
+- Played 19-20 Nov, 46 min, 76 model calls, $0.32, two players.
+- "go" was filtered as an Arma radio callout, so the op waited 9 minutes.
+- A missing "warehouse" failed the op twice; no diversions; no room-by-room fight.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v023.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v024.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

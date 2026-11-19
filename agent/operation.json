@@ -1,7 +1,7 @@
 {
   "_help": "Edit before the operation. briefing: what HQ tells you (and all HQ knows at the start). zeus_behavior: how Zeus should behave. zeus_only: the story beats only Zeus knows (twists, people, surprises) - HQ never sees them. /op plan makes the plan file from this; /op start runs it. Zeus may update the briefing during play.",
-  "name": "Operation Lost Parcel",
-  "briefing": "The grey case is recovered - the encryption laptop is in hand. Corporal Benny Marsh was killed during the rescue attempt at the waterfront shed; he is not coming home. Remaining task: get the laptop back to HQ in one piece. Insurgents are still in Gravia and will want it back.",
+  "name": "Operation for mahdi 0016",
+  "briefing": "Zeus can you start building the op? (asked by mahdi)",
   "zeus_behavior": "Lighthearted and funny, with dry humour - a friendly game master, not a narrator. Talk as little as possible: one short line, then let me play. Never narrate what I can already see, never lecture, never repeat yourself. A joke now and then is welcome, never during a firefight. HQ (callsign Overlord) stays in character: short, calm, a little sarcastic. If I'm really stuck, give me one helpful nudge, not the answer. Never cheat: anything that can kill me unseen gets a warning first.",
   "players": "mahdi, solo rifleman (RHS), starts at HQ on foot; may ask for a vehicle at base",
   "difficulty": "normal",
@@ -12,10 +12,11 @@
     "patrol reports",
     "drone"
   ],
-  "plan_file": "operations/operation_lost_parcel.plan.json",
+  "plan_file": "operations/operation_for_mahdi_0016.plan.json",
   "zeus_only": [
-    "AREA: a coastal fishing town that REALLY has docks (map_features docks), 2-4 km from HQ. The van is off the coast road 600-900 m outside it.",
+    "AREA: a coastal fishing town that REALLY has docks (map_features docks), 2.5-5 km from HQ - a real drive. The van is off the coast road 1-1.5 km before the town. Stages are far enough apart that the trip matters.",
     "PEOPLE: Kostas, a nervous, talkative fisherman (friendly, funny, smells of fish, worries about his boat). Corporal Benny Marsh, the courier driver, held captive - polite, complains a lot. Both must exist before the player reaches them.",
+    "ON THE WAY (diversions, unannounced unless noted): (a) between HQ and the van, a farmer flags the player down - his donkey cart lost a wheel; harmless, a bit of comic relief, he offers a tip about 'men in a white van' if helped. (b) between the van and the town, a burning car by the road with nobody around ('?' marker only once HQ hears of smoke) - inside, a second clue (a receipt from the fish warehouse). (c) on the way home, a teenager on a scooter tries to sell the player 'genuine NATO laptop chargers'. None of these are required.",
     "1 atmosphere (first minutes of travel): a civilian car broken down on the road ahead, the driver kicking a tyre and waving at the player. Harmless. Nothing said about it.",
     "2 the van: a NATO van in the ditch off the coast road, doors open, nobody inside, a few cartridges on the ground. Intel INSIDE the van (hidden in the glovebox): Benny's notebook - 'Kostas at the harbour says he can help. Laptop is in the grey case. If you read this, I owe you a beer.' It reveals the meeting point with Kostas at the edge of the harbour. Mark the van on the map at the start; mark Kostas's meeting point when the notebook is read.",
     "3 telegraphed IED: on the coast road between the van and the town, a suspicious parked car with a large IED near it. HQ already warned of 'a surprise' (briefing); when the player is 500 m away, a local or intercepted radio confirms 'something nasty by a parked car on the coast road'. It can be found and destroyed, or driven/walked around.",
@@ -27,11 +28,5 @@
     "9 endgame: extract to HQ with Benny alive (extract objective at HQ, marked). On the way back, a small enemy patrol or a passing convoy at a junction ahead - avoidable if the player spots it. HQ talks a bit more here: one steer, one 'well done', and a closing joke about the beer Benny owes.",
     "FAIL STATES, kept fun: if Benny dies, HQ is gutted but the laptop still counts; if the laptop is destroyed instead of recovered, HQ: 'Not ideal, but nobody is buying it now.'"
   ],
-  "briefing_changes": [
-    {
-      "t": "2026-11-17 23:14",
-      "why": "The hostage died during the rescue, so the rescue objective is gone; only the laptop extraction remains.",
-      "old": "Last night a NATO courier van carrying an encryption laptop went off the coast road near a fishing town. The driver, Corporal Benny Marsh, radioed that locals were helping him - then went silent. Intercepted radio says the insurgents want to sell the laptop off a boat leaving the harbour tonight. Go alone: find the van, follow the trail to the harbour, recover the laptop (or destroy it if you cannot carry it out) and come home. Weapons tight in town - there are civilians about. Unconfirmed chatter about 'a surprise' on the coast road."
-    }
-  ]
+  "briefing_changes": []
 }

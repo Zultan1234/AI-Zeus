@@ -1,8 +1,8 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V023.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V024.Altis",
   "autonomous": false,
-  "ambient_hints": true,
+  "ambient_hints": false,
   "ambient_every_min": [
     3,
     6
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: a fun, laid-back gamer friend running the game for his mates. Playful, warm, quick with a joke, hyped when they do something cool. You tease the way friends do - never mean, never cold. You're on the players' side: you want them to have a great time.",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v023.db",
+  "db_path": "zeus_v024.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v023.db",
+  "world_db": "world_v024.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v023.bat",
+  "start_bat": "start_v024.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -155,16 +155,16 @@
     "default": "none"
   },
   "ambience": {
-    "max_calls_per_30min": 4,
+    "max_calls_per_30min": 2,
     "area_cooldown_s": 600,
-    "max_objects": 160,
+    "max_objects": 40,
     "survey_radius": 250,
     "max_tokens": 700,
     "culture_min_gap_s": 1200,
-    "cleanup_far_m": 1500,
-    "cleanup_age_s": 1200,
-    "auto_per_30min": 6,
-    "auto_spacing_m": 120
+    "cleanup_far_m": 800,
+    "cleanup_age_s": 600,
+    "auto_per_30min": 2,
+    "auto_spacing_m": 400
   },
   "order_cost_soft_usd": 0.02,
   "order_cost_hard_usd": 0.045,
@@ -340,7 +340,7 @@
     "walk_max_m": 150,
     "max_area_km": 3.5,
     "files_dir": "operations",
-    "db": "ops_v023.db",
+    "db": "ops_v024.db",
     "campaign_id": "default",
     "admins": []
   },
@@ -351,7 +351,7 @@
   "v022": {
     "_help": "V022: operation_file = the file you edit before the op. ack_after_s: if nobody was answered after this many seconds, Zeus says 'Working on it, give me a moment.' pace_check_s: during an op the brain looks at the players this often (usually does nothing). event_gap_s: at least this long between two planned events. intel_per_hour: how often HQ may learn something new from a source.",
     "operation_file": "operation.json",
-    "ack_after_s": 7,
+    "ack_after_s": 12,
     "pace_check_s": 300,
     "event_gap_s": 240,
     "intel_per_hour": 4
@@ -359,5 +359,11 @@
   "v023": {
     "_help": "V023: chat_ops_use_planner = an operation asked for in chat is planned with events (like /op plan) and starts when you say go.",
     "chat_ops_use_planner": true
+  },
+  "v024": {
+    "_help": "V024: min_area_m/max_area_m = how far from HQ an operation's area must be (a journey). min_obj_gap_m = objectives at least this far apart.",
+    "min_area_m": 2500,
+    "max_area_m": 6000,
+    "min_obj_gap_m": 180
   }
 }

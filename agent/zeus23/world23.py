@@ -175,7 +175,7 @@ class Markers:
     """Purposeful markers: one per (purpose, subject); moving a subject moves its marker."""
     STYLE = {"objective": ("mil_objective", "ColorRed"), "meet": ("mil_join", "ColorBlue"), "rally": ("mil_flag", "ColorGreen"),
              "danger": ("mil_warning", "ColorOrange"), "route": ("mil_arrow2", "ColorBlue"), "info": ("mil_dot", "ColorBlack"),
-             "extract": ("mil_end", "ColorGreen"), "target": ("mil_destroy", "ColorRed")}
+             "extract": ("mil_end", "ColorGreen"), "target": ("mil_destroy", "ColorRed"), "unknown": ("hd_unknown", "ColorBlack")}
 
     def __init__(self):
         self.items: dict = {}          # name -> {purpose, subject, label, pos, t}

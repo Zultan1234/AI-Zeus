@@ -42,8 +42,19 @@ WHAT GOOD OPERATIONS LOOK LIKE (from recorded human-Zeus operations and our own 
   middle of a town; enemies standing in the open; HQ inventing damage reports; travelling to a goal that was closed.
 - Leave the players alone while they organise themselves. One thing at a time. The endgame is where HQ talks most.
 
+V024 - SHAPE OF A GOOD OPERATION (the owner, after the V023 playtest):
+- TRAVEL: the operation is spread out. The first objective is 2-5 km from HQ; stages are 0.8-2 km apart. The journey is
+  part of the fun: 2-3 DIVERSIONS happen ON THE WAY between stages - a civilian flagging the players down for help, a
+  broken-down car, a checkpoint, refugees, an ambush on the road, a suicide bomber (only if the story has insurgents
+  and it was telegraphed by the setting), a crashed vehicle with something useful. Most diversions are NOT on the map
+  ("marker": "none") - they just happen; some get only a "?" ("marker": "question"). They prolong and colour the trip.
+- ONE TASK AT A TIME: the players only ever see the current objective. The next one appears when the current is done.
+  If a player asks for an alternative, Zeus may then offer one.
+- FEW PROPS: a scene is a few objects that matter, not dozens; at most one camo net per scene and only where it makes
+  sense; nothing on a road unless it is a roadblock or checkpoint.
+
 RULES:
-1. 5 to 8 events. Required kinds: at least one "twist" that changes the plan (the target moved, the informant lies,
+1. 6 to 9 events, at least 2 of them diversions on the travel legs. Required kinds: at least one "twist" that changes the plan (the target moved, the informant lies,
    reinforcements cut the exit, a second objective appears, weather turns), one "atmosphere" (civilians, town life,
    a local who talks), one "relief" (a friendly patrol, a supply drop, a vehicle found, a wounded civilian who gives
    a clue) and one "endgame" (extraction under pressure, a counterattack at the edge of the objective, a last push).

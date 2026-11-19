@@ -23,7 +23,7 @@ import test_v015 as t15  # noqa: E402
 
 rt.QUIET = True
 z.cprint = lambda *a, **k: None
-MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V023.Altis"
+MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V024.Altis"
 W, H, PX, B = 2560, 1440, 280, 4
 
 
@@ -312,7 +312,7 @@ class TestWiring16(unittest.TestCase):
         import json
         cfg = json.loads((ROOT / "config.json").read_text())
         self.assertEqual(cfg["vision"]["cam"]["mode"], "auto")
-        self.assertIn("ALTIS_V023", cfg["mission_dir"])
+        self.assertIn("ALTIS_V024", cfg["mission_dir"])
 
 
 if __name__ == "__main__":

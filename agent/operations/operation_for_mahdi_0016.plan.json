@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "made": "2026-11-20 00:17",
+  "from_briefing": "Zeus can you start building the op? (asked by mahdi)",
+  "premise": {
+    "title": "The Courier's Catch",
+    "type": "rescue",
+    "area": "Kalithea",
+    "minutes": 40,
+    "premise": "A NATO courier van has been found abandoned on the coast road with no sign of its driver. The trail leads to the fishing harbour at Kalithea, where a nervous fisherman named Kostas knows more than he lets on.",
+    "player_goal": "Recover the missing laptop from the fish warehouse, find Corporal Benny Marsh alive, and bring him home to HQ.",
+    "tone": "tense, salty, a little comic",
+    "mandatory": [
+      "warehouse"
+    ],
+    "characters": [
+      {
+        "name": "Kostas Vrettos",
+        "role": "informant",
+        "where_hint": "edge of the docks, near the fish warehouse"
+      },
+      {
+        "name": "Benny Marsh",
+        "role": "hostage",
+        "where_hint": "held in a small shed along the waterfront, 150-300 m from the warehouse"
+      }
+    ],
+    "objectives": [
+      {
+        "id": "O1",
+        "intent": "Search the abandoned van on the coast road for clues",
+        "kind": "intel",
+        "prereq": [],
+        "optional": false
+      },
+      {
+        "id": "O2",
+        "intent": "Meet Kostas at the edge of the docks and learn where the laptop is",
+        "kind": "meet",
+        "prereq": [
+          "O1"
+        ],
+        "optional": false
+      },
+      {
+        "id": "O3",
+        "intent": "Recover the grey case from the pickup by the fish warehouse",
+        "kind": "intel",
+        "prereq": [
+          "O2"
+        ],
+        "optional": false
+      },
+      {
+        "id": "O4",
+        "intent": "Rescue Benny from the waterfront shed and extract him to HQ",
+        "kind": "rescue",
+        "prereq": [
+          "O3"
+        ],
+        "optional": false
+      }
+    ],
+    "insertion": "ground",
+    "factions": {
+      "enemy": "ChDKZ (independent)",
+      "friendly": "CDF (Ground Forces) (west)"
+    },
+    "beats": [
+      {
+        "purpose": "atmosphere",
+        "idea": "A civilian car is broken down on the road ahead, the driver kicking a tyre and waving; harmless, says nothing about the van."
+      },
+      {
+        "purpose": "information",
+        "idea": "A local fisherman mentions a white van in the ditch and a nervous Kostas down at the harbour, giving a fallback clue if the van search is missed."
+      }
+    ],
+    "_features": {
+      "docks": [
+        17786,
+        18171
+      ]
+    }
+  },
+  "design": {
+    "name": null,
+    "story": "A courier van is found empty on the coast road; a nervous fisherman points to the fish warehouse where a smuggler crew holds the driver and a stolen laptop.",
+    "briefing": "A courier van is found empty on the coast road; a nervous fisherman points to the fish warehouse where a smuggler crew holds the driver and a stolen laptop.",
+    "secrets": null,
+    "phases": [
+      {
+        "name": "Phase 1",
+        "trigger": "start",
+        "trigger_pos": null,
+        "trigger_radius": 300,
+        "elements": [
+          {
+            "type": "radio",
+            "message": "All callsigns, NATO courier van found abandoned on the coast road outside Kalithea, driver missing. Search the van, then work the harbour and find Corporal Benny Marsh."
+          },
+          {
+            "type": "objective",
+            "id": "OBJ1",
+            "name": "Abandoned courier van",
+            "location": "Kalithea",
+            "radius": 80,
+            "kind": "reach",
+            "offset_m": 400,
+            "offset_bearing": 45,
+            "pos": [
+              18110,
+              18412
+            ]
+          },
+          {
+            "type": "intel",
+            "location": "Kalithea",
+            "item": "documents",
+            "text": "Courier manifest and a note: 'grey case to the fish warehouse, driver comes with us'.",
+            "reveals": "Kalithea docks",
+            "pos": [
+              17827,
+              18129
+            ],
+            "reveal_pos": null
+          },
+          {
+            "type": "civilians",
+            "location": "Kalithea",
+            "count": 3,
+            "informant_name": "Kostas Vrettos",
+            "informant_persona": "nervous fisherman, wipes his hands constantly",
+            "informant_knowledge": "The grey case and the missing driver are in the fish warehouse by the docks, guarded by a smuggler crew; the crew answers to the man in the harbour office.",
+            "pos": [
+              17827,
+              18129
+            ]
+          },
+          {
+            "type": "hint",
+            "message": "The docks are quiet. Too quiet for a working harbour."
+          },
+          {
+            "type": "ambience",
+            "location": "Kalithea",
+            "intent": "unrest",
+            "level": 1,
+            "pos": [
+              17827,
+              18129
+            ]
+          }
+        ],
+        "deployed": false
+      },
+      {
+        "name": "Phase 2",
+        "trigger": "players_near:Agios Petros",
+        "trigger_pos": [
+          19339,
+          17642
+        ],
+        "trigger_radius": 900,
+        "elements": [
+          {
+            "type": "encounter",
+            "kind": "civilian_checkpoint",
+            "location": "Agios Petros",
+            "knowledge": "A fisherman says a grey van came through fast toward Kalithea this morning and a man was shouting in the back; he points down the coast road.",
+            "pos": [
+              19339,
+              17642
+            ]
+          },
+          {
+            "type": "twist",
+            "card": "civilian_wanders",
+            "on": "travel"
+          }
+        ],
+        "deployed": false
+      },
+      {
+        "name": "Phase 3",
+        "trigger": "after_objective:OBJ1",
+        "trigger_pos": null,
+        "trigger_radius": 300,
+        "elements": [
+          {
+            "type": "radio",
+            "message": "Kostas is at the edge of the docks. He'll talk if you keep it quiet - the warehouse crew watches the street."
+          },
+          {
+            "type": "objective",
+            "id": "OBJ2",
+            "name": "Fish warehouse",
+            "location": "Kalithea",
+            "radius": 100,
+            "kind": "clear",
+            "pos": [
+              17827,
+              18129
+            ]
+          },
+          {
+            "type": "stronghold",
+            "side": "east",
+            "building": "industrial",
+            "location": "Kalithea",
+            "what": "squad",
+            "count": 4,
+            "description": "Smuggler crew holding the warehouse, two at the loading door and two inside.",
+            "pos": [
+              17827,
+              18129
+            ]
+          },
+          {
+            "type": "force",
+            "side": "east",
+            "composition": "sentries",
+            "location": "Kalithea",
+            "posture": "patrol",
+            "radius": 120,
+            "offset_m": 150,
+            "offset_bearing": 90,
+            "description": "Two smugglers walking the dock road, watching the approach.",
+            "pos": [
+              17977,
+              18129
+            ]
+          },
+          {
+            "type": "intel",
+            "location": "Kalithea",
+            "item": "documents",
+            "text": "Shipping ledger and a note: 'move the driver to the shed tonight, the laptop goes with the next boat'.",
+            "reveals": "Kalithea waterfront shed",
+            "pos": [
+              17827,
+              18129
+            ],
+            "reveal_pos": null
+          },
+          {
+            "type": "hostage",
+            "location": "Kalithea",
+            "building": "house",
+            "hostage": "pilot",
+            "name": "Benny Marsh",
+            "persona": "NATO courier driver, bruised but defiant",
+            "knowledge": "He saw the crew load the grey case into a pickup and heard them talk about a boat leaving tonight.",
+            "guards": 2,
+            "pos": [
+              17827,
+              18129
+            ]
+          },
+          {
+            "type": "set",
+            "set": "checkpoint",
+            "location": "Kalithea",
+            "side": "east",
+            "offset_m": 200,
+            "offset_bearing": 180,
+            "pos": [
+              17827,
+              17929
+            ]
+          },
+          {
+            "type": "twist",
+            "card": "qrf"
+          }
+        ],
+        "deployed": false
+      },
+      {
+        "name": "Phase 4",
+        "trigger": "after_minutes:30",
+        "trigger_pos": null,
+        "trigger_radius": 300,
+        "elements": [
+          {
+            "type": "radio",
+            "message": "Extraction is at the HQ. Get Benny and the case back there before the boat crew finds out."
+          },
+          {
+            "type": "hint",
+            "message": "A boat engine coughs to life somewhere in the bay."
+          },
+          {
+            "type": "force",
+            "side": "east",
+            "composition": "fireteam",
+            "location": "Kalithea",
+            "posture": "ambush",
+            "radius": 60,
+            "offset_m": 250,
+            "offset_bearing": 270,
+            "description": "Boat crew coming up the coast road to cut off the route back.",
+            "pos": [
+              17577,
+              18129
+            ]
+          }
+        ],
+        "deployed": false
+      }
+    ],
+    "units": 12,
+    "type": "rescue",
+    "towns": [
+      {
+        "town": "Kalithea",
+        "level": "low",
+        "mood": "fearful",
+        "police": false,
+        "market": true,
+        "cars": "locked"
+      },
+      {
+        "town": "Agios Petros",
+        "level": "normal",
+        "mood": "calm",
+        "police": true,
+        "market": true,
+        "cars": "mixed"
+      }
+    ],
+    "concept": "A courier van is found empty on the coast road; a nervous fisherman points to the fish warehouse where a smuggler crew holds the driver and a stolen laptop.",
+    "why": "The smuggler crew ambushed the courier van for the laptop and dragged Benny to their warehouse front on the docks; Kostas works the harbour and saw them, so he is the only civilian who can point the players at the right building before the crew moves the hostage.",
+    "concepts": [
+      "A courier van is found empty on the coast road; a nervous fisherman points to the fish warehouse where a smuggler crew holds the driver and a stolen laptop.",
+      "A QRF hunting a missing courier; the players race a smuggler crew to the harbour before the hostage is moved.",
+      "An abandoned van on the coast road leads to a smuggling ring using the fish warehouse as a front."
+    ],
+    "consequences": {
+      "success": "Benny Marsh is home and the laptop is recovered; the smuggling ring in Kalithea is broken.",
+      "failure": "The smuggler crew escapes with Benny and the laptop, and Kalithea goes quiet and fearful.",
+      "delay": "If the players are slow, the crew moves Benny to a second spot and the warehouse is cleared."
+    },
+    "area_pos": [
+      17827,
+      18129
+    ]
+  },
+  "design_warnings": [],
+  "hq_knows": [
+    "NATO courier van found abandoned in the ditch off the Kalithea coast road, driver Corporal Benny Marsh missing.",
+    "Kalithea is a working fishing harbour; the fish warehouse sits down on the real piers.",
+    "A local fisherman, Kostas Vrettos, works the docks and may know more.",
+    "Stray report of 'something nasty by a parked car' on the coast road between the van and town - unconfirmed, keep your eyes open off the tarmac.",
+    "ChDKZ-affiliated smugglers suspected in the area; strength and positions unknown."
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "kind": "pressure",
+      "when": {
+        "after_min": 4
+      },
+      "what": "Place a civilian car broken down on the road ahead of the players, bonnet up, driver out kicking a tyre and waving them down. Completely harmless - no enemy, no trap. If they stop and help, he mutters 'white van went past fast this morning, toward the harbour' and nothing else.",
+      "telegraph": "",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": true,
+      "tries": 2,
+      "fired_at": "00:34:15",
+      "result": "Broken-down civilian car placed on the road home about 700 m ahead of the players (out of sight), driver Sofia out waving them down. Harmless; she knows a white van and a pickup with two men went past toward the harbour."
+    },
+    {
+      "id": "E2",
+      "kind": "atmosphere",
+      "when": {
+        "objective_done": "O1"
+      },
+      "what": "Just past the van, a farmer flags the players down: his donkey cart threw a wheel. A minute of Zeus theatre, no roll needed. If helped he mentions 'men in a white van, shouting, heading for the harbour' - pure flavour and a fallback nudge toward Kalithea.",
+      "telegraph": "",
+      "hq_learns": "Overlord: local farmer reports men in a white van heading for the harbour this morning.",
+      "fire_in_contact": false,
+      "done": false,
+      "tries": 1,
+      "fired_at": "00:38:15",
+      "result": "Not now: the players are already back at HQ with Marsh and the case - the coast-road drive this flavour beat belonged to is over. Dropping it."
+    },
+    {
+      "id": "E3",
+      "kind": "twist",
+      "when": {
+        "players_near": "Kalithea coast road",
+        "radius_m": 600
+      },
+      "what": "A suspicious parked car on the coast road between the van and town, a large IED set beside it. Findable, shootable, or simply driven/walked around. Do NOT detonate unless a player walks right up to it after the warning. Separately, a burning car sits in the ditch with a fish-warehouse receipt inside - a second clue if they search it.",
+      "telegraph": "When players are 600 m out, a local waves them down: 'Don't go past that parked car, there's something wrong with it.' HQ also passes an intercepted squawk: 'the surprise on the coast road is set.'",
+      "hq_learns": "Intercepted radio: something nasty set by a parked car on the coast road into Kalithea; a local confirms.",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E4",
+      "kind": "atmosphere",
+      "when": {
+        "objective_done": "O2"
+      },
+      "what": "Kostas puppet-walks the players toward the fish warehouse and stops 100 m short: 'This is as brave as I get.' At the piers: two passive guards at the loading door (hold fire until alarmed), a pickup with the grey case behind the seat, a couple of fishermen working nets, a dog, a boat engine idling. Kostas begs them not to shoot his boat.",
+      "telegraph": "Kostas: 'Two guards, both lazy. One eats all day. Please don't shoot my boat.'",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E5",
+      "kind": "twist",
+      "when": {
+        "objective_done": "O3"
+      },
+      "what": "The grey case also holds Benny's ID tag and a scrawled note: 'driver in the shed, move him tonight'. Reveal a shed 150-300 m along the waterfront with Benny inside (hostage_situation, 1-2 guards, hold fire until alarmed). Mark the shed now. HQ updates the brief: rescue Benny.",
+      "telegraph": "Benny's ID tag in the case and the note in the same hand as the warehouse ledger.",
+      "hq_learns": "Overlord: change of plan - we are not leaving Corporal Marsh behind. New objective: rescue Benny from the waterfront shed.",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E6",
+      "kind": "pressure",
+      "when": {
+        "after_contact": true
+      },
+      "what": "An enemy technical with 3-4 men drives in from OUTSIDE town along the coast road toward the harbour (never spawns on ground already cleared). Comes in slow, stops, dismounts, probes toward the players.",
+      "telegraph": "One sourced HQ warning first: 'Intercepted radio: a technical heading your way from the coast road.'",
+      "hq_learns": "Intercepted radio: enemy technical inbound from the coast road, 3-4 men aboard.",
+      "fire_in_contact": true,
+      "done": false
+    },
+    {
+      "id": "E7",
+      "kind": "relief",
+      "when": {
+        "players_near": "waterfront shed",
+        "radius_m": 200
+      },
+      "what": "An old fishing pickup with keys in the ignition, parked out of sight 100-200 m from the shed - placed before the players arrive. Benny or Kostas points it out: 'Kostas's cousin's truck. Don't tell Kostas.'",
+      "telegraph": "",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E8",
+      "kind": "endgame",
+      "when": {
+        "objective_done": "O4"
+      },
+      "what": "On the drive home, a small enemy patrol or a passing convoy at a junction ahead on the route back - visible in time to stop, turn or ambush them. Avoidable if spotted. On the way, a teenager on a scooter tries to sell them 'genuine NATO laptop chargers'. HQ: one steer ('junction ahead, eyes up'), one 'well done', and a closing joke about the beer Benny owes.",
+      "telegraph": "HQ calls the junction ahead; players can see dust and vehicles before contact.",
+      "hq_learns": "Overlord: possible enemy movement at the junction on your route home - eyes up. Good work, bring him in.",
+      "fire_in_contact": false,
+      "done": false
+    }
+  ],
+  "notes": "Shape: drive out with roadside diversions (E1, E2) and a telegraphed IED/parked car (E3); harbour scene with Kostas (E4); twist to Benny in the shed (E5); technical pressure from outside town (E6); pickup relief (E7); extraction with a junction to spot on the way home (E8). Watch: keep guards passive until alarmed, only bring the technical in from outside, and don't reveal the shed until the case is opened."
+}

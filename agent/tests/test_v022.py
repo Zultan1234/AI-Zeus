@@ -26,7 +26,9 @@ def good_plan():
                        {"id": "E2", "kind": "pressure", "when": {"players_near": "Kavala"}, "what": "a technical on the road"},
                        {"id": "E3", "kind": "twist", "when": {"objective_done": "O1"}, "what": "the cache was a decoy"},
                        {"id": "E4", "kind": "relief", "when": {"quiet_min": 5}, "what": "a friendly patrol offers a lift"},
-                       {"id": "E5", "kind": "endgame", "when": {"after_contact": True}, "what": "QRF from the east"}]}
+                       {"id": "E5", "kind": "endgame", "when": {"after_contact": True}, "what": "QRF from the east"},
+                       {"id": "E6", "kind": "diversion", "when": {"manual": True}, "what": "a civilian flags them down"},
+                       {"id": "E7", "kind": "diversion", "when": {"manual": True}, "what": "a burning car", "marker": "question"}]}
 
 
 class FakeState:
@@ -84,7 +86,7 @@ class TestPlanCheck(unittest.TestCase):
         pl.save()
         self.assertTrue((d / "x.plan.md").exists())
         self.assertIn("| E3 | twist |", (d / "x.plan.md").read_text())
-        self.assertEqual(len(Plan(d / "x.plan.json").events), 5)
+        self.assertEqual(len(Plan(d / "x.plan.json").events), 7)
 
 
 class TestEvents(unittest.TestCase):
