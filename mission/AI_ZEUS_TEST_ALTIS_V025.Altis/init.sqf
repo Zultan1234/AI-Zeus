@@ -21,3 +21,5 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus23_init.sqf";
 // V024: attach v2, off-road scenes, one task at a time, nets, secret people, heli stays down; loaded last
 [] execVM "aizeus24_init.sqf";
+// V025: CQB buildings, bombers, map janitor, kits, vehicle roles; loaded last
+[] execVM "aizeus25_init.sqf";

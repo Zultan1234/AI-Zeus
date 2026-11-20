@@ -1,7 +1,7 @@
 {
   "_help": "Edit before the operation. briefing: what HQ tells you (and all HQ knows at the start). zeus_behavior: how Zeus should behave. zeus_only: the story beats only Zeus knows (twists, people, surprises) - HQ never sees them. /op plan makes the plan file from this; /op start runs it. Zeus may update the briefing during play.",
   "name": "Operation for mahdi 0016",
-  "briefing": "Zeus can you start building the op? (asked by mahdi)",
+  "briefing": "The grey case is at HQ. Corporal Benny Marsh was killed in the waterfront shed before he could be brought out - nothing left to rescue. Kalithea is quiet again but the locals saw who did the shooting. Last thing left is getting both players home to HQ.",
   "zeus_behavior": "Lighthearted and funny, with dry humour - a friendly game master, not a narrator. Talk as little as possible: one short line, then let me play. Never narrate what I can already see, never lecture, never repeat yourself. A joke now and then is welcome, never during a firefight. HQ (callsign Overlord) stays in character: short, calm, a little sarcastic. If I'm really stuck, give me one helpful nudge, not the answer. Never cheat: anything that can kill me unseen gets a warning first.",
   "players": "mahdi, solo rifleman (RHS), starts at HQ on foot; may ask for a vehicle at base",
   "difficulty": "normal",
@@ -28,5 +28,36 @@
     "9 endgame: extract to HQ with Benny alive (extract objective at HQ, marked). On the way back, a small enemy patrol or a passing convoy at a junction ahead - avoidable if the player spots it. HQ talks a bit more here: one steer, one 'well done', and a closing joke about the beer Benny owes.",
     "FAIL STATES, kept fun: if Benny dies, HQ is gutted but the laptop still counts; if the laptop is destroyed instead of recovered, HQ: 'Not ideal, but nobody is buying it now.'"
   ],
-  "briefing_changes": []
+  "briefing_changes": [
+    {
+      "t": "2026-11-20 22:13",
+      "why": "The courier died in the warehouse; the rescue element is gone, so only the case extraction remains.",
+      "old": "Zeus can you start building the op? (asked by mahdi)"
+    },
+    {
+      "t": "2026-11-20 22:13",
+      "why": "A player killed the hostage (Benny) in the shed; the rescue objective is impossible and the op is now a straight case recovery.",
+      "old": "Benny Marsh was killed in the warehouse firefight. The grey case is now the whole mission: get it out of Kalithea and back to HQ. A technical with armed men is inbound from the north."
+    },
+    {
+      "t": "2026-11-20 22:14",
+      "why": "Benny Marsh was killed by a player inside the shed - the rescue objective is off; the op now ends with the case reaching HQ.",
+      "old": "Benny Marsh is dead - shot inside the shed at Kalithea before anyone knew who he was. The grey case from the fish warehouse is now the whole mission: get it back to HQ."
+    },
+    {
+      "t": "2026-11-20 22:15",
+      "why": "Benny Marsh is dead (killed in the shed) - the rescue part of O4 is impossible, so the objective becomes bringing the recovered grey case back to HQ.",
+      "old": "The grey case is out of the fish warehouse but Corporal Benny Marsh was killed in the shed before he could be brought out. mahdi and Phantom are in Kalithea on foot with the case; HQ wants it driven home. A hostile technical with armed men was reported inbound from the north."
+    },
+    {
+      "t": "2026-11-20 22:16",
+      "why": "Benny Marsh died in the waterfront shed, so the rescue half of O4 is gone. The only remaining job is getting the grey case back to HQ.",
+      "old": "The grey case is out of the fish warehouse and on the players. Corporal Benny Marsh is dead - killed in the shed before he could be brought out. mahdi and Phantom are still in Kalithea with a hostile technical (Ural ZU-23-2) shooting at them; the offroad with the mounted M2 is at the pier. Next and last step: bring the case home to HQ. HQ mourns Benny but the recovery still counts."
+    },
+    {
+      "t": "2026-11-20 22:22",
+      "why": "The twist died with Benny (found dead in the shed), the case was delivered to HQ, and Phantom's killing of several civilians has closed the op's storyline. The briefing has to match what is actually t",
+      "old": "The grey case is out of the fish warehouse and on the players. Corporal Benny Marsh is dead - killed in the shed before he could be brought out. mahdi and Phantom are still in Kalithea with a hostile technical (Ural ZU-23-2) shooting at them; the offroad with the mounted M2 is at the pier. Next and last step: bring the case home to HQ. HQ mourns Benny but the recovery still counts."
+    }
+  ]
 }

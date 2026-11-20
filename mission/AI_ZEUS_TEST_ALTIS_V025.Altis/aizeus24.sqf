@@ -2,14 +2,7 @@
 AIZ24_fnc_fail = { params ["_code"]; createHashMapFromArray [["ok", false], ["code", _code]] };
 AIZ24_fnc_xy = { params ["_p"]; [round (_p select 0), round (_p select 1)] };
 
-// ------------------------------------------------------------------ FIX: clearSpot gave [x,y]; V015 used it as [x,y,z]
-// (the V023 playtest's "2 elements provided, 3 expected" in aizeus15.sqf lines 366 and 425)
-if (isNil "AIZ24_clearSpotOrig") then { AIZ24_clearSpotOrig = AIZ13_fnc_clearSpot };
-AIZ13_fnc_clearSpot = {
-    private _r = _this call AIZ24_clearSpotOrig;
-    if (_r isEqualType [] && {count _r == 2}) then { _r = [_r select 0, _r select 1, 0] };
-    _r
-};
+// V025: the V024 clearSpot wrapper is gone (it broke every 2-D caller); aizeus15.sqf pads its one 3-D use itself.
 
 // ------------------------------------------------------------------ ATTACH v2: any two objects, seated on the real surface
 // [object key, carrier key, where "bed|roof|back|front|side|under|inside|offset", offset [right, forward, up] m (for

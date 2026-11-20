@@ -422,6 +422,7 @@ AIZ15_fnc_postPeople = {
     while { _n < (_want min 3) } do {
         private _q = [[_c select 0, _c select 1, 0] getPos [random (_rad * 0.6), random 360], 0.8, 8, -1, false, false] call AIZ13_fnc_clearSpot;
         if (_q isEqualTo []) exitWith {};
+        if (count _q == 2) then { _q = [_q select 0, _q select 1, 0] };    // V025: clearSpot gives [x,y]
         private _u = [["%MAN", _side] call AIZ12_fnc_sideClass, AGLToASL _q, -1, "ground", 0, "UP"] call _post;
         _u setVariable ["AIZ15_spot", []];
         _u enableAI "PATH";

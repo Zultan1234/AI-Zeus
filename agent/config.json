@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V024.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V025.Altis",
   "autonomous": false,
   "ambient_hints": false,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: a fun, laid-back gamer friend running the game for his mates. Playful, warm, quick with a joke, hyped when they do something cool. You tease the way friends do - never mean, never cold. You're on the players' side: you want them to have a great time.",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v024.db",
+  "db_path": "zeus_v025.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v024.db",
+  "world_db": "world_v025.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v024.bat",
+  "start_bat": "start_v025.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -340,7 +340,7 @@
     "walk_max_m": 150,
     "max_area_km": 3.5,
     "files_dir": "operations",
-    "db": "ops_v024.db",
+    "db": "ops_v025.db",
     "campaign_id": "default",
     "admins": []
   },
@@ -365,5 +365,14 @@
     "min_area_m": 2500,
     "max_area_m": 6000,
     "min_obj_gap_m": 180
+  },
+  "v025": {
+    "_help": "V025: diversions = how many happen ON THE WAY per operation (placed by the game while the players travel; the plan's diversion events first). diversion_gap_s = at least this long between two. question_marks = chance a diversion gets a small '?' on the map. bombers = story (only when the story has insurgents/bombers) | always | never. anyone_can_approve = with no admins listed, any player's 'go' starts a waiting operation. max_markers = AI Zeus markers kept visible (old intel/drawings are hidden).",
+    "diversions": 2,
+    "diversion_gap_s": 150,
+    "question_marks": 0.4,
+    "bombers": "story",
+    "anyone_can_approve": true,
+    "max_markers": 8
   }
 }

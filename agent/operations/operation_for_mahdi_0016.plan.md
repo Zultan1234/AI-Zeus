@@ -1,6 +1,6 @@
-# The Courier's Catch
+# The Grey Case
 
-Made 2026-11-20 00:17 from the briefing:
+Made 2026-11-20 22:08 from the briefing:
 
 > Zeus can you start building the op? (asked by mahdi)
 
@@ -8,43 +8,44 @@ Made 2026-11-20 00:17 from the briefing:
 
 ## Story
 
-A NATO courier van has been found abandoned on the coast road with no sign of its driver. The trail leads to the fishing harbour at Kalithea, where a nervous fisherman named Kostas knows more than he lets on.
+A courier van has gone missing on the coast road and the driver with it. The last thing he wrote was a note about a fisherman at the harbour in Kalithea and a grey case that must not fall into the wrong hands.
 
-**Players' goal:** Recover the missing laptop from the fish warehouse, find Corporal Benny Marsh alive, and bring him home to HQ.
+**Players' goal:** Recover the grey case from the fish warehouse on the piers, rescue the courier, and bring both back to HQ.
 
 ## Objectives
 
-- **O1** (intel): Search the abandoned van on the coast road for clues
-- **O2** (meet, after O1): Meet Kostas at the edge of the docks and learn where the laptop is
-- **O3** (intel, after O2): Recover the grey case from the pickup by the fish warehouse
-- **O4** (rescue, after O3): Rescue Benny from the waterfront shed and extract him to HQ
+- **O1** (intel): Search the abandoned NATO van in the ditch for clues
+- **O2** (meet, after O1): Meet Kostas at the edge of the docks
+- **O3** (intel, after O2): Recover the grey case from the fish warehouse
+- **O4** (extract, after O3): Rescue Benny and extract him to HQ
 
 ## People
 
-- Kostas Vrettos (informant): edge of the docks, near the fish warehouse
-- Benny Marsh (hostage): held in a small shed along the waterfront, 150-300 m from the warehouse
+- Kostas Vlachos (informant): edge of the docks, near his boat
+- Benny Marsh (hostage): a small shed along the waterfront, 150-300 m from the warehouse
 
 ## What HQ knows at the start
 
-- NATO courier van found abandoned in the ditch off the Kalithea coast road, driver Corporal Benny Marsh missing.
-- Kalithea is a working fishing harbour; the fish warehouse sits down on the real piers.
-- A local fisherman, Kostas Vrettos, works the docks and may know more.
-- Stray report of 'something nasty by a parked car' on the coast road between the van and town - unconfirmed, keep your eyes open off the tarmac.
-- ChDKZ-affiliated smugglers suspected in the area; strength and positions unknown.
+- The grey case must not fall into the wrong hands; it was last seen with the courier Benny Marsh.
+- Benny's van is abandoned in the ditch off the coast road, roughly 1 km before the Kalithea town limits.
+- A local fisherman named Kostas Vlachos saw the van and can be found at the edge of the Kalithea docks.
+- Kalithea harbour is a working fishing port with real piers; the fish warehouse is a known smuggling front.
+- Unconfirmed reports of a booby-trapped vehicle or device on the coast road between the van and the town - watch for something parked where it shouldn't be.
 
 ## Events and twists
 
 | id | kind | when | what | telegraph | HQ learns |
 |---|---|---|---|---|---|
-| E1 | pressure | 4 min after the start | Place a civilian car broken down on the road ahead of the players, bonnet up, driver out kicking a tyre and waving them down. Completely harmless - no enemy, no trap. If they stop and help, he mutters 'white van went past fast this morning, toward the harbour' and nothing else. | - | - |
-| E2 | atmosphere | when O1 is done | Just past the van, a farmer flags the players down: his donkey cart threw a wheel. A minute of Zeus theatre, no roll needed. If helped he mentions 'men in a white van, shouting, heading for the harbour' - pure flavour and a fallback nudge toward Kalithea. | - | Overlord: local farmer reports men in a white van heading for the harbour this morning. |
-| E3 | twist | players within 600 m of Kalithea coast road | A suspicious parked car on the coast road between the van and town, a large IED set beside it. Findable, shootable, or simply driven/walked around. Do NOT detonate unless a player walks right up to it after the warning. Separately, a burning car sits in the ditch with a fish-warehouse receipt inside - a second clue if they search it. | When players are 600 m out, a local waves them down: 'Don't go past that parked car, there's something wrong with it.' HQ also passes an intercepted squawk: 'the surprise on the coast road is set.' | Intercepted radio: something nasty set by a parked car on the coast road into Kalithea; a local confirms. |
-| E4 | atmosphere | when O2 is done | Kostas puppet-walks the players toward the fish warehouse and stops 100 m short: 'This is as brave as I get.' At the piers: two passive guards at the loading door (hold fire until alarmed), a pickup with the grey case behind the seat, a couple of fishermen working nets, a dog, a boat engine idling. Kostas begs them not to shoot his boat. | Kostas: 'Two guards, both lazy. One eats all day. Please don't shoot my boat.' | - |
-| E5 | twist | when O3 is done | The grey case also holds Benny's ID tag and a scrawled note: 'driver in the shed, move him tonight'. Reveal a shed 150-300 m along the waterfront with Benny inside (hostage_situation, 1-2 guards, hold fire until alarmed). Mark the shed now. HQ updates the brief: rescue Benny. | Benny's ID tag in the case and the note in the same hand as the warehouse ledger. | Overlord: change of plan - we are not leaving Corporal Marsh behind. New objective: rescue Benny from the waterfront shed. |
-| E6 | pressure | after a fight ends | An enemy technical with 3-4 men drives in from OUTSIDE town along the coast road toward the harbour (never spawns on ground already cleared). Comes in slow, stops, dismounts, probes toward the players. | One sourced HQ warning first: 'Intercepted radio: a technical heading your way from the coast road.' | Intercepted radio: enemy technical inbound from the coast road, 3-4 men aboard. |
-| E7 | relief | players within 200 m of waterfront shed | An old fishing pickup with keys in the ignition, parked out of sight 100-200 m from the shed - placed before the players arrive. Benny or Kostas points it out: 'Kostas's cousin's truck. Don't tell Kostas.' | - | - |
-| E8 | endgame | when O4 is done | On the drive home, a small enemy patrol or a passing convoy at a junction ahead on the route back - visible in time to stop, turn or ambush them. Avoidable if spotted. On the way, a teenager on a scooter tries to sell them 'genuine NATO laptop chargers'. HQ: one steer ('junction ahead, eyes up'), one 'well done', and a closing joke about the beer Benny owes. | HQ calls the junction ahead; players can see dust and vehicles before contact. | Overlord: possible enemy movement at the junction on your route home - eyes up. Good work, bring him in. |
+| E1 | atmosphere | 2 min after the start | Spawn a civilian car broken down on the coast road about 400 m ahead of the players, driver outside kicking a tyre and waving. Harmless, no dialogue needed unless approached - if approached, he says he's late for his wife's birthday and drives off once the players move on. | - | - |
+| E2 | information | 5 min after the start | Place a farmer with a donkey cart missing a wheel on the roadside 300-500 m before the van. If the players stop and help (or just stop), he offers a tip: 'Men in a white van, two days ago, parked off the road up ahead. Didn't look like fishermen.' If the players drive past without stopping, he shouts something about the white van as they pass. | - | Overlord: 'Local says there's a white van in the ditch ahead - that's your courier's ride.' |
+| E3 | information | when O1 is done | When the notebook is read inside the van, place a burning civilian car by the roadside 800 m further toward Kalithea (marker: question once HQ hears of smoke). Inside the wreck, a receipt from the fish warehouse with Kostas's name scribbled on the back. No enemies, nobody around. | HQ: 'Phantom, a local just called in smoke on the coast road ahead - might be worth a look.' | Overlord: 'Smoke reported on the coast road, one vehicle. Nothing hostile confirmed.' |
+| E4 | diversion | players within 400 m of Kalithea | Place a parked civilian car on the coast road about 500 m before the harbour entrance, with a large IED in the boot visible through the back window (place_composition: wreck car + explosives). If the players approach within 50 m, HQ warns of the suspicious car; the IED can be shot, blown, or driven around. A local standing nearby points at the car and walks away quickly if approached. | HQ: 'Overlord: intercepted chatter - something nasty parked on the approach to the harbour. Eyes open.' | Overlord: 'Radio intercept confirms a device on the coast road. Find it or go around.' |
+| E5 | relief | when O3 is done | Place an old fishing pickup with keys in the ignition, parked out of sight 150 m from the shed where Benny is held (before the player gets there). Kostas or Benny points it out: 'Kostas's cousin's truck. Don't tell Kostas.' It's a working vehicle, no fuel issues, no catch. | - | - |
+| E6 | twist | when O3 is done | The grey case contains Benny's ID tag - he's alive in a shed 200 m along the waterfront (hostage_situation, 2 guards). HQ updates the briefing: 'Change of plan, we are not leaving Corporal Marsh behind.' Mark the shed only now. This event replaces O3's completion with the rescue as the new priority. | HQ: 'Overlord: we have a problem - the case has Marsh's tag in it. He's alive. Change of plan.' | Overlord: 'Corporal Marsh is confirmed alive and held nearby. New task: rescue him.' |
+| E7 | pressure | after a fight ends | After the first shots at the harbour, spawn a technical with 3-4 armed men driving in from the north edge of town (outside, never on cleared ground). It parks at a junction and dismounts, moving toward the harbour. One sourced HQ warning first. | HQ: 'Intercepted radio - a technical heading your way from the north. You've got company.' | Overlord: 'Radio intercept confirms a technical with armed men inbound from the north. Expect contact.' |
+| E8 | endgame | 30 min after the start | On the way back to HQ, place a small enemy patrol or a passing convoy at a junction ahead of the players, 600 m from HQ. Avoidable if spotted - they're not looking for the players specifically, just moving through. HQ talks more here: one steer ('Take the side road, avoid the junction'), one 'well done', and a closing joke about the beer Benny owes. | HQ: 'Overlord: movement at the junction ahead - might be nothing, might be a patrol. Your call.' | Overlord: 'Patrol or convoy at the junction, not confirmed hostile. Recommend alternate route.' |
+| D1 | diversion | only when Zeus decides | A local on the roadside waves the players down: his car broke down and his kid is sick. Help costs two minutes. | - | - |
 
 ## Notes
 
-Shape: drive out with roadside diversions (E1, E2) and a telegraphed IED/parked car (E3); harbour scene with Kostas (E4); twist to Benny in the shed (E5); technical pressure from outside town (E6); pickup relief (E7); extraction with a junction to spot on the way home (E8). Watch: keep guards passive until alarmed, only bring the technical in from outside, and don't reveal the shed until the case is opened.
+The operation is a long drive with colour on the way (farmer, burning car, IED), a quiet harbour scene with passive guards, then a twist that turns a smash-and-grab into a rescue. Watch the timing: the IED should land before the harbour, the technical after first shots, the endgame patrol on the way home. Keep HQ light and short; the beer joke lands the ending.
