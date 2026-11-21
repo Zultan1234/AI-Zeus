@@ -33,7 +33,14 @@ AIZ24_fnc_attach = {
     };
     // the spot in the carrier's model space (x right, y forward)
     private _xy = switch (_where) do {
-        case "bed": { [0, ((((_vMin select 1) * 0.55) + (_oLen / 2)) max ((_vMin select 1) + (_oLen / 2) + 0.3))] };
+        case "bed": {
+            // V026: the real bed (rays along the carrier), the object's footprint centred on it
+            private _bed = if (isNil "AIZ26_fnc_bedY") then { [] } else { [_v, _oLen] call AIZ26_fnc_bedY };
+            private _oc = (((_oMin select 1) + (_oMax select 1)) / 2);
+            if (_bed isEqualTo []) then { [0, ((((_vMin select 1) * 0.55) + (_oLen / 2)) max ((_vMin select 1) + (_oLen / 2) + 0.3))] } else {
+                [-(((_oMin select 0) + (_oMax select 0)) / 2), (_bed select 0) - _oc]
+            };
+        };
         case "back": { [0, (_vMin select 1) - (_oLen / 2) - 0.1] };
         case "front": { [0, (_vMax select 1) + (_oLen / 2) + 0.1] };
         case "side": { [(_vMax select 0) + (_oWid / 2) + 0.05, 0] };
@@ -66,6 +73,11 @@ AIZ24_fnc_attach = {
     if (_where == "offset") then { _off = _add };
     [_o, _v, _off, _rot, _orient] call AIZ24_fnc_place;
     if (_where == "inside") then { _o hideObjectGlobal true };
+    private _seat = createHashMap;
+    if (_where in ["bed", "roof"] && {!isNil "AIZ26_fnc_seat"}) then {
+        _seat = [[_o, if (_o isKindOf "AllVehicles") then {"V"} else {"T"}] call AIZ5_fnc_key] call AIZ26_fnc_seat;
+        _off = (_o getVariable ["AIZ24_att", [_off]]) select 0;
+    };
     private _okey = [_o, if (_o isKindOf "AllVehicles") then {"V"} else {"T"}] call AIZ5_fnc_key;
     private _vkey = [_v, if (_v isKindOf "AllVehicles") then {"V"} else {"T"}] call AIZ5_fnc_key;
     ["attached", createHashMapFromArray [["object", [_o] call AIZ5_fnc_dispName], ["vehicle", [_v] call AIZ5_fnc_dispName],
@@ -73,7 +85,7 @@ AIZ24_fnc_attach = {
     createHashMapFromArray [["ok", true], ["object", [_o] call AIZ5_fnc_dispName], ["vehicle", [_v] call AIZ5_fnc_dispName],
         ["okey", _okey], ["vkey", _vkey], ["where", _where], ["offset", _off apply { (round (_x * 100)) / 100 }], ["rotate", _rot],
         ["r", (round ((((_oMax vectorDiff _oMin) select 0) max ((_oMax vectorDiff _oMin) select 1) max ((_oMax vectorDiff _oMin) select 2)) * 50)) / 100],
-        ["verified", (attachedTo _o) == _v], ["surface", _surf]]
+        ["verified", (attachedTo _o) == _v], ["surface", _surf], ["gap", _seat getOrDefault ["gap", -1]], ["seated", _seat getOrDefault ["fixed", false]]]
 };
 // [object, carrier, offset, rotate, orient]: attach and orient, remembering the numbers for nudges
 AIZ24_fnc_place = {
@@ -84,6 +96,8 @@ AIZ24_fnc_place = {
     if (_orient == "sideways") then { _d = [0, 0, 1] };
     [_o, [_d, _up]] remoteExec ["setVectorDirAndUp", _o];
     [_o, _v] remoteExec ["disableCollisionWith", _o];
+    [_v, _o] remoteExec ["disableCollisionWith", _v];
+    _o allowDamage false;                                  // V026: a carried gun/crate never blows up its carrier
     _o setVariable ["AIZ11_on", _v, true];
     _o setVariable ["AIZ24_att", [_off, _rot, _orient], true];
     _o setVariable ["AIZ23_att", ["placed", _orient], true];

@@ -23,3 +23,5 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus24_init.sqf";
 // V025: CQB buildings, bombers, map janitor, kits, vehicle roles; loaded last
 [] execVM "aizeus25_init.sqf";
+// V026: map arrows turned, real truck bed + seat check, spawn guard, human AI aim, paint, ambience, talk to meet; loaded last
+[] execVM "aizeus26_init.sqf";

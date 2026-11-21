@@ -138,8 +138,8 @@ class TestWiring19(unittest.TestCase):
         self.assertEqual(z.VERSION, "V020")
         import json
         cfg = json.loads((ROOT / "config.json").read_text())
-        self.assertIn("ALTIS_V025", cfg["mission_dir"])
-        self.assertEqual(cfg["operations"]["db"], "ops_v025.db")
+        self.assertIn("ALTIS_V026", cfg["mission_dir"])
+        self.assertEqual(cfg["operations"]["db"], "ops_v026.db")
 
 
 if __name__ == "__main__":

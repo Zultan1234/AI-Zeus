@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V025.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V026.Altis",
   "autonomous": false,
   "ambient_hints": false,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: a fun, laid-back gamer friend running the game for his mates. Playful, warm, quick with a joke, hyped when they do something cool. You tease the way friends do - never mean, never cold. You're on the players' side: you want them to have a great time.",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v025.db",
+  "db_path": "zeus_v026.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v025.db",
+  "world_db": "world_v026.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v025.bat",
+  "start_bat": "start_v026.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -340,7 +340,7 @@
     "walk_max_m": 150,
     "max_area_km": 3.5,
     "files_dir": "operations",
-    "db": "ops_v025.db",
+    "db": "ops_v026.db",
     "campaign_id": "default",
     "admins": []
   },
@@ -374,5 +374,15 @@
     "bombers": "story",
     "anyone_can_approve": true,
     "max_markers": 8
+  },
+  "v026": {
+    "_help": "V026: ai_accuracy/ai_shake/ai_spot = every AI's aimingAccuracy/aimingShake/spotDistance (lower = misses more; 0.18 is a decent human-like level, 0.3 is sharp). min_leg_m = a journey this long gets a diversion half way (whatever road they take); two_per_leg_m = from this long, two. ambience = distant fights / explosions / flybys during an operation; ambience_every_s = about how often.",
+    "ai_accuracy": 0.18,
+    "ai_shake": 0.22,
+    "ai_spot": 0.65,
+    "min_leg_m": 1100,
+    "two_per_leg_m": 2800,
+    "ambience": true,
+    "ambience_every_s": 150
   }
 }

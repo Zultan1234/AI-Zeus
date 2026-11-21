@@ -1,22 +1,20 @@
-# AI Zeus V025
+# AI Zeus V026
 
-*Built and played 20 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built 21 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- Diversions owned by code, placed on the road ahead while players travel.
-- Every operation has a building to clear room by room.
-- A map janitor; anyone can say "go"; give_kit; /note for feedback.
+- Honest tasks: "meet" needs a real talk, arrivals must be travelled.
+- A diversion on every journey of 1.1 km or more; AI aim 0.18.
+- The truck bed found by rays; vehicles painted to the asked colour; distant firefights and flybys.
 
 ## What the playtest found
 
-- Played 20 Nov, 22 min, two players, 34 kills.
-- Tasks completed falsely (after a teleport, a respawn, intel taken 2 km away).
-- The AI was too accurate; a gun on a truck floated.
+- Not played on its own; it became the base of the dashboard and voice work.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v025.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v026.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 
 

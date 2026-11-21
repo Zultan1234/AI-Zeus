@@ -480,7 +480,7 @@ class TestWiring13(unittest.TestCase):
         z.DIRECTOR_SYS.format(persona="x")                      # braces escaped
         cfg = json.loads((ROOT / "config.json").read_text())
         self.assertEqual(cfg["placement"]["hq_exclusion_m"], 600)
-        self.assertEqual(cfg["start_bat"], "start_v025.bat")
+        self.assertEqual(cfg["start_bat"], "start_v026.bat")
         for k in ("quick", "life"):
             self.assertIn(k, cfg)
         self.assertTrue(cfg["features"]["promise_guard"])
