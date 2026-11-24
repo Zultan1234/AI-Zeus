@@ -1,0 +1,8 @@
+{
+  "_help": "Voice Agent V001. key_files: where to READ the DeepSeek key at run time (the AI Zeus start .bat) - it is never copied here. tone_model: the model the tone agent uses. autoplay: play each finished line. asr_chunk_s: longer recordings are split into parts of about this length (DeepSeek takes at most 120 s per request).",
+  "key_files": ["../../Agents/Agent_V026/start_v026.bat", "../../Agents/Agent_V025/start_v025.bat", "../../Agents/Agent_V024/start_v024.bat"],
+  "tone_model": "deepseek-flash",
+  "autoplay": true,
+  "asr_chunk_s": 110,
+  "timeout_s": 90
+}
