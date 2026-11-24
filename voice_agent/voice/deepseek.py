@@ -132,6 +132,32 @@ class DeepSeek:
         raise RuntimeError(f"tone agent failed: {last}")
 
 
+def chat_text(client: "DeepSeek", model: str, messages: list, max_tokens: int = 60, temperature: float = 0.8) -> tuple[str, dict]:
+    """A short plain-text reply (no JSON, no thinking: the fewest tokens). -> text, {"seconds", "in", "out"}"""
+    body = {"model": model, "max_tokens": max_tokens, "temperature": temperature, "thinking": {"type": "disabled"},
+            "messages": messages}
+    req = urllib.request.Request(CHAT_URL, data=json.dumps(body).encode(), method="POST", headers={
+        "Authorization": f"Bearer {client._key}", "Content-Type": "application/json"})
+    t0 = time.perf_counter()
+    last = ""
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=client.timeout) as r:
+                out = json.loads(r.read())
+            u = out.get("usage") or {}
+            return (str(out["choices"][0]["message"]["content"] or "").strip(),
+                    {"seconds": time.perf_counter() - t0, "in": u.get("prompt_tokens", 0), "out": u.get("completion_tokens", 0),
+                     "cached": u.get("prompt_cache_hit_tokens", 0)})
+        except urllib.error.HTTPError as e:
+            last = client._err(e)
+            if e.code not in (429, 500, 502, 503, 504):
+                break
+        except Exception as e:                             # noqa: BLE001
+            last = client._err(e)
+        time.sleep(1.2 * (attempt + 1))
+    raise RuntimeError(f"chat failed: {last}")
+
+
 def billed_chars(text: str) -> int:
     return sum(2 if "一" <= ch <= "鿿" else 1 for ch in text)
 

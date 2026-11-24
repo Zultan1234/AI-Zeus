@@ -1,14 +1,14 @@
-# AI Zeus Voice Agent V001
+# AI Zeus Voice Agent V002
 
 *Built 24 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- A voice test bench: DeepSeek speech-to-text and text-to-speech, a tone agent and audio effects (pitch, rasp, a radio channel).
+- Talk to an NPC with a microphone: NPCs on ElevenLabs (one voice each), HQ on DeepSeek TTS with a radio filter; lines cached and kept short.
 
 ## What the playtest found
 
-- Offline tests only (14 tests).
+- Tested locally with a microphone.
 
 ## In this snapshot
 

@@ -1,8 +1,13 @@
 {
-  "_help": "Voice Agent V001. key_files: where to READ the DeepSeek key at run time (the AI Zeus start .bat) - it is never copied here. tone_model: the model the tone agent uses. autoplay: play each finished line. asr_chunk_s: longer recordings are split into parts of about this length (DeepSeek takes at most 120 s per request).",
-  "key_files": ["../../Agents/Agent_V026/start_v026.bat", "../../Agents/Agent_V025/start_v025.bat", "../../Agents/Agent_V024/start_v024.bat"],
-  "tone_model": "deepseek-flash",
-  "autoplay": true,
-  "asr_chunk_s": 110,
-  "timeout_s": 90
+  "_help": "Voice Agent V002. NPC dialogue -> ElevenLabs (eleven_model; Flash v2.5 = half a credit per character), command voice (Zeus/HQ) -> DeepSeek TTS + radio. max_words_* = the longest spoken line. memory_turns = how many exchanges the NPC remembers (fewer = fewer tokens). max_tokens = the NPC brain's output limit. Keys: DeepSeek from the AI Zeus start .bat, ElevenLabs from ../KEY.txt - read at run time, never copied.",
+  "deepseek_key_files": ["../../Agents/Agent_V026/start_v026.bat", "../../Agents/Agent_V025/start_v025.bat"],
+  "eleven_key_files": ["../KEY.txt"],
+  "eleven_model": "eleven_flash_v2_5",
+  "brain_model": "deepseek-flash",
+  "command_voice": "tide",
+  "max_words_npc": 12,
+  "max_words_command": 15,
+  "memory_turns": 3,
+  "max_tokens": 50,
+  "timeout_s": 60
 }
