@@ -16,9 +16,9 @@ from zeus26 import app26, objectives26, travel26  # noqa: E402
 
 MISSION = ROOT.parent / "mission"
 if not MISSION.exists():
-    MISSION = ROOT.parent.parent / "mpmissions" / "AI_ZEUS_TEST_ALTIS_V026.Altis"
+    MISSION = ROOT.parent.parent / "mpmissions" / "AI_ZEUS_TEST_ALTIS_V027.Altis"
 if not MISSION.exists():
-    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V026.Altis"
+    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V027.Altis"
 
 
 class TestNames(unittest.TestCase):

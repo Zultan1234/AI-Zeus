@@ -27,7 +27,7 @@ from voice import npc as npcmod  # noqa: E402
 from voice.deepseek import DeepSeek, asr_cost  # noqa: E402
 from voice.deepseek import load_key as ds_key  # noqa: E402
 
-VERSION = "V002"
+VERSION = "V003 (NPC demo from V002)"
 
 
 def ask(p: str) -> str:

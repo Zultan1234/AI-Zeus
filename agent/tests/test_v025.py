@@ -17,9 +17,9 @@ from zeus25 import ops25, travel25  # noqa: E402
 
 MISSION = ROOT.parent / "mission"
 if not MISSION.exists():
-    MISSION = ROOT.parent.parent / "mpmissions" / "AI_ZEUS_TEST_ALTIS_V026.Altis"
+    MISSION = ROOT.parent.parent / "mpmissions" / "AI_ZEUS_TEST_ALTIS_V027.Altis"
 if not MISSION.exists():
-    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V026.Altis"
+    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V027.Altis"
 
 
 def v024_like_plan():

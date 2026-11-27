@@ -1,13 +1,20 @@
 {
-  "_help": "Voice Agent V002. NPC dialogue -> ElevenLabs (eleven_model; Flash v2.5 = half a credit per character), command voice (Zeus/HQ) -> DeepSeek TTS + radio. max_words_* = the longest spoken line. memory_turns = how many exchanges the NPC remembers (fewer = fewer tokens). max_tokens = the NPC brain's output limit. Keys: DeepSeek from the AI Zeus start .bat, ElevenLabs from ../KEY.txt - read at run time, never copied.",
-  "deepseek_key_files": ["../../Agents/Agent_V026/start_v026.bat", "../../Agents/Agent_V025/start_v025.bat"],
-  "eleven_key_files": ["../KEY.txt"],
+  "_help": "Voice Agent V003 = the TeamSpeak voice of AI Zeus V027_SPUI. agent_url = the agent's dashboard (voice link). NPC lines -> ElevenLabs (one voice per NPC, kept in npc_voices.json), HQ -> DeepSeek TTS + radio. Zeus is never spoken. Players are only transcribed while their TeamSpeak mic transmits. Keys are read at run time, never copied.",
+  "deepseek_key_files": [
+    "../../Agents/Agent_V027_SPUI/start_v027.bat",
+    "../../Agents/Agent_V026/start_v026.bat"
+  ],
+  "eleven_key_files": [
+    "../KEY.txt"
+  ],
   "eleven_model": "eleven_flash_v2_5",
   "brain_model": "deepseek-flash",
   "command_voice": "tide",
-  "max_words_npc": 12,
-  "max_words_command": 15,
+  "max_words_npc": 14,
+  "max_words_command": 14,
   "memory_turns": 3,
   "max_tokens": 50,
-  "timeout_s": 60
+  "timeout_s": 60,
+  "agent_url": "http://127.0.0.1:8765",
+  "local_player": ""
 }
