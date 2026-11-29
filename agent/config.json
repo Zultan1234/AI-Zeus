@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V027.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V028.Altis",
   "autonomous": false,
   "ambient_hints": false,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: a fun, laid-back gamer friend running the game for his mates. Playful, warm, quick with a joke, hyped when they do something cool. You tease the way friends do - never mean, never cold. You're on the players' side: you want them to have a great time.",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v027.db",
+  "db_path": "zeus_v028.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v027.db",
+  "world_db": "world_v028.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v027.bat",
+  "start_bat": "start_v028.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -340,7 +340,7 @@
     "walk_max_m": 150,
     "max_area_km": 3.5,
     "files_dir": "operations",
-    "db": "ops_v027.db",
+    "db": "ops_v028.db",
     "campaign_id": "default",
     "admins": []
   },
@@ -381,7 +381,7 @@
     "ai_shake": 0.22,
     "ai_spot": 0.65,
     "min_leg_m": 1100,
-    "two_per_leg_m": 2800,
+    "two_per_leg_m": 6000,
     "ambience": true,
     "ambience_every_s": 150
   },
@@ -394,5 +394,15 @@
     "chatter_words": 45,
     "chatter_s": 150,
     "ts_names": {}
+  },
+  "v028": {
+    "_help": "V028: layout = operations are laid out by code on measured sites (false = the old designer). min_site_gap_m = every story site at least this far from the others (each in its own town when possible). max_town_km = towns this far from HQ can be used. min_players_budget = plan the enemy numbers for at least this many players. general_name = who gives the briefing. undercover = civilian car / civilian clothes with no weapon showing are not shot at until they give themselves away. npc_voice_m = an NPC's voice is heard (TeamSpeak whisper) only by players this close.",
+    "layout": true,
+    "min_site_gap_m": 800,
+    "max_town_km": 7,
+    "min_players_budget": 1,
+    "general_name": "General Harlan",
+    "undercover": true,
+    "npc_voice_m": 10
   }
 }

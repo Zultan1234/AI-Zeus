@@ -27,3 +27,5 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus26_init.sqf";
 // V027: dashboard map helpers (terrain heights, roads); loaded last
 [] execVM "aizeus27_init.sqf";
+// V028: the general's briefing page, time of day, stealth, undercover, NPC hearers; loaded last
+[] execVM "aizeus28_init.sqf";

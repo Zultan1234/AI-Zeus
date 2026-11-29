@@ -3,6 +3,8 @@
     plugin -> us  127.0.0.1:40571   per-client voice frames (48 kHz mono) only while that client transmits,
                                     talk start/stop, hello/heartbeat
     us -> plugin  127.0.0.1:40572   48 kHz mono pcm16 to say in TeamSpeak ("AZV1" 10 ...), or "AZV1" 11 = stop now
+                                    V004: "AZV1" 12 + nicknames = whisper the next line only to them (answer: type 5,
+                                    a = how many were found); "AZV1" 13 = back to the channel
 
 Utterances: a client's frames are collected while he talks; the utterance ends when TeamSpeak says he stopped (or after
 0.8 s without frames). Nothing is recorded or sent anywhere while nobody transmits."""
@@ -95,6 +97,8 @@ class TSBridge:
         self.frames = 0
         self._stop = threading.Event()
         self.speaking_until = 0.0
+        self._ack = threading.Event()
+        self._ack_n = 0
         threading.Thread(target=self._rx, daemon=True, name="ts-rx").start()
 
     def _rx(self):
@@ -116,6 +120,9 @@ class TSBridge:
                         self.utt.frame(cid, nick, pcm)
                     elif t == 2:
                         self.utt.talk(cid, nick, bool(a))
+                    elif t == 5:
+                        self._ack_n = int(a)
+                        self._ack.set()
                     elif t in (3, 4):
                         was = self.connected
                         self.connected, self.me = bool(a), nick
@@ -140,6 +147,22 @@ class TSBridge:
             if i // step % 25 == 24:
                 time.sleep(0.25)                        # 2x real time: the plugin never has to drop anything
         self.speaking_until = max(time.time(), self.speaking_until) + len(pcm) / RATE
+
+    def wait_idle(self, max_s: float = 30.0):
+        """Until the line before has played (so a whisper list never covers someone else's line)."""
+        end = time.time() + max_s
+        while time.time() < min(end, self.speaking_until + 0.35):
+            time.sleep(0.05)
+
+    def whisper(self, nicks: list, timeout: float = 0.8) -> int:
+        """The next line goes only to these TeamSpeak nicknames. -> how many of them the plugin found."""
+        self._ack.clear()
+        body = "\n".join(str(n) for n in nicks if n).encode("utf-8")[:1800]
+        self.tx.sendto(b"AZV1" + bytes([12, 0]) + b"\0" * 4 + body, ("127.0.0.1", PORT_OUT))
+        return self._ack_n if self._ack.wait(timeout) else -1
+
+    def to_channel(self):
+        self.tx.sendto(b"AZV1" + bytes([13, 0]) + b"\0" * 4, ("127.0.0.1", PORT_OUT))
 
     def stop_talking(self):
         self.tx.sendto(b"AZV1" + bytes([11, 0]) + b"\0" * 4, ("127.0.0.1", PORT_OUT))

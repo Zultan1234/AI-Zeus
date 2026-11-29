@@ -9,6 +9,9 @@
  *       hello / heartbeat (every 2 s):            "AZV1" type=3/4 connected myClientID 0 nick[32]
  * IN   (Voice Agent -> players): 48 kHz mono pcm16 on 127.0.0.1:40572 ("AZV1" type=10 samples pcm...) is played into
  *       the bot's microphone stream and transmitted. When there is nothing to say, nothing is sent.
+ *       V004: "AZV1" type=12 + nicknames (one per line) = whisper the next line ONLY to those clients (an NPC heard within
+ *       10 m); answered with "AZV1" type=5 a=<clients found> on 40571. "AZV1" type=13 = talk to the channel again. The
+ *       whisper list is also cleared by itself once the line has played.
  *       Set the bot client to "Continuous Transmission" (Settings > Options > Capture) so injected audio is never gated.
  */
 #if defined(WIN32) || defined(__WIN32__) || defined(_WIN32)
@@ -43,13 +46,15 @@ static HANDLE th = NULL;
 static volatile LONG running = 0;
 static char nicks[65536][32];
 static char* plugin_id = NULL;
+static volatile LONG whisper_on = 0, had_audio = 0;
+static volatile DWORD whisper_t = 0, last_audio = 0;
 
 EXPORT const char* ts3plugin_name() { return "AI Zeus Voice Bridge"; }
-EXPORT const char* ts3plugin_version() { return "1.0 (V003)"; }
+EXPORT const char* ts3plugin_version() { return "1.1 (V004)"; }
 EXPORT int ts3plugin_apiVersion() { return API_VERSION; }
 EXPORT const char* ts3plugin_author() { return "AI Zeus"; }
 EXPORT const char* ts3plugin_description() {
-    return "Bridges this client's audio to AI Zeus Voice Agent V003 (localhost UDP 40571/40572). Install only in the bot's client.";
+    return "Bridges this client's audio to AI Zeus Voice Agent V004 (localhost UDP 40571/40572). Install only in the bot's client.";
 }
 EXPORT void ts3plugin_setFunctionPointers(const struct TS3Functions funcs) { ts3 = funcs; }
 EXPORT int ts3plugin_requestAutoload() { return 1; }
@@ -100,6 +105,55 @@ static void status_pkt(unsigned char type) {
     send_pkt(b, sizeof(b));
 }
 
+static void whisper_clear(void) {
+    uint64 sch = ts3.getCurrentServerConnectionHandlerID();
+    if (sch) ts3.requestClientSetWhisperList(sch, 0, NULL, NULL, NULL);
+    whisper_on = 0;
+}
+
+/* nicknames separated by new lines -> whisper list of the matching clients; answers how many were found */
+static void whisper_to(const char* list, int len) {
+    uint64 sch = ts3.getCurrentServerConnectionHandlerID();
+    anyID* ids = NULL;
+    anyID want[33];
+    int n = 0;
+    char b[42];
+    char names[2048];
+    if (len > (int)sizeof(names) - 1) len = sizeof(names) - 1;
+    memcpy(names, list, len);
+    names[len] = 0;
+    if (sch && ts3.getClientList(sch, &ids) == ERROR_ok && ids) {
+        anyID me = 0;
+        ts3.getClientID(sch, &me);
+        for (int i = 0; ids[i] && n < 32; i++) {
+            char* nick = NULL;
+            if (ids[i] == me) continue;
+            if (ts3.getClientVariableAsString(sch, ids[i], CLIENT_NICKNAME, &nick) != ERROR_ok || !nick) continue;
+            char* line = names;
+            while (line && *line) {
+                char* nl = strchr(line, '\n');
+                size_t ln = nl ? (size_t)(nl - line) : strlen(line);
+                if (ln > 0 && strlen(nick) == ln && _strnicmp(nick, line, ln) == 0) {
+                    want[n++] = ids[i];
+                    break;
+                }
+                line = nl ? nl + 1 : NULL;
+            }
+            ts3.freeMemory(nick);
+        }
+        ts3.freeMemory(ids);
+    }
+    want[n] = 0;
+    if (n > 0) {
+        ts3.requestClientSetWhisperList(sch, 0, NULL, want, NULL);
+        whisper_on = 1;
+        had_audio = 0;
+        whisper_t = GetTickCount();
+    }
+    header(b, 5, (unsigned char)n, 0, (unsigned short)n, "");
+    send_pkt(b, sizeof(b));
+}
+
 static DWORD WINAPI rx_loop(LPVOID arg) {
     static char buf[65536];
     DWORD last = GetTickCount();
@@ -127,8 +181,20 @@ static DWORD WINAPI rx_loop(LPVOID arg) {
                     EnterCriticalSection(&cs);
                     r_tail = r_head;
                     LeaveCriticalSection(&cs);
+                } else if (buf[4] == 12) {               /* whisper the next line to these nicknames */
+                    whisper_to(buf + 10, n - 10);
+                } else if (buf[4] == 13) {               /* back to the channel */
+                    whisper_clear();
                 }
             }
+        }
+        if (whisper_on) {                            /* the line has played (or never came): talk to the channel again */
+            int empty;
+            EnterCriticalSection(&cs);
+            empty = (r_head == r_tail);
+            LeaveCriticalSection(&cs);
+            if (empty && ((had_audio && GetTickCount() - last_audio > 600) || (!had_audio && GetTickCount() - whisper_t > 8000)))
+                whisper_clear();
         }
         if (GetTickCount() - last > 2000) {
             status_pkt(4);
@@ -243,6 +309,8 @@ EXPORT void ts3plugin_onEditCapturedVoiceDataEvent(uint64 sch, short* samples, i
         for (int c = 0; c < channels; c++) samples[i * channels + c] = v;
     }
     LeaveCriticalSection(&cs);
+    had_audio = 1;
+    last_audio = GetTickCount();
     *edited |= 1 | 2;                                    /* changed, and send it */
 }
 

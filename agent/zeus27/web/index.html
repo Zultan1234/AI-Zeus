@@ -371,12 +371,13 @@ function renderLeft(){
   $("#opcard").innerHTML = op ? `<h3>Operation <span class="n">${esc(op.id)}</span></h3>
     <div class="opname">${esc(op.name)}</div>
     <div><span class="badge b-op">${esc(op.state)}</span> ${op.area ? `<span class="sub">· ${esc(op.area)}</span>` : ""}${op.enemy ? `<span class="sub"> · enemy: ${esc(op.enemy)}</span>` : ""}</div>
+    ${S.v028 && S.v028.approach ? `<div class="sub">Approach: ${esc(S.v028.approach.approach)} · time: ${esc(S.v028.approach.time)}${(S.v028.leads||[]).length ? " · leads: " + (S.v028.leads||[]).map(l=>esc(l.town)).join(" / ") : ""}</div>` : ""}
     ${op.briefing || op.premise ? `<div class="brief">${esc(op.briefing || op.premise)}</div>` : ""}`
     : `<h3>Operation</h3><div class="empty">No operation yet. Plan one in game or from the chat.</div>`;
   const objs = S.objectives || [];
   $("#tcount").textContent = objs.length ? `${objs.filter(o=>o.status==="done").length}/${objs.length}` : "";
   $("#tasks").innerHTML = objs.length ? objs.map(o => `<li class="${esc(o.status)}" data-i="${o.n-1}"><span class="num">${o.status==="done"?"✓":o.n}</span>
-      <div class="t">${esc(o.name)} ${o.optional?'<span class="badge b-pending">optional</span>':""}</div>
+      <div class="t">${o.lead?'<span class="badge b-active">lead</span> ':""}${esc(o.name)}${o.town?` <span class="sub">· ${esc(o.town)}</span>`:""} ${o.optional?'<span class="badge b-pending">optional</span>':""}</div>
       <div class="m"><span class="badge b-${esc(o.status)}">${o.status==="active"?"current":esc(o.status)}</span>${o.needs?` · ${esc(needs(o.needs))}`:""}</div></li>`).join("")
     : `<li class="empty" style="padding:0">Tasks appear once the operation is planned.</li>`;
   document.querySelectorAll("#tasks li[data-i]").forEach(li => li.onclick = () => { const o = objs[+li.dataset.i]; if(o && o.pos && o.pos.length) focus([o.pos], 1.6); });

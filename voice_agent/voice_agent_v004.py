@@ -1,4 +1,8 @@
-"""Voice Agent V003 - the TeamSpeak voice of AI Zeus (works with agent V027_SPUI).
+"""Voice Agent V004 - the TeamSpeak voice of AI Zeus (works with agent V028; V027_SPUI too).
+
+V004: an NPC is heard only by the players within 10 m of him (the agent says who; the bot whispers to exactly them -
+nobody near, nothing is said), every line is spoken whole (the agent sends a short spoken line), and lines never overlap.
+
 
   1  TeamSpeak bot        the bot's TeamSpeak client (with the AI Zeus bridge plugin) hears each player ONLY while his
                           mic is open; the speech is transcribed (DeepSeek) and sent to the agent, which routes it:
@@ -31,7 +35,7 @@ from voice import npc as npcmod  # noqa: E402
 from voice.agentlink import Agent  # noqa: E402
 from voice.deepseek import PRICES  # noqa: E402
 
-VERSION = "V003"
+VERSION = "V004"
 v2.ROOT = ROOT
 
 
@@ -132,7 +136,19 @@ class Bot:
         mood = str(item.get("mood") or ("urgent" if text.endswith("!") else "friendly" if sp.kind == "npc" else "calm"))
         play, pf = self.out_play()
         t0 = time.perf_counter()
+        to = [str(x) for x in (item.get("to") or []) if x]
         with self.speak_lock:
+            if self.mode == "ts":
+                self.bridge.wait_idle()                    # the line before has played: lines never overlap
+                if to:
+                    n = self.bridge.whisper(to)
+                    if n == 0:
+                        print(f"   (not said: nobody of {', '.join(to)} found in TeamSpeak - check v027.ts_names)")
+                        return
+                else:
+                    self.bridge.to_channel()
+            elif to:
+                print(f"   (heard only by {', '.join(to)})")
             try:
                 r = sp.say(text, mood, play=play, player_factory=pf)
             except RuntimeError as e:
@@ -156,7 +172,7 @@ class Bot:
             items = self.agent.next(self.after, 20)
             if not self.agent.ok:
                 if not warned:
-                    print("   waiting for the agent (start AI Zeus V027_SPUI) ...")
+                    print("   waiting for the agent (start AI Zeus V028) ...")
                     warned = True
                 self._stop.wait(3)
                 continue

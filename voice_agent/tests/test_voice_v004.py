@@ -1,4 +1,4 @@
-"""Voice Agent V003 tests - no network, no TeamSpeak: a fake plugin talks UDP to the bridge, and (when the agent folder is
+"""Voice Agent V004 tests - no network, no TeamSpeak: a fake plugin talks UDP to the bridge, and (when the agent folder is
 next to this one) the real V027_SPUI dashboard server runs on the fake game from its own tests."""
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from voice import tsbridge  # noqa: E402
 from voice.agentlink import Agent  # noqa: E402
 
-AGENT = ROOT.parents[1] / "Agents" / "Agent_V027_SPUI"
+AGENT = ROOT.parents[1] / "Agents" / "Agent_V028"
 
 
 def tone(secs, f=220.0, rate=48000):
@@ -60,7 +60,7 @@ class TestPackets(unittest.TestCase):
         self.assertIn("#define PORT_IN 40572", src)
         self.assertIn("buf[4] == 10", src)
         self.assertIn("b + 42", src)
-        self.assertTrue((ROOT / "ts_plugin" / "aizeus_tsbridge.ts3_plugin").exists())
+        self.assertTrue((ROOT / "ts_plugin" / "aizeus_tsbridge_api24_win64.dll").exists())
 
 
 class TestUtterances(unittest.TestCase):
@@ -125,6 +125,81 @@ class TestBridgeUDP(unittest.TestCase):
             out.close()
 
 
+@unittest.skipUnless(free_ports(), "UDP 40571/40572 busy")
+class TestWhisperUDP(unittest.TestCase):
+    def test_whisper_asks_the_plugin_and_reads_the_answer(self):
+        b = tsbridge.TSBridge(lambda *a: None, log=lambda m: None)
+        plug_in = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        plug_in.bind(("127.0.0.1", tsbridge.PORT_OUT))
+        plug_in.settimeout(2)
+        out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        got = {}
+
+        def plugin():
+            pkt = plug_in.recv(65536)
+            got["pkt"] = pkt
+            out.sendto(tsbridge.header(5, 1, 0, 1), ("127.0.0.1", tsbridge.PORT_IN))
+
+        try:
+            th = threading.Thread(target=plugin, daemon=True)
+            th.start()
+            n = b.whisper(["mahdi", "amsid"])
+            th.join(2)
+            self.assertEqual(n, 1)
+            self.assertEqual(got["pkt"][:5], b"AZV1\x0c")
+            self.assertEqual(got["pkt"][10:].decode(), "mahdi\namsid")
+            b.to_channel()
+            self.assertEqual(plug_in.recv(100)[:5], b"AZV1\x0d")
+        finally:
+            b.close()
+            plug_in.close()
+            out.close()
+
+    def test_c_plugin_whispers(self):
+        src = (ROOT / "ts_plugin" / "aizeus_tsbridge.c").read_text()
+        for needle in ("buf[4] == 12", "buf[4] == 13", "requestClientSetWhisperList(sch, 0, NULL, want, NULL)", "whisper_clear()"):
+            self.assertIn(needle, src)
+
+
+class FakeBridge:
+    def __init__(self, found):
+        self.found, self.calls = found, []
+
+    def wait_idle(self):
+        self.calls.append("idle")
+
+    def whisper(self, nicks):
+        self.calls.append(("whisper", list(nicks)))
+        return self.found
+
+    def to_channel(self):
+        self.calls.append("channel")
+
+
+class TestBotWhisper(unittest.TestCase):
+    def _bot(self, found):
+        bot, made = make_bot()
+        bot.mode = "ts"
+        bot.bridge = FakeBridge(found)
+        return bot, made
+
+    def test_npc_line_only_to_the_near_players(self):
+        bot, made = self._bot(1)
+        bot.speak({"kind": "npc", "speaker": "Kostas", "text": "They took him north.", "to": ["mahdi"], "t": time.time()})
+        self.assertEqual(bot.bridge.calls, ["idle", ("whisper", ["mahdi"])])
+        self.assertEqual(made[("npc", "Kostas")].said[0][0], "They took him north.")
+
+    def test_nobody_found_nothing_said(self):
+        bot, made = self._bot(0)
+        bot.speak({"kind": "npc", "speaker": "Kostas", "text": "They took him north.", "to": ["ghost"], "t": time.time()})
+        self.assertNotIn(("npc", "Kostas"), {k for k, v in made.items() if v.said})
+
+    def test_hq_to_the_whole_channel(self):
+        bot, made = self._bot(1)
+        bot.speak({"kind": "command", "speaker": "Overlord", "text": "Copy, push on.", "t": time.time()})
+        self.assertEqual(bot.bridge.calls, ["idle", "channel"])
+
+
 class FakeSpeaker:
     def __init__(self, name, kind):
         self.name, self.kind, self.voice_id = name, kind, "v1"
@@ -146,7 +221,7 @@ class FakeDS:
 
 
 def make_bot(text="Overlord, we are at the van."):
-    import voice_agent_v003 as v3  # noqa: PLC0415
+    import voice_agent_v004 as v3  # noqa: PLC0415
     tmp = Path(tempfile.mkdtemp())
     v3.v2.ROOT = tmp
     v3.ROOT = tmp

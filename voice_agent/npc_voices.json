@@ -22,5 +22,29 @@
   "benny marsh": {
     "voice_id": "SOYHLrjzK2X1ezoPC6cr",
     "voice_name": "Harry - Fierce Warrior"
+  },
+  "general harlan": {
+    "voice_id": "pNInz6obpgDQGcFmaJgB",
+    "voice_name": "Adam - Dominant, Firm"
+  },
+  "michalis lara": {
+    "voice_id": "TX3LPaxmHKxFdv7VOQHJ",
+    "voice_name": "Liam - Energetic, Social Media Creator"
+  },
+  "vangelis roussos": {
+    "voice_id": "hpp4J3VqNfWAUOO0d1Us",
+    "voice_name": "Bella - Professional, Bright, Warm"
+  },
+  "stavros pappas": {
+    "voice_id": "bIHbv24MWmeRgasZH58o",
+    "voice_name": "Will - Relaxed Optimist"
+  },
+  "nicolo mastori": {
+    "voice_id": "cjVigY5qzO86Huf0OWal",
+    "voice_name": "Eric - Smooth, Trustworthy"
+  },
+  "vasilis haikias": {
+    "voice_id": "iP95p4xoKVk53GoZ742B",
+    "voice_name": "Chris - Charming, Down-to-Earth"
   }
 }

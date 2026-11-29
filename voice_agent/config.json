@@ -1,6 +1,9 @@
 {
-  "_help": "Voice Agent V003 = the TeamSpeak voice of AI Zeus V027_SPUI. agent_url = the agent's dashboard (voice link). NPC lines -> ElevenLabs (one voice per NPC, kept in npc_voices.json), HQ -> DeepSeek TTS + radio. Zeus is never spoken. Players are only transcribed while their TeamSpeak mic transmits. Keys are read at run time, never copied.",
+  "_help": "Voice Agent V004 = the TeamSpeak voice of AI Zeus V028/V029. agent_url = the agent's dashboard (voice link). NPC lines -> ElevenLabs (one voice per NPC, kept in npc_voices.json), HQ -> DeepSeek TTS + radio. Zeus is never spoken. Players are only transcribed while their TeamSpeak mic transmits. Keys are read at run time, never copied. NPC lines are whispered only to the players within 10 m of the NPC (the agent says who).",
   "deepseek_key_files": [
+    "../../Agents/Agent_V030/start_v030.bat",
+    "../../Agents/Agent_V029/start_v029.bat",
+    "../../Agents/Agent_V028/start_v028.bat",
     "../../Agents/Agent_V027_SPUI/start_v027.bat",
     "../../Agents/Agent_V026/start_v026.bat"
   ],

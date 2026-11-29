@@ -97,11 +97,13 @@ class State:
         if not cur:
             return []
         out = []
+        sites = (cur.get("plan") or {}).get("sites") or {}
         for i, o in enumerate(ctl.store.objectives(cur["id"])):
             site = o.get("site") or {}
             out.append({"n": i + 1, "id": o["id"], "name": o["name"], "status": o["status"], "kind": o.get("kind"),
                         "optional": bool(o.get("optional")), "prereq": o.get("prereq") or [], "pos": (site.get("pos") or [])[:2],
-                        "needs": (o.get("success") or {}).get("type"), "intent": str(o.get("intent") or "")[:200]})
+                        "needs": (o.get("success") or {}).get("type"), "intent": str(o.get("intent") or "")[:200],
+                        "lead": bool((o.get("info") or {}).get("lead")), "town": (sites.get(o["id"]) or {}).get("town", "")})
         return out
 
     def plan(self):
@@ -230,6 +232,9 @@ def make_handler(ctx, cfg, state: State, feed: Feed):
                 link = ctx.get("voice_link")
                 items = link.next(int(q.get("after") or 0), min(25.0, float(q.get("wait") or 20))) if link else []
                 return self._send(200, items)
+            if u.path == "/api/voice/names":                   # V028: names in play, for the bot's speech-to-text
+                v28 = ctx.get("voice28")
+                return self._send(200, v28.names() if v28 is not None else [])
             return self._send(404, {"error": "not found"})
 
         def do_POST(self):                                 # noqa: N802

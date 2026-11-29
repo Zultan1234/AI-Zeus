@@ -75,7 +75,8 @@ class VoiceLink:
             return
         with self.cv:
             self.seq += 1
-            self.out.append(dict(extra, id=self.seq, t=time.time(), kind=kind, speaker=speaker, text=line, full=str(text)))
+            full = str(extra.pop("full", "") or text)
+            self.out.append(dict(extra, id=self.seq, t=time.time(), kind=kind, speaker=speaker, text=line, full=full))
             self.stats["spoken"] += 1
             self.cv.notify_all()
 

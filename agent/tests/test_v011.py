@@ -26,7 +26,7 @@ z.cprint = lambda *a, **k: None
 SENT11 = []
 MISSION = ROOT.parent / "mission"
 if not MISSION.exists():
-    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V027.Altis"
+    MISSION = ROOT.parent / "AI_ZEUS_TEST_ALTIS_V028.Altis"
 
 FACTS = {"ok": True, "player": "mahdi", "players": [{"name": "mahdi", "dist": 0}, {"name": "Sami", "dist": 3}],
          "vehicles": [{"key": "V20", "name": "HEMTT Transport", "kind": "truck", "dist": 6, "mass": 9000, "repair": False, "mine": False},
