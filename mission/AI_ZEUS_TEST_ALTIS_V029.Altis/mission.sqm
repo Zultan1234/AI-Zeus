@@ -1,0 +1,1197 @@
+version=54;
+class EditorData
+{
+	moveGridStep=1;
+	angleGridStep=0.261799395;
+	scaleGridStep=1;
+	autoGroupingDist=10;
+	toggles=513;
+	class ItemIDProvider
+	{
+		nextID=67;
+	};
+	class MarkerIDProvider
+	{
+		nextID=18;
+	};
+	class Camera
+	{
+		pos[]={15185.0928,72.3270111,17400.8672};
+		dir[]={-0.0641242936,-0.654181778,-0.753614187};
+		up[]={-0.0554632731,0.756337285,-0.651826382};
+		aside[]={-0.996399462,-3.7252903e-09,0.08478266};
+	};
+};
+sourceName="AI_ZEUS_TEST_ALTIS_V011";
+addons[]={"A3_Characters_F","A3_Modules_F_Curator_Curator","A3_Weapons_F_Ammoboxes","rhsusf_c_f22","rhsgref_c_air","A3_Ui_F","A3_Props_F_Orange_Civilian_InfoBoards","A3_Structures_F_Civ_InfoBoards","A3_Structures_F_Orange_Walls_Plastic","A3_Structures_F_Mil_Shelters","A3_Supplies_F_Heli_CargoNets","A3_Props_F_Enoch_Military_Camps","rhsusf_c_weapons","A3_Structures_F_Argo_Military_Fortifications","A3_Structures_F_Heli_Ind_Machines","A3_Armor_F_Beta_APC_Wheeled_01","A3_Soft_F_Enoch_Truck_01","A3_Soft_F_Gamma_Truck_01","A3_Armor_F_Gamma_MBT_01","A3_Armor_F_EPC_MBT_01","A3_Modules_F","A3_Modules_F_Multiplayer"};
+class AddonsMetaData
+{
+	class List
+	{
+		items=21;
+		class Item0
+		{
+			className="A3_Characters_F";
+			name="Arma 3 Alpha - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item1
+		{
+			className="A3_Modules_F_Curator";
+			name="Arma 3 Zeus Update - Scripted Modules";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item2
+		{
+			className="A3_Weapons_F";
+			name="Arma 3 Alpha - Weapons and Accessories";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item3
+		{
+			className="rhsusf_c_f22";
+			name="F-22 Fighter";
+			author="Red Hammer Studios";
+			url="http://www.rhsmods.org/";
+		};
+		class Item4
+		{
+			className="rhsgref_c_air";
+			name="GREF Planes";
+			author="Red Hammer Studios";
+			url="http://www.rhsmods.org/";
+		};
+		class Item5
+		{
+			className="A3_Ui_F";
+			name="Arma 3 - User Interface";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item6
+		{
+			className="A3_Props_F_Orange";
+			name="Arma 3 Orange - Decorative and Mission Objects";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item7
+		{
+			className="A3_Structures_F";
+			name="Arma 3 - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item8
+		{
+			className="A3_Structures_F_Orange";
+			name="Arma 3 Orange - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item9
+		{
+			className="A3_Structures_F_Mil";
+			name="Arma 3 - Military Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item10
+		{
+			className="A3_Supplies_F_Heli";
+			name="Arma 3 Helicopters - Ammoboxes and Supplies";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item11
+		{
+			className="A3_Props_F_Enoch";
+			name="Arma 3 Contact Platform - Decorative and Mission Objects";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item12
+		{
+			className="rhsusf_c_weapons";
+			name="RHSUSF Weapons & Accessories";
+			author="Red Hammer Studios";
+			url="http://www.rhsmods.org/";
+		};
+		class Item13
+		{
+			className="A3_Structures_F_Argo";
+			name="Arma 3 Malden - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item14
+		{
+			className="A3_Structures_F_Heli";
+			name="Arma 3 Helicopters - Buildings and Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item15
+		{
+			className="A3_Armor_F_Beta";
+			name="Arma 3 Beta - Armored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item16
+		{
+			className="A3_Soft_F_Enoch";
+			name="Arma 3 Contact Platform - Unarmored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item17
+		{
+			className="A3_Soft_F_Gamma";
+			name="Arma 3 - Unarmored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item18
+		{
+			className="A3_Armor_F_Gamma";
+			name="Arma 3 - Armored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item19
+		{
+			className="A3_Armor_F_EPC";
+			name="Arma 3 Win Episode - Armored Land Vehicles";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item20
+		{
+			className="A3_Modules_F";
+			name="Arma 3 Alpha - Scripted Modules";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+	};
+};
+dlcs[]={"RHS_USAF","ORANGE","Heli","Contact","Argo"};
+randomSeed=4107628;
+class ScenarioData
+{
+	author="HaKeR1234";
+	respawn=3;
+	respawnDelay=5;
+};
+class CustomAttributes
+{
+	class Category0
+	{
+		name="Multiplayer";
+		class Attribute0
+		{
+			property="RespawnTemplates";
+			expression="true";
+			class Value
+			{
+				class data
+				{
+					singleType="ARRAY";
+					class value
+					{
+						items=2;
+						class Item0
+						{
+							class data
+							{
+								singleType="STRING";
+								value="MenuPosition";
+							};
+						};
+						class Item1
+						{
+							class data
+							{
+								singleType="STRING";
+								value="Counter";
+							};
+						};
+					};
+				};
+			};
+		};
+		nAttributes=1;
+	};
+};
+class Mission
+{
+	class Intel
+	{
+		timeOfChanges=1800.00024;
+		startWeather=0.300000012;
+		startWind=0.100000001;
+		startWaves=0.100000001;
+		forecastWeather=0.300000012;
+		forecastWind=0.100000001;
+		forecastWaves=0.100000001;
+		forecastLightnings=0.100000001;
+		year=2035;
+		month=6;
+		day=24;
+		hour=12;
+		minute=0;
+		startFogDecay=0.0140000004;
+		forecastFogDecay=0.0140000004;
+	};
+	class Entities
+	{
+		items=46;
+		class Item0
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=4;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={15191.6445,17.9114418,17354.0781};
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						rank="SERGEANT";
+						name="a";
+						isPlayer=1;
+					};
+					id=8;
+					type="B_Soldier_TL_F";
+					atlOffset=3.81469727e-06;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="speaker";
+							expression="_this setspeaker _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="Male11ENG";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="pitch";
+							expression="_this setpitch _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="SCALAR";
+									value=1.00999999;
+								};
+							};
+						};
+						nAttributes=2;
+					};
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={15194.9561,17.9114418,17351.6133};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						skill=0.449999988;
+						rank="CORPORAL";
+						isPlayable=1;
+					};
+					id=9;
+					type="B_soldier_AR_F";
+					atlOffset=3.81469727e-06;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="speaker";
+							expression="_this setspeaker _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="Male03ENG";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="pitch";
+							expression="_this setpitch _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="SCALAR";
+									value=1.01999998;
+								};
+							};
+						};
+						nAttributes=2;
+					};
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={15189.5781,17.909586,17351.5781};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						skill=0.400000006;
+						isPlayable=1;
+					};
+					id=10;
+					type="B_Soldier_GL_F";
+					atlOffset=5.7220459e-06;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="speaker";
+							expression="_this setspeaker _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="Male09ENG";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="pitch";
+							expression="_this setpitch _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="SCALAR";
+									value=1.03999996;
+								};
+							};
+						};
+						nAttributes=2;
+					};
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={15197.2793,17.9205608,17349.957};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						skill=0.400000006;
+						isPlayable=1;
+					};
+					id=11;
+					type="B_soldier_LAT_F";
+					atlOffset=3.81469727e-06;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="speaker";
+							expression="_this setspeaker _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="Male09ENG";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="pitch";
+							expression="_this setpitch _value;";
+							class Value
+							{
+								class data
+								{
+									singleType="SCALAR";
+									value=1;
+								};
+							};
+						};
+						nAttributes=2;
+					};
+				};
+			};
+			class Attributes
+			{
+			};
+			id=7;
+			atlOffset=3.81469727e-06;
+		};
+		class Item1
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={15193.1025,17.9099998,17354.2012};
+			};
+			name="b";
+			id=12;
+			type="ModuleCurator_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ModuleCurator_F_Owner";
+					expression="_this setVariable ['Owner',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="a";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="ModuleCurator_F_Forced";
+					expression="_this setVariable ['Forced',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="SCALAR";
+							value=0;
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="ModuleCurator_F_Name";
+					expression="_this setVariable ['Name',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="ModuleCurator_F_Addons";
+					expression="_this setVariable ['Addons',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="SCALAR";
+							value=2;
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item2
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15200.7402,18.8262043,17355.6055};
+				angles[]={6.28184843,0,0.00399675686};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=13;
+			type="B_supplyCrate_F";
+		};
+		class Item3
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15110.1074,20.4385147,17251.2285};
+				angles[]={-0,2.34566855,6.28220892};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				reportRemoteTargets=1;
+				receiveRemoteTargets=1;
+				reportOwnPosition=1;
+			};
+			id=15;
+			type="rhsusf_f22";
+			atlOffset=-1.90734863e-06;
+		};
+		class Item4
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15089.8086,20.5129738,17227.7676};
+				angles[]={-0,2.34566855,6.28220892};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				reportRemoteTargets=1;
+				receiveRemoteTargets=1;
+				reportOwnPosition=1;
+			};
+			id=17;
+			type="rhsusf_f22";
+			atlOffset=0.0744571686;
+		};
+		class Item5
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15195.2197,20.2574558,17298.1035};
+				angles[]={0.00129187084,5.53306389,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=19;
+			type="rhs_uh1h_hidf_unarmed";
+			atlOffset=-1.90734863e-06;
+		};
+		class Item6
+		{
+			dataType="Marker";
+			position[]={15189.6016,17.9249992,17366.293};
+			name="marker_0";
+			text="HQ";
+			type="mil_circle";
+			colorName="ColorWEST";
+			id=23;
+			atlOffset=-5.91278076e-05;
+		};
+		class Item7
+		{
+			dataType="Marker";
+			position[]={16826.0801,21.9889908,17105.666};
+			name="marker_1";
+			text="Front lines";
+			markerType="RECTANGLE";
+			type="";
+			colorName="ColorEAST";
+			fillName="DiagGrid";
+			a=50;
+			b=2000;
+			angle=21.3461132;
+			id=24;
+			atlOffset=1.90734863e-06;
+		};
+		class Item8
+		{
+			dataType="Marker";
+			position[]={16376.5234,25.2560005,17257.7129};
+			name="marker_2";
+			markerType="ELLIPSE";
+			type="";
+			colorName="ColorUNKNOWN";
+			fillName="DiagGrid";
+			a=200;
+			b=250;
+			angle=117.291992;
+			id=25;
+			atlOffset=0.139358521;
+		};
+		class Item9
+		{
+			dataType="Marker";
+			position[]={16667.6836,17.9128075,16126.9414};
+			name="marker_3";
+			type="o_inf";
+			id=26;
+		};
+		class Item10
+		{
+			dataType="Marker";
+			position[]={18557.8105,28.6206131,17007.8438};
+			name="marker_4";
+			type="o_plane";
+			id=27;
+		};
+		class Item11
+		{
+			dataType="Marker";
+			position[]={14579.9805,17.9099998,16845.6152};
+			name="marker_5";
+			type="b_air";
+			id=28;
+		};
+		class Item12
+		{
+			dataType="Marker";
+			position[]={16066.1025,14.6780396,16990.3105};
+			name="marker_6";
+			type="b_inf";
+			id=29;
+		};
+		class Item13
+		{
+			dataType="Marker";
+			position[]={15599.6172,15.1184111,17340.1426};
+			name="marker_7";
+			type="mil_arrow2";
+			colorName="ColorWEST";
+			angle=92.6378403;
+			id=30;
+		};
+		class Item14
+		{
+			dataType="Marker";
+			position[]={16099.7061,16.5680008,17183.0996};
+			name="marker_8";
+			text="Front lines";
+			markerType="RECTANGLE";
+			type="";
+			colorName="ColorWEST";
+			fillName="DiagGrid";
+			a=50;
+			b=300;
+			angle=312.973907;
+			id=31;
+			atlOffset=0.000291824341;
+		};
+		class Item15
+		{
+			dataType="Marker";
+			position[]={16137.625,29.8120003,16336.0107};
+			name="marker_9";
+			text="Front lines";
+			markerType="RECTANGLE";
+			type="";
+			colorName="ColorWEST";
+			fillName="DiagGrid";
+			a=50;
+			b=700;
+			angle=192.871902;
+			id=32;
+			atlOffset=-0.000370025635;
+		};
+		class Item16
+		{
+			dataType="Marker";
+			position[]={15843.3164,27.4336853,17870.5371};
+			name="marker_10";
+			text="Front lines";
+			markerType="RECTANGLE";
+			type="";
+			colorName="ColorWEST";
+			fillName="DiagGrid";
+			a=50;
+			b=500;
+			angle=353.495972;
+			id=33;
+		};
+		class Item17
+		{
+			dataType="Marker";
+			position[]={17864.7656,2.22225952,18120.4844};
+			name="marker_11";
+			type="o_inf";
+			id=35;
+		};
+		class Item18
+		{
+			dataType="Marker";
+			position[]={16432.4766,27.4953766,19033.1152};
+			name="marker_12";
+			text="Front lines";
+			markerType="RECTANGLE";
+			type="";
+			colorName="ColorWEST";
+			fillName="DiagGrid";
+			a=50;
+			b=1000;
+			angle=41.751976;
+			id=36;
+		};
+		class Item19
+		{
+			dataType="Marker";
+			position[]={17018.4258,14.7251883,18068.9766};
+			name="marker_13";
+			type="mil_unknown";
+			id=37;
+		};
+		class Item20
+		{
+			dataType="Marker";
+			position[]={15994.208,40.2460594,18054.793};
+			name="marker_14";
+			type="mil_ambush";
+			colorName="ColorEAST";
+			angle=121.909981;
+			id=38;
+		};
+		class Item21
+		{
+			dataType="Marker";
+			position[]={15521.1582,33.4290009,18294.0723};
+			name="marker_15";
+			type="mil_ambush";
+			colorName="ColorWEST";
+			id=39;
+			atlOffset=-0.000122070312;
+		};
+		class Item22
+		{
+			dataType="Marker";
+			position[]={15744.5156,32.0023422,18715.8613};
+			name="marker_16";
+			type="mil_ambush";
+			colorName="ColorWEST";
+			angle=44.0967216;
+			id=40;
+		};
+		class Item23
+		{
+			dataType="Marker";
+			position[]={16078.6904,60.7400017,18252.8691};
+			name="marker_17";
+			type="mil_objective";
+			colorName="ColorEAST";
+			id=41;
+			atlOffset=-0.000286102295;
+		};
+		class Item24
+		{
+			dataType="Marker";
+			position[]={14009.1855,26.5824337,18701.5215};
+			name="marker_18";
+			type="b_air";
+			id=42;
+		};
+		class Item25
+		{
+			dataType="Marker";
+			position[]={18124.2754,17.1374683,19198.1328};
+			name="marker_19";
+			type="o_inf";
+			id=43;
+		};
+		class Item26
+		{
+			dataType="Marker";
+			position[]={17130.2129,3.92250729,19575.7461};
+			name="marker_20";
+			type="mil_unknown";
+			id=45;
+		};
+		class Item27
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15192.0127,19.7155228,17359.3281};
+				angles[]={0,5.55469561,0};
+			};
+			side="Empty";
+			class Attributes
+			{
+			};
+			id=46;
+			type="Land_MapBoard_01_Wall_Altis_F";
+			atlOffset=1.24822807;
+		};
+		class Item28
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15190.7275,19.8118248,17358.0898};
+				angles[]={0,5.54253387,-0};
+			};
+			side="Empty";
+			class Attributes
+			{
+			};
+			id=47;
+			type="Land_MapBoard_01_Wall_Malden_F";
+			atlOffset=1.34617996;
+		};
+		class Item29
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15197.5713,18.8918743,17357.0273};
+				angles[]={6.28184843,0.165234178,0.00399675686};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=48;
+			type="MapBoard_altis_F";
+			atlOffset=-1.14440918e-05;
+		};
+		class Item30
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15188.124,18.5172367,17356.0762};
+				angles[]={0,5.61014748,-0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+			};
+			id=49;
+			type="Land_PlasticNetFence_01_short_F";
+		};
+		class Item31
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15186.6152,18.0412464,17353.541};
+				angles[]={6.28189373,0,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=50;
+			type="Land_PlasticNetFence_01_roll_F";
+			atlOffset=-1.90734863e-06;
+		};
+		class Item32
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15200.3096,19.1891747,17356.7305};
+				angles[]={6.28184843,0.851506412,0.00399675686};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=52;
+			type="CamoNet_INDP_F";
+		};
+		class Item33
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15199.8379,18.7546577,17347.7949};
+				angles[]={-0,0,0.00399675686};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=53;
+			type="O_CargoNet_01_ammo_F";
+			atlOffset=-3.81469727e-06;
+		};
+		class Item34
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15198.3721,18.7471313,17346.2461};
+				angles[]={6.28184843,0.387390912,0.00399675686};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=54;
+			type="B_CargoNet_01_ammo_F";
+		};
+		class Item35
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15196.6387,18.3317833,17345.459};
+				angles[]={6.28184843,0,0.00399675686};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=55;
+			type="Land_PortableCabinet_01_4drawers_black_F";
+			atlOffset=-7.62939453e-06;
+		};
+		class Item36
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15198.4551,17.9238243,17349.4395};
+				angles[]={-0,0,0.00399675686};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=56;
+			type="Item_rhs_weap_hk416d145_wd_2";
+		};
+		class Item37
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15715.4102,15.6596508,17452.0645};
+				angles[]={0,1.86774516,-0};
+			};
+			side="Empty";
+			flags=5;
+			class Attributes
+			{
+			};
+			id=57;
+			type="Land_SandbagBarricade_01_hole_F";
+			atlOffset=0.000422477722;
+		};
+		class Item38
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15178.4609,18.9316826,17359.002};
+				angles[]={6.28185225,0,0.00133336196};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=59;
+			type="Land_EngineCrane_01_F";
+		};
+		class Item39
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15183.2334,18.501173,17359.1836};
+				angles[]={6.28189373,0,0};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=60;
+			type="Land_PressureWasher_01_F";
+		};
+		class Item40
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15160.8926,20.4084301,17346.7715};
+				angles[]={-0,2.36199617,0.00265204674};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=61;
+			type="B_APC_Wheeled_01_cannon_F";
+			atlOffset=-5.7220459e-06;
+		};
+		class Item41
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15176.6377,20.1908913,17336.957};
+				angles[]={6.28053331,4.01338291,0.00133721333};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=62;
+			type="B_Truck_01_cargo_F";
+			atlOffset=-1.90734863e-06;
+		};
+		class Item42
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15179.2578,20.1845856,17333.2832};
+				angles[]={6.28053331,3.91688514,0.00133721333};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=63;
+			type="B_Truck_01_box_F";
+			atlOffset=-1.90734863e-06;
+		};
+		class Item43
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={15179.0293,20.5708618,17317.9746};
+				angles[]={6.27918863,2.45566344,0.0066682254};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+			};
+			id=64;
+			type="B_MBT_01_cannon_F";
+			atlOffset=-0.000135421753;
+		};
+		class Item44
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={15187.0137,17.8926945,17344.7598};
+			};
+			id=65;
+			type="LocationRespawnPoint_F";
+		};
+		class Item45
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={15193.2314,17.9083805,17348.0527};
+			};
+			id=66;
+			type="ModuleRespawnPosition_F";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="ModuleRespawnPosition_F_Marker";
+					expression="_this setVariable ['Marker',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="0";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="ModuleRespawnPosition_F_Name";
+					expression="_this setVariable ['Name',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="";
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="ModuleRespawnPosition_F_Side";
+					expression="_this setVariable ['Side',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="1";
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="ModuleRespawnPosition_F_ShowNotification";
+					expression="_this setVariable ['ShowNotification',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="1";
+						};
+					};
+				};
+				class Attribute4
+				{
+					property="ModuleRespawnPosition_F_Type";
+					expression="_this setVariable ['Type',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="0";
+						};
+					};
+				};
+				nAttributes=5;
+			};
+		};
+	};
+};

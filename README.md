@@ -1,23 +1,21 @@
-# AI Zeus V028 + Voice Agent V004
+# AI Zeus V029
 
-*Built 27-28 November, played 29 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
+*Built and played 29 November 2026. Part of the project history; the latest version is on the main branch's last commit.*
 
 ## What changed compared with the previous version
 
-- Spread-out operations: two leads in different towns, then a building to clear.
-- Measured spots only; one enemy budget from the player count; phases advance on progress, never on a timer.
-- General Harlan's briefing; time and approach choices (night, stealth, undercover).
-- Voice Agent V004: NPCs heard only within 10 m; lines played whole.
+- The commander briefs in person in the barracks; "move out" starts the op.
+- The hunt: three possible buildings, decoys and a getaway car.
+- TFAR (HQ hears radio only) and an ACE layer (medical, captives, IEDs, arsenal); the director crash fixed.
 
 ## What the playtest found
 
-- Played 29 Nov, 37 min, solo with voice.
-- The layout and the people lead worked; the final building played well.
-- But the director brain crashed on every turn; the informant was named after the player; the general's line was cut.
+- Played 29 Nov, 58 min, solo.
+- The operation was over in about 15 min: too few enemies, no QRF, the target marked on the map at once.
 
 ## In this snapshot
 
-- `agent/`: the agent of this version (Python). Start file: `agent/start_v028.bat`.
+- `agent/`: the agent of this version (Python). Start file: `agent/start_v029.bat`.
 - `mission/`: the matching Arma 3 mission folder(s).
 - `voice_agent/`: the TeamSpeak voice agent at this point.
 

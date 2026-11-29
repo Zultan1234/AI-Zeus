@@ -183,7 +183,7 @@ AIZ8_fnc_setProps = {
                 case "refuel":      { if (_v) then { _e setFuel 1 } };
                 case "damage":      { _e setDamage (_v max 0 min 1) };
                 case "repair":      { if (_v) then { _e setDamage 0 } };
-                case "heal":        { if (_v) then { _e setDamage 0 } };
+                case "heal":        { if (_v) then { if (isNil "AIZ29_fnc_heal") then { _e setDamage 0 } else { [_e] call AIZ29_fnc_heal } } };
                 case "ammo":        { _e setVehicleAmmo (_v max 0 min 1) };
                 case "rearm":       { if (_v) then { _e setVehicleAmmo 1 } };
                 case "locked":      { _e lock (if (_v) then {2} else {0}) };

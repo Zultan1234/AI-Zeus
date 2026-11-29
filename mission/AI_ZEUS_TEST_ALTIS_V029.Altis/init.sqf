@@ -29,3 +29,5 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus27_init.sqf";
 // V028: the general's briefing page, time of day, stealth, undercover, NPC hearers; loaded last
 [] execVM "aizeus28_init.sqf";
+// V029: the commander in the barracks, the hunt, TFAR radio events, ACE support (only with ACE); loaded last
+[] execVM "aizeus29_init.sqf";

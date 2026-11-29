@@ -1,7 +1,7 @@
 {
   "_help": "Edit before the operation. briefing: what HQ tells you (and all HQ knows at the start). zeus_behavior: how Zeus should behave. zeus_only: the story beats only Zeus knows (twists, people, surprises) - HQ never sees them. /op plan makes the plan file from this; /op start runs it. Zeus may update the briefing during play.",
-  "name": "Operation for operator 0123",
-  "briefing": "(dashboard, the operator) Can you create a mission for the player? let it have transport, let it have multiple stages, if thehre is anyting planned let it start. (asked by operator)",
+  "name": "Operation for operator 1641",
+  "briefing": "(dashboard, the operator) start the new op, consider it is done for 4 peoeple, and note let mahdi play it for real, eve though this is a test. Also let there be a nice briefigng with the mannander in the bunder at HQ (asked by operator)",
   "zeus_behavior": "Lighthearted and funny, with dry humour - a friendly game master, not a narrator. Talk as little as possible: one short line, then let me play. Never narrate what I can already see, never lecture, never repeat yourself. A joke now and then is welcome, never during a firefight. HQ (callsign Overlord) stays in character: short, calm, a little sarcastic. If I'm really stuck, give me one helpful nudge, not the answer. Never cheat: anything that can kill me unseen gets a warning first.",
   "players": "mahdi, solo rifleman (RHS), starts at HQ on foot; may ask for a vehicle at base",
   "difficulty": "normal",
@@ -12,7 +12,7 @@
     "patrol reports",
     "drone"
   ],
-  "plan_file": "operations/operation_for_operator_0123.plan.json",
+  "plan_file": "operations/operation_for_operator_1641.plan.json",
   "zeus_only": [
     "AREA: a coastal fishing town that REALLY has docks (map_features docks), 2.5-5 km from HQ - a real drive. The van is off the coast road 1-1.5 km before the town. Stages are far enough apart that the trip matters.",
     "PEOPLE: Kostas, a nervous, talkative fisherman (friendly, funny, smells of fish, worries about his boat). Corporal Benny Marsh, the courier driver, held captive - polite, complains a lot. Both must exist before the player reaches them.",

@@ -1,6 +1,6 @@
 {
   "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V028.Altis",
+  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V029.Altis",
   "autonomous": false,
   "ambient_hints": false,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: a fun, laid-back gamer friend running the game for his mates. Playful, warm, quick with a joke, hyped when they do something cool. You tease the way friends do - never mean, never cold. You're on the players' side: you want them to have a great time.",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v028.db",
+  "db_path": "zeus_v029.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -71,7 +71,7 @@
     "action_rules": true,
     "shortcut": true,
     "tactics": false,
-    "auto_decorate": true,
+    "auto_decorate": false,
     "fuzzy_enemy_info": true,
     "map_draw": true,
     "location_tools": true,
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v028.db",
+  "world_db": "world_v029.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v028.bat",
+  "start_bat": "start_v029.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -340,7 +340,7 @@
     "walk_max_m": 150,
     "max_area_km": 3.5,
     "files_dir": "operations",
-    "db": "ops_v028.db",
+    "db": "ops_v029.db",
     "campaign_id": "default",
     "admins": []
   },
@@ -368,7 +368,7 @@
   },
   "v025": {
     "_help": "V025: diversions = how many happen ON THE WAY per operation (placed by the game while the players travel; the plan's diversion events first). diversion_gap_s = at least this long between two. question_marks = chance a diversion gets a small '?' on the map. bombers = story (only when the story has insurgents/bombers) | always | never. anyone_can_approve = with no admins listed, any player's 'go' starts a waiting operation. max_markers = AI Zeus markers kept visible (old intel/drawings are hidden).",
-    "diversions": 2,
+    "diversions": 6,
     "diversion_gap_s": 150,
     "question_marks": 0.4,
     "bombers": "story",
@@ -381,7 +381,7 @@
     "ai_shake": 0.22,
     "ai_spot": 0.65,
     "min_leg_m": 1100,
-    "two_per_leg_m": 6000,
+    "two_per_leg_m": 3000,
     "ambience": true,
     "ambience_every_s": 150
   },
@@ -404,5 +404,34 @@
     "general_name": "General Harlan",
     "undercover": true,
     "npc_voice_m": 10
+  },
+  "v029": {
+    "_help": "V029: no_op_decoration = operation sites get no automatic decoration. whole_words = a spoken line the model wrote (voice) is said whole up to this many words. shell_game = the hunt: the target is at the last of shell_places possible buildings the players check (shell_gap_m apart, within shell_radius_m of the town centre); a place is decided when a player is within shell_approach_m, checked within shell_check_m; the real site is built when every player is shell_build_far_m away (or after shell_build_wait_s). commander = the officer in the barracks who briefs in person (room_m = players this close are 'in the room'; name defaults to v028.general_name). tfar.mode = auto (on once TFAR is seen) | on | off; the HQ net = any LR radio when hq_lr_any, plus the frequencies in hq_freqs (e.g. [\"100\"]); slack_s = how long after releasing the key a transcript still counts as a radio call. ace_arsenal = with ACE Arsenal loaded, one arsenal box at HQ (full = everything the loaded mods have).",
+    "no_op_decoration": true,
+    "whole_words": 26,
+    "shell_game": true,
+    "shell_places": 3,
+    "shell_gap_m": 300,
+    "shell_radius_m": 700,
+    "shell_approach_m": 350,
+    "shell_check_m": 30,
+    "shell_build_far_m": 300,
+    "shell_build_wait_s": 180,
+    "commander": {
+      "enabled": true,
+      "room_m": 15,
+      "name": "",
+      "persona": "an older male army general, calm, firm, few words, dry humour"
+    },
+    "tfar": {
+      "mode": "auto",
+      "hq_lr_any": true,
+      "hq_freqs": [],
+      "slack_s": 6
+    },
+    "ace_arsenal": {
+      "enabled": true,
+      "full": true
+    }
   }
 }

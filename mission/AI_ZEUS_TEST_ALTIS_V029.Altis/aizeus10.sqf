@@ -325,7 +325,7 @@ AIZ10_fnc_actionDo = {
         case "heal": {
             if (isNull _t) then { _t = _p };
             _extra params [["_to", 0]];
-            [_t, _to] remoteExec ["setDamage", _t];
+            if (_to <= 0 && {!isNil "AIZ29_fnc_heal"}) then { [_t] call AIZ29_fnc_heal } else { [_t, _to] remoteExec ["setDamage", _t] };
             _res = if (_to <= 0) then { "fully treated" } else { "patched up" };
         };
         case "plant": {

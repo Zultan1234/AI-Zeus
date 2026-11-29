@@ -107,7 +107,7 @@ AIZ7_fnc_nearbyHelp = {
         _u playMoveNow "AinvPknlMstpSnonWnonDnon_medic_1";
         sleep (if (_need == "heal") then {10} else {20});
         if (!alive _u) exitWith { ["failed", "helper was hit while working"] call _ev };
-        if (_need == "heal") then { _p setDamage 0 } else { _target setDamage 0; _target setFuel ((fuel _target) max 0.4) };
+        if (_need == "heal") then { if (isNil "AIZ29_fnc_heal") then { _p setDamage 0 } else { [_p] call AIZ29_fnc_heal } } else { _target setDamage 0; _target setFuel ((fuel _target) max 0.4) };
         _u setVariable ["AIZ7_busy", false];
         _u doFollow (leader (group _u));
         ["done", if (_need == "heal") then {"patched up"} else { format ["%1 repaired", [_target] call AIZ5_fnc_dispName] }] call _ev;

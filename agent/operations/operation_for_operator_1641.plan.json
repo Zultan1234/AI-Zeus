@@ -1,0 +1,471 @@
+{
+  "version": 1,
+  "made": "2026-11-29 16:41",
+  "from_briefing": "(dashboard, the operator) start the new op, consider it is done for 4 peoeple, and note let mahdi play it for real, eve though this is a test. Also let there be a nice briefigng with the mannander in the bunder at HQ (asked by operator)",
+  "premise": {
+    "title": "The Grey Case",
+    "type": "rescue",
+    "area": "Kalithea",
+    "minutes": 40,
+    "premise": "A courier van carrying a NATO laptop went missing on the coast road before dawn, and the driver, Corporal Benny Marsh, has not checked in since. HQ believes the men who took the laptop are still in the area, and that someone in the fishing town of Kalithea saw something they should not have.",
+    "player_goal": "Find out what happened to the courier and the laptop, recover both, and bring Corporal Marsh home alive.",
+    "tone": "breezy, coastal, tense at the edges",
+    "mandatory": [],
+    "characters": [
+      {
+        "name": "Kostas Vlachos",
+        "role": "informant",
+        "where_hint": "at the edge of the water in Kalithea, fussing over his boat",
+        "town": "Kalithea"
+      },
+      {
+        "name": "Corporal Benny Marsh",
+        "role": "hostage",
+        "where_hint": "held in a small building a short walk in Kalithea",
+        "town": "Kalithea"
+      }
+    ],
+    "objectives": [
+      {
+        "id": "O1",
+        "intent": "Search the van near Anthrakia",
+        "kind": "intel",
+        "prereq": [],
+        "optional": false,
+        "town": "Anthrakia",
+        "clue": "Benny's notebook in the glovebox: a fisherman named Kostas at the water's edge in Kalithea can help, and the laptop is in a grey case.",
+        "lead": true
+      },
+      {
+        "id": "O2",
+        "intent": "Find Kostas Vlachos in Telos",
+        "kind": "meet",
+        "prereq": [],
+        "optional": false,
+        "town": "Kalithea",
+        "clue": "Kostas says the grey case is at a small guarded spot, two lazy guards, and he will lead you most of the way there.",
+        "lead": true
+      },
+      {
+        "id": "O3",
+        "intent": "Rescue Corporal Benny Marsh",
+        "kind": "rescue",
+        "prereq": [
+          "O1",
+          "O2"
+        ],
+        "optional": false,
+        "town": "Kalithea",
+        "clue": "Benny's ID tag was in the case; he is alive and held nearby.",
+        "prereq_any": true
+      },
+      {
+        "id": "O4",
+        "intent": "Bring Corporal Benny Marsh back to HQ",
+        "kind": "extract",
+        "prereq": [
+          "O3"
+        ],
+        "optional": false,
+        "town": "Kalithea",
+        "clue": "HQ has marked the route home."
+      }
+    ],
+    "insertion": "ground",
+    "factions": {
+      "enemy": "ChDKZ (independent)",
+      "friendly": "CDF (Ground Forces) (west)"
+    },
+    "beats": [
+      {
+        "purpose": "atmosphere",
+        "idea": "On the first stretch of coast road, a civilian car sits broken down, the driver kicking a tyre and waving cheerfully as you pass."
+      },
+      {
+        "purpose": "pressure",
+        "idea": "As you near the piers, a local voice on the radio warns of something nasty by a parked car on the coast road; one wrong step and the trip home gets loud."
+      }
+    ],
+    "_features": {
+      "docks": [
+        17786,
+        18171
+      ]
+    }
+  },
+  "design": {
+    "name": "The Grey Case",
+    "type": "rescue",
+    "story": "A courier van carrying a NATO laptop went missing on the coast road before dawn, and the driver, Corporal Benny Marsh, has not checked in since. HQ believes the men who took the laptop are still in the area, and that someone in the fishing town of Kalithea saw something they should not have.",
+    "briefing": "A courier van carrying a NATO laptop went missing on the coast road before dawn, and the driver, Corporal Benny Marsh, has not checked in since. HQ believes the men who took the laptop are still in the area, and that someone in the fishing town of Kalithea saw something they should not have.",
+    "secrets": [
+      "Corporal Benny Marsh is held in the 3-storey shop in Kalithea, south-west side of the town."
+    ],
+    "phases": [
+      {
+        "name": "Leads",
+        "trigger": "start",
+        "elements": [
+          {
+            "type": "objective",
+            "id": "OBJ1",
+            "name": "Search the van near Anthrakia",
+            "pos": [
+              16710,
+              15852
+            ],
+            "radius": 45,
+            "kind": "reach",
+            "location": "site",
+            "_for": "O1"
+          },
+          {
+            "type": "vehicle",
+            "what": "C_Van_01_box_F",
+            "word": "van",
+            "pos": [
+              16710,
+              15852
+            ],
+            "site": "site:X1635",
+            "heading": 340,
+            "description": "the van of the story: Search the abandoned courier van in the ditch off the coast road",
+            "intel": {
+              "item": "documents",
+              "title": "Papers in the van",
+              "hidden_in": "in the glovebox",
+              "text": "Benny's notebook in the glovebox: a fisherman named Kostas at the water's edge in Kalithea can help, and the laptop is in a grey case. The place: the 3-storey shop in Kalithea.",
+              "reveal_pos": [
+                17823,
+                18120
+              ]
+            },
+            "_for": "O1"
+          },
+          {
+            "type": "force",
+            "side": "east",
+            "composition": "sentries",
+            "pos": [
+              16710,
+              15852
+            ],
+            "posture": "defend",
+            "radius": 35,
+            "description": "guards at Anthrakia (Search the abandoned courier van in the )",
+            "_for": "O1"
+          },
+          {
+            "type": "objective",
+            "id": "OBJ2",
+            "name": "Find Kostas Vlachos in Telos",
+            "pos": [
+              16197,
+              17090
+            ],
+            "radius": 40,
+            "kind": "reach",
+            "location": "site",
+            "_for": "O2"
+          },
+          {
+            "type": "civilians",
+            "pos": [
+              16197,
+              17090
+            ],
+            "count": 3,
+            "informant_name": "Kostas Vlachos",
+            "informant_persona": "at the edge of the water in Kalithea, fussing over his boat. Wary of armed strangers: talks only when treated decently (calm words, help, a reason to trust); threats make him clam up.",
+            "informant_knowledge": "Kostas says the grey case is at a small guarded spot on the piers, two lazy guards, and he will lead you most of the way there. The place: the 3-storey shop in Kalithea.",
+            "_for": "O2",
+            "_stay": true
+          }
+        ]
+      },
+      {
+        "name": "Final - Kalithea",
+        "trigger": "after_any:O1,O2",
+        "elements": [
+          {
+            "type": "objective",
+            "id": "OBJ3",
+            "name": "Rescue Corporal Benny Marsh",
+            "pos": [
+              17823,
+              18120
+            ],
+            "radius": 35,
+            "kind": "clear",
+            "location": "site",
+            "_for": "O3"
+          },
+          {
+            "type": "stronghold",
+            "side": "east",
+            "pos": [
+              17823,
+              18120
+            ],
+            "building": "house",
+            "what": "squad",
+            "count": 6,
+            "description": "the enemy holding the 3-storey shop in Kalithea",
+            "cqb": true,
+            "_for": "O3"
+          },
+          {
+            "type": "hostage",
+            "pos": [
+              17823,
+              18120
+            ],
+            "building": "house",
+            "hostage": "soldier",
+            "name": "Corporal Benny Marsh",
+            "persona": "held in a small building a short walk along the waterfront in Kalithea",
+            "knowledge": "A courier van carrying a NATO laptop went missing on the coast road before dawn, and the driver, Corporal Benny Marsh, has not checked in since. HQ believes the men who took the laptop are still in th",
+            "guards": 1,
+            "_for": "O3"
+          },
+          {
+            "type": "intel",
+            "pos": [
+              17823,
+              18120
+            ],
+            "item": "laptop",
+            "title": "Case",
+            "text": "The case the operation is about.",
+            "_for": "O3"
+          },
+          {
+            "type": "ambience",
+            "pos": [
+              17823,
+              18120
+            ],
+            "intent": "occupied town",
+            "level": 1,
+            "_for": "O3"
+          }
+        ]
+      },
+      {
+        "name": "Home",
+        "trigger": "after_all:O3",
+        "elements": [
+          {
+            "type": "objective",
+            "id": "OBJ4",
+            "name": "Bring Corporal Benny Marsh back to HQ",
+            "pos": [
+              15193,
+              17348
+            ],
+            "radius": 60,
+            "kind": "reach",
+            "location": "site",
+            "_for": "O4"
+          }
+        ]
+      }
+    ],
+    "area_pos": [
+      17823,
+      18120
+    ],
+    "_v028": true,
+    "leads": [
+      {
+        "id": "O1",
+        "intent": "Search the van near Anthrakia",
+        "town": "Anthrakia",
+        "kind": "fight",
+        "pos": [
+          16710,
+          15852
+        ],
+        "where": "Anthrakia, south-east of HQ"
+      },
+      {
+        "id": "O2",
+        "intent": "Find Kostas Vlachos in Telos",
+        "town": "Telos",
+        "kind": "talk",
+        "pos": [
+          16197,
+          17090
+        ],
+        "where": "Telos, east of HQ"
+      }
+    ],
+    "sites": {
+      "O3": {
+        "town": "Kalithea",
+        "pos": [
+          17823,
+          18120
+        ],
+        "words": "the 3-storey shop",
+        "kind": "final"
+      },
+      "O1": {
+        "town": "Anthrakia",
+        "pos": [
+          16710,
+          15852
+        ],
+        "words": "",
+        "kind": "fight"
+      },
+      "O2": {
+        "town": "Telos",
+        "pos": [
+          16197,
+          17090
+        ],
+        "words": "",
+        "kind": "talk"
+      }
+    },
+    "budget": {
+      "lead_guards": "sentries",
+      "lead_guard_n": 2,
+      "final_count": 6,
+      "hostage_guards": 1,
+      "final_patrol": false,
+      "meet_watchers": false
+    }
+  },
+  "design_warnings": [
+    "O2: Kalithea is too close to another site - another town",
+    "hunt: no other building in town - the final site is fixed"
+  ],
+  "hq_knows": [
+    "A courier van carrying a NATO laptop went missing on the coast road before dawn; the driver, Corporal Benny Marsh, has not checked in since.",
+    "HQ believes the men who took the laptop are still in the area, and that someone in the fishing town of Kalithea saw something they should not have.",
+    "The van was last reported somewhere off the coast road near Anthrakia - it is marked on your map.",
+    "Unconfirmed reports of a nasty surprise somewhere along the coast road; we have no exact location, so keep your eyes open off the asphalt.",
+    "There is a fisherman in Kalithea, Kostas Vlachos, who may have seen something. Nobody knows exactly where he keeps himself, but he is usually near the water."
+  ],
+  "events": [
+    {
+      "id": "E1",
+      "kind": "atmosphere",
+      "when": {
+        "after_min": 4
+      },
+      "what": "Place a civilian car broken down on the coast road ahead of the players' route, 300-500 m ahead of them, with a civilian driver standing by it kicking a tyre and waving cheerfully as they pass. Harmless, no weapons, nothing hidden. Do not add a marker.",
+      "telegraph": "The car is visible on the road ahead from a distance; the driver is waving.",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": true,
+      "tries": 1,
+      "fired_at": "17:05:53",
+      "result": "Broken-down civilian car placed on the road ahead toward the piers at [16166, 17496] out of sight, with a cheerful local driver, Katerina, kicking a tyre and waving. Harmless, unarmed, no marker."
+    },
+    {
+      "id": "E2",
+      "kind": "information",
+      "when": {
+        "objective_done": "O1"
+      },
+      "what": "As the players turn toward Kalithea after searching the van, spawn a local civilian car coming the other way on the coast road; it slows and the driver shouts a warning about 'something nasty by a parked car further along the coast road' before driving off. Pure information, no threat.",
+      "telegraph": "The civilian is honking and shouting before he reaches them; the warning is the telegraph.",
+      "hq_learns": "Overlord: 'Local just called it in - there is something nasty by a parked car on the coast road toward town. Watch your step, it may be a device.'",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E3",
+      "kind": "pressure",
+      "when": {
+        "players_near": "Kalithea",
+        "radius_m": 500
+      },
+      "what": "Place a suspicious parked car on the coast road between the van and Kalithea, with a large IED near it on the road shoulder. The IED can be found and disarmed or blown in place; the car gives it away. No triggerman, no ambush.",
+      "telegraph": "The parked car with nobody around is the visual sign; the previous radio warning from HQ names it before the players reach it.",
+      "hq_learns": "Overlord repeats: 'Confirmed - device by a parked car on the coast road into Kalithea. Find it, mark it, go around it or blow it. Your call.'",
+      "fire_in_contact": false,
+      "done": true,
+      "tries": 1,
+      "fired_at": "17:17:11",
+      "result": "Placed an abandoned hatchback on the road shoulder east of Telos (site:X4136, ~1 km ahead of them on the way home) with a roadside IED beside it, off the map. HQ warned on the radio first with the source, so it is telegraphed. They can go around or blow it."
+    },
+    {
+      "id": "E4",
+      "kind": "relief",
+      "when": {
+        "objective_done": "O2"
+      },
+      "what": "Kostas, once he has told the players what he knows, points out an old fishing pickup parked out of sight a short walk from the meeting point, keys in it. It works and can be driven. Nothing else changes.",
+      "telegraph": "Kostas tells them about it before they leave: 'My cousin's truck. Don't tell him.'",
+      "hq_learns": "Overlord: 'Kostas says you have wheels now. Useful if the trip home gets long.'",
+      "fire_in_contact": false,
+      "done": true,
+      "result": "Player already has a civilian offroad 8 m from him (V48); no second relief vehicle needed, so none was added."
+    },
+    {
+      "id": "E5",
+      "kind": "twist",
+      "when": {
+        "objective_done": "O3"
+      },
+      "what": "Once the laptop case is taken and the guards are dealt with, Benny tells the players (or they find his ID tag in the case) that he is alive and held in a small building a short walk along the waterfront. Mark it on the map only now. HQ updates the briefing: 'Change of plan - we are not leaving Corporal Marsh behind.'",
+      "telegraph": "Benny's ID tag is in the case; Benny himself is the source. HQ states it plainly on the radio before the players move.",
+      "hq_learns": "Overlord: 'Change of plan. Corporal Marsh is alive and close by. We are not leaving him behind. New objective marked.'",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "E6",
+      "kind": "endgame",
+      "when": {
+        "objective_done": "O3"
+      },
+      "what": "On the way back to HQ with Benny, place a small enemy patrol or a passing convoy at a junction ahead of the players' route, moving across their path. Avoidable if they spot it and wait or take another road. Only one, from outside the town, never on cleared ground.",
+      "telegraph": "The patrol or convoy is visible ahead at the junction from a distance; HQ or Benny can note 'movement at the junction ahead' as they approach.",
+      "hq_learns": "Overlord: 'Heads up - movement at the junction ahead. One steer: let them pass and slip behind them. Well done so far - Benny still owes you that beer.'",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "D1",
+      "kind": "diversion",
+      "when": {
+        "manual": true
+      },
+      "what": "A local on the roadside waves the players down: his car broke down and his kid is sick. Help costs two minutes.",
+      "telegraph": "",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "D2",
+      "kind": "diversion",
+      "when": {
+        "manual": true
+      },
+      "what": "Something on the road ahead slows them down - a herd crossing, a wreck or a checkpoint, whatever fits the area.",
+      "telegraph": "",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": false
+    },
+    {
+      "id": "D3",
+      "kind": "diversion",
+      "when": {
+        "manual": true
+      },
+      "what": "A teenager by the road tries to sell them phone chargers and knows one useful rumour.",
+      "telegraph": "",
+      "hq_learns": "",
+      "fire_in_contact": false,
+      "done": false
+    }
+  ],
+  "notes": "The Grey Case is a two-lead investigation that turns into a rescue: search the van near Anthrakia, meet Kostas in Kalithea, then take the case and find Benny. Only four to six beats fire, all tied to objective_done or proximity. Watch that the IED at E3 is telegraphed by the civilian in E2 before the players are close enough to trigger it, and keep the endgame patrol coming in from outside town."
+}
