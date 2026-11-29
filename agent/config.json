@@ -1,6 +1,6 @@
 {
-  "rpt_dir": "C:\\Users\\mahdi\\AppData\\Local\\Arma 3",
-  "mission_dir": "C:\\Users\\mahdi\\OneDrive\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V029.Altis",
+  "rpt_dir": "",
+  "mission_dir": "C:\\Users\\YOUR_NAME\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V030.Altis",
   "autonomous": false,
   "ambient_hints": false,
   "ambient_every_min": [
@@ -10,7 +10,7 @@
   "npc_hearing_m": 15,
   "persona": "You are the Zeus of this Arma 3 session: a fun, laid-back gamer friend running the game for his mates. Playful, warm, quick with a joke, hyped when they do something cool. You tease the way friends do - never mean, never cold. You're on the players' side: you want them to have a great time.",
   "hq_tone": "HQ radio: short, professional military radio voice. No humour on the radio net.",
-  "db_path": "zeus_v029.db",
+  "db_path": "zeus_v030.db",
   "hq_persona": {
     "name": "Captain Lena Varga",
     "callsign": "Overlord",
@@ -135,12 +135,12 @@
     }
   },
   "admins": [],
-  "world_db": "world_v029.db",
+  "world_db": "world_v030.db",
   "keep_world": false,
   "comms_ctx_max_tokens": 3000,
   "batch_window_s": 2.5,
   "obs_max_chars": 7000,
-  "start_bat": "start_v029.bat",
+  "start_bat": "start_v030.bat",
   "map_culture": {
     "altis": "christian",
     "stratis": "christian",
@@ -340,7 +340,7 @@
     "walk_max_m": 150,
     "max_area_km": 3.5,
     "files_dir": "operations",
-    "db": "ops_v029.db",
+    "db": "ops_v030.db",
     "campaign_id": "default",
     "admins": []
   },
@@ -368,8 +368,8 @@
   },
   "v025": {
     "_help": "V025: diversions = how many happen ON THE WAY per operation (placed by the game while the players travel; the plan's diversion events first). diversion_gap_s = at least this long between two. question_marks = chance a diversion gets a small '?' on the map. bombers = story (only when the story has insurgents/bombers) | always | never. anyone_can_approve = with no admins listed, any player's 'go' starts a waiting operation. max_markers = AI Zeus markers kept visible (old intel/drawings are hidden).",
-    "diversions": 6,
-    "diversion_gap_s": 150,
+    "diversions": 8,
+    "diversion_gap_s": 120,
     "question_marks": 0.4,
     "bombers": "story",
     "anyone_can_approve": true,
@@ -381,7 +381,7 @@
     "ai_shake": 0.22,
     "ai_spot": 0.65,
     "min_leg_m": 1100,
-    "two_per_leg_m": 3000,
+    "two_per_leg_m": 2000,
     "ambience": true,
     "ambience_every_s": 150
   },
@@ -411,7 +411,7 @@
     "whole_words": 26,
     "shell_game": true,
     "shell_places": 3,
-    "shell_gap_m": 300,
+    "shell_gap_m": 180,
     "shell_radius_m": 700,
     "shell_approach_m": 350,
     "shell_check_m": 30,
@@ -433,5 +433,21 @@
       "enabled": true,
       "full": true
     }
+  },
+  "v030": {
+    "_help": "V030: players_default = plan the enemy numbers for this many players when the request doesn't say ('for 4 people' in a request wins; live players count too). difficulty = normal | hard (hard = about 1.4x). qrf = a quick reaction force when the fight at the final site starts (HQ warns first, trucks arrive a few minutes later from the far side); wave_home = a checkpoint with men on the road home. search = leads are shown as search circles (search_circle_m), the final site is not marked until found; NPCs describe places instead of marking them or walking players to the door. fight_share = share of road diversions that are fights (checkpoint, ambush, patrol); mines_per_op = at most this many IEDs on the road per operation, always signposted and announced. false_guide_chance = chance an operation gets a local who leads players into an ambush (the story may add one itself). unreliable_locals = share of ordinary locals who guess, mix up and exaggerate. fresh_story = an operation asked for in chat / dashboard starts from a clean story (the old zeus_only notes of operation.json are not reused; a backup is kept); recent_ops = how many past operations the story must differ from.",
+    "players_default": 4,
+    "difficulty": "normal",
+    "qrf": true,
+    "qrf_delay_s": 45,
+    "wave_home": true,
+    "search": true,
+    "search_circle_m": 350,
+    "fight_share": 0.5,
+    "mines_per_op": 1,
+    "false_guide_chance": 0.5,
+    "unreliable_locals": 0.3,
+    "fresh_story": true,
+    "recent_ops": 6
   }
 }

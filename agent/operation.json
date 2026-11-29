@@ -1,9 +1,9 @@
 {
   "_help": "Edit before the operation. briefing: what HQ tells you (and all HQ knows at the start). zeus_behavior: how Zeus should behave. zeus_only: the story beats only Zeus knows (twists, people, surprises) - HQ never sees them. /op plan makes the plan file from this; /op start runs it. Zeus may update the briefing during play.",
-  "name": "Operation for operator 1641",
-  "briefing": "(dashboard, the operator) start the new op, consider it is done for 4 peoeple, and note let mahdi play it for real, eve though this is a test. Also let there be a nice briefigng with the mannander in the bunder at HQ (asked by operator)",
+  "name": "Operation for mahdi 0959",
+  "briefing": "(in-game from mahdi) create a mission go (asked by mahdi)",
   "zeus_behavior": "Lighthearted and funny, with dry humour - a friendly game master, not a narrator. Talk as little as possible: one short line, then let me play. Never narrate what I can already see, never lecture, never repeat yourself. A joke now and then is welcome, never during a firefight. HQ (callsign Overlord) stays in character: short, calm, a little sarcastic. If I'm really stuck, give me one helpful nudge, not the answer. Never cheat: anything that can kill me unseen gets a warning first.",
-  "players": "mahdi, solo rifleman (RHS), starts at HQ on foot; may ask for a vehicle at base",
+  "players": "4 players (mahdi) - plan the operation for a group of 4",
   "difficulty": "normal",
   "twists": "normal",
   "hq_intel_sources": [
@@ -12,21 +12,7 @@
     "patrol reports",
     "drone"
   ],
-  "plan_file": "operations/operation_for_operator_1641.plan.json",
-  "zeus_only": [
-    "AREA: a coastal fishing town that REALLY has docks (map_features docks), 2.5-5 km from HQ - a real drive. The van is off the coast road 1-1.5 km before the town. Stages are far enough apart that the trip matters.",
-    "PEOPLE: Kostas, a nervous, talkative fisherman (friendly, funny, smells of fish, worries about his boat). Corporal Benny Marsh, the courier driver, held captive - polite, complains a lot. Both must exist before the player reaches them.",
-    "ON THE WAY (diversions, unannounced unless noted): (a) between HQ and the van, a farmer flags the player down - his donkey cart lost a wheel; harmless, a bit of comic relief, he offers a tip about 'men in a white van' if helped. (b) between the van and the town, a burning car by the road with nobody around ('?' marker only once HQ hears of smoke) - inside, a second clue (a receipt from the fish warehouse). (c) on the way home, a teenager on a scooter tries to sell the player 'genuine NATO laptop chargers'. None of these are required.",
-    "1 atmosphere (first minutes of travel): a civilian car broken down on the road ahead, the driver kicking a tyre and waving at the player. Harmless. Nothing said about it.",
-    "2 the van: a NATO van in the ditch off the coast road, doors open, nobody inside, a few cartridges on the ground. Intel INSIDE the van (hidden in the glovebox): Benny's notebook - 'Kostas at the harbour says he can help. Laptop is in the grey case. If you read this, I owe you a beer.' It reveals the meeting point with Kostas at the edge of the harbour. Mark the van on the map at the start; mark Kostas's meeting point when the notebook is read.",
-    "3 telegraphed IED: on the coast road between the van and the town, a suspicious parked car with a large IED near it. HQ already warned of 'a surprise' (briefing); when the player is 500 m away, a local or intercepted radio confirms 'something nasty by a parked car on the coast road'. It can be found and destroyed, or driven/walked around.",
-    "4 meet Kostas (meet objective): he is at the edge of the docks. He says the laptop is in a grey case at the fish warehouse on the piers, 'two guards, both lazy, one eats all day'. He begs the player not to shoot his boat. He can lead the player close (puppet lead to the warehouse, route marked) but stops 100 m short: 'This is as brave as I get.'",
-    "5 the harbour: a small guarded scene ON THE REAL PIERS - two passive guards (hold fire until alarmed: they react the moment one is hit or shot near), a pickup or small truck by the warehouse with the grey case INSIDE it (intel in vehicle, 'grey case behind the seat'). Taking it = laptop recovered. A satchel or explosives may destroy it instead.",
-    "6 twist (when the laptop is taken or the guards are dealt with): the laptop's case also holds Benny's ID tag - he is alive and held in a shed or small building 150-300 m away along the waterfront (hostage_situation, 1-2 guards). HQ: 'Overlord: change of plan, we are not leaving Corporal Marsh behind.' update_briefing with the rescue. Mark the shed only once the player knows.",
-    "7 pressure (after the first shots at the harbour, or after the rescue): an enemy technical with 3-4 men drives in from OUTSIDE the town (never appears on cleared ground). One sourced HQ warning first: 'Intercepted radio: a technical heading your way from the <direction>.'",
-    "8 relief: an old fishing pickup with the keys in it, parked out of sight 100-200 m from the shed (placed before the player gets there). Kostas or Benny points to it ('Kostas's cousin's truck. Don't tell Kostas.').",
-    "9 endgame: extract to HQ with Benny alive (extract objective at HQ, marked). On the way back, a small enemy patrol or a passing convoy at a junction ahead - avoidable if the player spots it. HQ talks a bit more here: one steer, one 'well done', and a closing joke about the beer Benny owes.",
-    "FAIL STATES, kept fun: if Benny dies, HQ is gutted but the laptop still counts; if the laptop is destroyed instead of recovered, HQ: 'Not ideal, but nobody is buying it now.'"
-  ],
+  "plan_file": "operations/operation_for_mahdi_0959.plan.json",
+  "zeus_only": "",
   "briefing_changes": []
 }

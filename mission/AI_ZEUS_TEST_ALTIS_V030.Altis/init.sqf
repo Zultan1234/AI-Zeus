@@ -31,3 +31,5 @@ AIZ12_legacyImport = false;
 [] execVM "aizeus28_init.sqf";
 // V029: the commander in the barracks, the hunt, TFAR radio events, ACE support (only with ACE); loaded last
 [] execVM "aizeus29_init.sqf";
+// V030: group-sized operations; loaded last
+[] execVM "aizeus30_init.sqf";
