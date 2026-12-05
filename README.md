@@ -243,7 +243,7 @@ See [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) for every version, playte
 - **Operations can feel stale and repetitive:** they need more choices, twists and people who react.
 - **Voice (work in progress):** NPC replies queue up when several players talk at once (voice is not batched the way chat is); speech recognition sometimes picks the wrong language.
 - **ACE (work in progress):** medical, captives, interactions, IEDs and the arsenal are wired in, but not every ACE event has been tested in play.
-- **RHS:** the final mission uses RHS units. See [docs/NOTE_FOR_AI_ASSISTANTS.md](docs/NOTE_FOR_AI_ASSISTANTS.md) for how to make a version without RHS.
+- **Mods:** two missions are included: `AI_ZEUS_TEST_ALTIS_V030` (with RHS, ACE and TFAR) and `AI_ZEUS_TEST_ALTIS_NORHS_V030` (vanilla Arma 3, no mods needed). The same agent runs both; it detects which mods are loaded.
 
 **Future work:** “polish” is most of what remains, and it needs data from many live playtests:
 - better situational awareness;
@@ -269,7 +269,8 @@ See [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) for every version, playte
 │   ├── extension/, mod_src/  the Arma DLL bridge and its C source
 │   ├── sites/                cached map knowledge for Altis
 │   └── tests/                offline tests (182 pass: python -m unittest discover -s tests -p "test_v0[23]*.py")
-├── mission/AI_ZEUS_TEST_ALTIS_V030.Altis/   the Arma 3 mission (SQF)
+├── mission/AI_ZEUS_TEST_ALTIS_V030.Altis/         the Arma 3 mission, RHS version (SQF)
+├── mission/AI_ZEUS_TEST_ALTIS_NORHS_V030.Altis/   the same mission for vanilla Arma 3 (no mods)
 ├── voice_agent/              Voice Agent V004 (TeamSpeak bot + plugin source) - work in progress
 ├── tools/youtube_extractor/  Colab notebook that mines human-Zeus videos for tuning data
 └── docs/

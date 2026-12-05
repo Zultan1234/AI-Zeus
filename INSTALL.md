@@ -18,10 +18,16 @@ Only the **host** (the player who hosts the Arma mission) runs AI Zeus. Other pl
 | TeamSpeak 3 **3.5.x** | Optional, for voice. The plugin is built for 3.5.x (API 24); a 3.6.x build is included |
 
 ### Arma mods (Arma 3 Launcher)
-- **Required for this mission:** CBA_A3, RHSAFRF, RHSUSAF, RHSGREF, RHSSAF.
-- **Supported, optional:** ACE3 *(work in progress)* and Task Force Arrowhead Radio (TFAR). AI Zeus detects both.
+There are **two versions of the mission**; pick one:
+
+| Mission | Mods needed |
+|---|---|
+| `AI_ZEUS_TEST_ALTIS_V030` | CBA_A3, RHSAFRF, RHSUSAF, RHSGREF, RHSSAF; it also uses ACE3 and TFAR |
+| `AI_ZEUS_TEST_ALTIS_NORHS_V030` | **none**: vanilla Arma 3 |
+
+- **ACE3** *(work in progress)* and **TFAR** are optional with the no-RHS mission: AI Zeus detects both.
 - **Nice to have:** Zeus Enhanced, A3 Thermal Improvement, CH View Distance.
-- **Don’t have RHS?** You need a no-RHS version of the mission. See [docs/NOTE_FOR_AI_ASSISTANTS.md](docs/NOTE_FOR_AI_ASSISTANTS.md), which tells an AI assistant how to make one for you.
+- **Load the RHS mission without RHS and it won’t work:** Arma drops its units, and you spawn on an empty map at the corner. Use the no-RHS mission instead.
 
 ![Launcher mods](docs/images/install_launcher_mods.png)
 
@@ -55,11 +61,11 @@ Both start scripts load this file. If you prefer, set `DEEPSEEK_API_KEY` and `EL
 ---
 
 ## 4. Install the mission
-1. Copy `mission\AI_ZEUS_TEST_ALTIS_V030.Altis` into your missions folder:
+1. Copy `mission\AI_ZEUS_TEST_ALTIS_V030.Altis` (RHS) **or** `mission\AI_ZEUS_TEST_ALTIS_NORHS_V030.Altis` (no mods) into your missions folder:
    `Documents\Arma 3\mpmissions\` (or `OneDrive\Documents\Arma 3\mpmissions\` if your Documents folder is on OneDrive).
 2. Open `agent\config.json` in a text editor and set:
    - `"mission_dir"`: the full path of that mission folder, with **double backslashes**, e.g.
-     `"C:\\Users\\YOU\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V030.Altis"`;
+     `"C:\\Users\\YOU\\Documents\\Arma 3\\mpmissions\\AI_ZEUS_TEST_ALTIS_V030.Altis"` (or `..._NORHS_V030.Altis`);
    - `"arma_dir"`: leave empty if Arma is in the default Steam folder; otherwise e.g. `"D:\\SteamLibrary\\steamapps\\common\\Arma 3"`;
    - `"admins"`: your in-game name, e.g. `["yourname"]`. Admins’ `@zeus` orders and radio calls are carried out literally. **Note:** with names in this list, only admins can say “go” to start an operation.
 
@@ -117,7 +123,7 @@ The bot is a **second TeamSpeak 3 client** on the host PC, running only the AI Z
    - Start it **before** Arma: it installs the DLL into the Arma folder.
    - The dashboard opens at http://127.0.0.1:8765.
 4. *(Voice, optional)* `voice_agent\start_voice_v004.bat` → choose **1 TeamSpeak bot**. The first run installs numpy, scipy and sounddevice.
-5. Start Arma and **host** `AI_ZEUS_TEST_ALTIS_V030`. Your friends join.
+5. Start Arma and **host** the mission you installed (`AI_ZEUS_TEST_ALTIS_V030` or `AI_ZEUS_TEST_ALTIS_NORHS_V030`). Your friends join.
 6. The agent console should show `mission connected (fast bridge alive)` and `orders now arrive via the aizeus DLL`.
 
 Run only **one** AI Zeus agent at a time.
