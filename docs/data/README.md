@@ -11,6 +11,7 @@ Small CSV files with the measurements quoted in the README and the evaluation. P
 | `final_session_v030.csv` | All measurements from the final 4-player game |
 | `player_memory_stats.csv` | How much the agent remembered about each player after the last games (anonymised) |
 | `requests_2026-12-05.csv` | Every request of the two 5 December sessions, with what happened, seconds to the result, outcome and who was at fault |
+| `baseline_rules_2026-12-05.csv` | The same 26 requests routed by a rules-only baseline, against the agent's first action (made by `tools/baseline/rules_baseline.py`) |
 | [`traces/`](traces/) | Raw agent console logs of four 5 December sessions (anonymised, nothing removed) and the faults traced through them |
 | [`human_zeus_videos/`](human_zeus_videos/) | What we extracted from 4 recordings of human-Zeus operations: summaries, statistics and 868 events |
 

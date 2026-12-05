@@ -34,6 +34,7 @@ AI Zeus was built as the project for **EECE 503P** (application path). This page
 ## 3. Agentic design
 See [DESIGN.md, section 1](DESIGN.md#1-who-decides-what) for who decides what: the model, code, or the human. The README has the architecture diagram and the flowchart.
 - **A decision that changed the outcome:** V028 moved operation layout from the model to code. In V027 the model's layout put the first objective about 500 m out to sea, and the operation stalled for 13 minutes. With code-owned layout, sites land in different towns at least 800 m apart, and the final game reached debrief.
+- **A simpler design on the same 26 requests:** a rules-only keyword router ties with the agent at 20/26 right on the first try, with no overlap in failures: the rules miss typos and questions, the agent misses existing state. Spelled correctly, the rules would strike the players' own tank, which the agent refused. See [REVIEW_ADDENDUM.md, section 5b](REVIEW_ADDENDUM.md#5b-a-simpler-design-on-the-same-26-requests-criteria-3-and-4).
 - **Simpler designs tried on the same task and rejected:** three timed agents (V1), a code-writing pipeline (V3, too slow), and a strict gated kernel (V021, safe but no fun).
 
 ## 4. Baseline and test design
@@ -41,6 +42,7 @@ See [DESIGN.md, section 1](DESIGN.md#1-who-decides-what) for who decides what: t
   - **"the model owns everything":** V1–V011 and V027;
   - **"strict kernel":** V021. It built no operations, every vehicle request gave a quad 80–110 m away, and replies were canned.
 - **Version-over-version comparison:** the same story family ("Lost Parcel" / "The Grey Case": a crashed courier van, an informant, a hostage) ran in V024, V025, V027, V028, V029 and V030.
+- **Matched baseline run (5 Dec):** the rules-only router on the same 26 requests, inputs and scoring rule ([tools/baseline/rules_baseline.py](../tools/baseline/rules_baseline.py), [data/baseline_rules_2026-12-05.csv](data/baseline_rules_2026-12-05.csv)).
 - **Limits, stated honestly:**
   - the developers chose the cases;
   - the playtests were small (1–4 players);

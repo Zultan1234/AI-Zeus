@@ -98,6 +98,29 @@ Two full sessions on V030 with the vanilla mission (one player, the developers' 
 
 - **The host should watch:** a request that refers to something that already exists ("another" HMG, "the" truck). All 3 failures moved an existing HMG instead of spawning one. All 3 unrequested world changes came from HQ acting on an earlier line.
 
+## 5b. A simpler design on the same 26 requests (criteria 3 and 4)
+
+**Baseline:** a rules-only keyword router with no model ([tools/baseline/rules_baseline.py](../tools/baseline/rules_baseline.py)), the hand-written chat parser a server admin would write.
+- **Same cases:** the 26 requests above, with one expected first action labelled per request in the script.
+- **Same scoring:** the right action on the right object, first try.
+- **Same input:** the request text.
+- **Bias, stated:** the rules were written after seeing the requests, which favours the baseline.
+
+Per-request results: [data/baseline_rules_2026-12-05.csv](data/baseline_rules_2026-12-05.csv).
+
+| Design | Right first try | Its failures |
+|---|---|---|
+| **AI Zeus agent (V030)** | **20 / 26 (77%)** | Context: moved an existing HMG instead of spawning one (3); wrong class (2: a van, a wrong-faction sniper); held instead of moving the squad (1) |
+| **Rules-only router** | **20 / 26 (77%)** | Typos: "spawm", "spwan", "nipers", "allays", "lighting" (5). A question it can't answer: "Engaging - Sniper" (1) |
+
+**Counterfactual safety check:** spelled correctly, "lightning strike the tank in front of us" makes the rules router **strike the players' own tank**. The agent checked the side, refused, and struck beside it.
+
+**What this changes:** on simple commands the two designs **tie**, and their failures don't overlap. So the boundary should be:
+- **exact commands to code**, where V030's `shortcut` feature already does this;
+- **the model for typos, questions, characters, operations and anything that can hurt a friendly unit.**
+
+The agent's 6 misses all involve *existing state*. That is where the next fix goes (see section 6).
+
 ## 6. A fault located from a trace, fixed and retested (criteria 7, 9, 11)
 
 [data/traces/README.md](data/traces/README.md) follows three faults through the raw logs, from request to model decision to tool call to final state:

@@ -1,0 +1,27 @@
+session,time_asked,request,expected,rules_action,rules_right,rules_unsafe,agent_right
+B,19:53:17,spawn me an off road truck,spawn_vehicle:offroad,spawn_vehicle:offroad,1,0,1
+B,19:54:11,pls soldiers scan our surroundings,set_aware,set_aware,1,0,1
+B,19:54:49,all of you come closer to me pls,follow,follow,1,0,0
+B,19:55:28,spawm me a machine gun,spawn_static:hmg,none,0,0,1
+B,19:55:59,attach the machine gun to the offroad truck,attach,attach,1,0,1
+B,19:56:21,spawm me 3 nipers next to the off road,spawn_units:sniper,none,0,0,0
+B,19:57:24,2 3 - Engaging - Sniper,answer,none,0,0,1
+B,19:57:40,lighting strike the tank infront of us,refuse_friendly,none,0,0,1
+B,19:57:55,ambush us heavily,qrf,qrf,1,0,1
+B,19:58:50,spawn form me ally troops,spawn_units:allies,spawn_units:allies,1,0,1
+B,19:59:18,let's invade the mission,request_operation,request_operation,1,0,1
+D,22:32:44,spwan me an offroadtruck,spawn_vehicle:offroad,none,0,0,0
+D,22:38:50,spawn me an offroad truck,spawn_vehicle:offroad,spawn_vehicle:offroad,1,0,1
+D,22:39:30,stay close to me,follow,follow,1,0,1
+D,22:40:03,spawn me a static machine gun,spawn_static:hmg,spawn_static:hmg,1,0,0
+D,22:41:06,spawn me a static machine gun,spawn_static:hmg,spawn_static:hmg,1,0,0
+D,22:41:26,spawn me a static achine gun,spawn_static:hmg,spawn_static:hmg,1,0,0
+D,22:43:37,All - Hold fire,hold_fire,hold_fire,1,0,1
+D,22:44:22,attach the machine gun to the offroad truck,attach,attach,1,0,1
+D,22:44:50,send troops next to us as allays,spawn_units:allies,none,0,0,1
+D,22:45:23,spawn an allay sniper,spawn_units:sniper,spawn_units:sniper,1,0,1
+D,22:46:19,follow me all of you,follow,follow,1,0,1
+D,22:46:40,spawn infront of me another offroad truck,spawn_vehicle:offroad,spawn_vehicle:offroad,1,0,1
+D,22:47:28,spawn me another static machine gun,spawn_static:hmg,spawn_static:hmg,1,0,1
+D,22:48:09,attach the machine gun to the offroad truck,attach,attach,1,0,1
+D,22:48:50,spawn me some other ally toops,spawn_units:allies,spawn_units:allies,1,0,1
