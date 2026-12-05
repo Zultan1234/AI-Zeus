@@ -61,7 +61,6 @@ Failures included:
 | 8–9 Nov | V018 | 1 | 16 min | Every op failed |
 
 - **The V020 timing audit:** 17 min 36 s from request to a playable operation.
-- **V030 scorecard:** of its promises, 3 passed, 5 were partial, 1 failed and 2 were not triggered (README, section 1).
 - **Combat in the final game:** 35 kills, 0 players killed by the enemy. That is a finding (the enemy is too weak), not a success.
 
 All sessions: [data/playtests.csv](data/playtests.csv).
@@ -197,6 +196,6 @@ More failure types and their status: [EVALUATION.md, section 6](EVALUATION.md#6-
 - **Personas:** Zeus, HQ "Overlord", the general, NPCs.
 - **Tool use / function calling:** 123 tools.
 - **Short- and long-term memory:** sitreps and the journal; player profiles and the operation store.
-- **Evaluation and monitoring:** logs, the dashboard, scorecards, rated decisions.
+- **Evaluation and monitoring:** logs, the dashboard, rated decisions.
 - **Human in the loop:** admin approval and host nudges.
 - **Cost-aware design:** prompt caching, shortcuts, a cheap model.

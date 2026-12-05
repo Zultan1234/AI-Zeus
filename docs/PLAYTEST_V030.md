@@ -39,7 +39,6 @@
 ## Results
 - **Player ratings:** 8–9, 7 and 8.5 out of 10, an average of about 8.0.
 - **Combat:** 35 enemies killed and 0 players killed by the enemy, so it was too easy.
-- **V030 goals:** 3 passed, 5 partial, 1 failed and 2 not triggered (see README, section 1).
 
 ## What went well
 - **Sandbox Zeus:** kits, vehicles, aircraft, attachments with camera checks, teleporting a late player in, and the jokes.

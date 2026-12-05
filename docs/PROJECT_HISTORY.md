@@ -823,22 +823,6 @@ The agent is a stack of layers: `zeus_v030.py` → V029 → V028 → … → V02
     - two Apaches crashed into each other ("three metres of sky");
     - the feedback round at 22:00.
 
-### Scorecard: what V030 promised
-| V030 promise | Result |
-|---|---|
-| Enemies sized for the group (4 players: 13/10/6) | ⚠️ Planned correctly; only 7 in the building (the shed had one floor); QRF partly arrived; checkpoint ✓ |
-| A new story every time | ❌ The Grey Case again (via the chat brain), with three civilians named Kostas |
-| Search circles, final site unmarked, "Target" only on arrival | ⚠️ The code did this; HQ and the director's own markers and bearings undid it |
-| NPCs describe and don't point | ⚠️ Not tested (informant skipped); the invented NPCs just denied everything |
-| QRF warning, then trucks from the far side | ⚠️ Warning ✓; trucks came from the players' side; one got stuck |
-| Checkpoint on the road home, announced | ✅ |
-| About half the diversions are fights | ❓ Only 2 were seen (a herd, an IED) |
-| At most one IED, signposted **and** announced | ⚠️ Signposted, not announced |
-| False guide (50%) | ❓ Didn't happen this run |
-| ACE Arsenal; no extra boxes; no second commander | ✅ (sometimes too strict) |
-
-**About 3 clear passes, 5 partial, 1 fail and 2 untested.**
-
 ### What went well
 - **Zeus as a sandbox game master.** Kits, vehicles, aircraft, attachments with camera checks, teleporting a late player in, swapping vehicles to RHS, the jokes. It played like a human Zeus, and it's what players praised most.
 - **The operation's structure held:** briefing → lead → hunt → close-quarters clearing → QRF → checkpoint on the road home → debrief. It lasted **52 minutes**, against 15 the game before.

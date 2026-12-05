@@ -25,7 +25,7 @@
 
 ## 2. Evaluation method
 
-We used six kinds of evidence. Every number in the README comes from one of them.
+We used five kinds of evidence. Every number in the README comes from one of them.
 
 | # | Method | What it measures | How it was done |
 |---|---|---|---|
@@ -33,8 +33,7 @@ We used six kinds of evidence. Every number in the README comes from one of them
 | 2 | **Player ratings** | Is it fun? | After a session, each player rated it out of 10 and said what was good and bad. The final round was recorded on video ([feedback video](https://youtu.be/lUA-0zEvoHc)). [data/ratings.csv](data/ratings.csv) |
 | 3 | **Log analysis** | What really happened, second by second | The agent writes a console log, a trace of every model call, a combat journal and an operation database (SQLite); the mission writes Arma's `.rpt` log. After each game we compared what the AI **said** with what the game **recorded**: kills, task completions, timings, tokens, cost. |
 | 4 | **Rated AI decisions** | Are its decisions good? | In the V020P prototype, the AI ran in "shadow" mode next to the host: it decided but didn't act. Each decision went into a review sheet and the host rated it good, acceptable, bad or unsafe. Pass line: 70% good or acceptable. [data/decision_review_v020p.csv](data/decision_review_v020p.csv) |
-| 5 | **Version scorecards** | Did a version deliver what it promised? | Each version's notes listed its goals. After the playtest, each goal was checked against the logs and marked passed, partial, failed or not triggered (README, section 1). |
-| 6 | **Offline tests** | Does the code still do what it should, without the game? | Python unit tests with a fake game. They run in seconds and caught regressions between versions. [data/offline_tests.csv](data/offline_tests.csv) |
+| 5 | **Offline tests** | Does the code still do what it should, without the game? | Python unit tests with a fake game. They run in seconds and caught regressions between versions. [data/offline_tests.csv](data/offline_tests.csv) |
 
 Other methods used along the way (shadow mode, replaying real logs, fault injection, the automatic self-test) are described in [DESIGN.md, section 4](DESIGN.md#4-how-versions-were-made-and-checked). A table of real failures with expected and actual behaviour and the fix (a failure matrix) is in [COURSE_EECE503P.md, section 9](COURSE_EECE503P.md#9-failure-handling-failure-matrix).
 
@@ -105,7 +104,6 @@ Before the architecture review we wrote down what a good human Zeus does (12 req
 | R11 | Every action done once and checked before it is reported | ✅ | Truth gate, duplicate guards, honest tasks; three empty orders are the exception |
 | R12 | Respects the players' time and choices | ✅ | "Move out" one minute after the briefing; late players teleported in; players choose time and approach |
 
-**6 met, 6 partly met, none missing.**
 
 ## 6. Failure catalog: what was fixed
 
@@ -132,7 +130,7 @@ At V020 we catalogued every kind of failure from the logs (13 kinds). Their stat
 We want to be clear about what these numbers can and cannot show:
 - **Small sample.** One final game with four players; three ratings. The raters were friends of the team and knew an AI was running the game.
 - **No control group.** We didn't run the same operation with a human Zeus for comparison; the human-Zeus videos are a different community and different missions.
-- **Our own judgement.** The decision ratings, scorecards and requirements check were done by the team. The V020P review rated only 7 decisions.
+- **Our own judgement.** The decision ratings and the requirements check were done by the team. The V020P review rated only 7 decisions.
 - **One map.** Everything was tested on Altis.
 - **Logs can miss things.** What players saw on screen is inferred from logs and the feedback video.
 - **Models change.** Results depend on the DeepSeek model of November 2026.

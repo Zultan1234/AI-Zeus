@@ -77,20 +77,6 @@ Agent V030 + mission `AI_ZEUS_TEST_ALTIS_V030` with RHS, ACE and TFAR, plus Voic
 | Player from Kuwait | 7 / 10 | Pretty good and very convenient: when he joined, it teleported him straight to the squad. **Awareness of what is happening in the game is the main thing holding it back**; fixing that would improve it a lot. Impressive. |
 | Second player from Romania | 8.5 / 10 | Funny, needs polish, but nice and fun. |
 
-### Scorecard of the final version’s own goals (checked against the logs)
-
-| V030 goal | Result |
-|---|---|
-| Enemies sized for the group (4 players: 13 in the building / QRF of 10 / 6 on the road home) | ⚠️ Planned correctly; the building held 7 (one floor); QRF partly arrived; road-home checkpoint ✅ |
-| A new story every time | ❌ The previous game’s story leaked back through the chat brain’s memory |
-| Players find the target themselves (search circles, “Target” only on arrival) | ⚠️ The code did it; the live model’s own markers undid it |
-| QRF warning, then trucks | ⚠️ Warning ✅; trucks came from the players’ side and one got stuck |
-| Checkpoint on the road home, announced | ✅ |
-| At most one IED, signposted and announced | ⚠️ Signposted, not announced |
-| No duplicate arsenal or commander | ✅ |
-
-**3 passed · 5 partial · 1 failed · 2 not triggered** (the false guide and the road-fight share didn’t come up).
-
 ### Improvement over time
 
 | Version | Date | Measured result |
