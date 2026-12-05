@@ -103,7 +103,7 @@ Type these in the agent window. Plain text (no `/`) is an order, carried out lit
   3. register both in `install()`;
   4. end the tool's reply with what the game confirmed, never what was intended;
   5. add an offline test with the fake game (`tests/fake27.py` and earlier harnesses).
-- **Offline tests:** `python -m unittest discover -s tests -p "test_v0[23]*.py"` (182 pass).
+- **Offline tests:** `python -m unittest discover -s tests -p "test_v0[23]*.py"` (195 pass).
 
 ## 6. SQF and Arma pitfalls we learned the hard way
 

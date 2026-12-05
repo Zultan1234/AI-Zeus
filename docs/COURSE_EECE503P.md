@@ -10,7 +10,7 @@ AI Zeus was built as the project for **EECE 503P** (application path). This page
 |---|---|
 | Repository and setup instructions | this repo; [INSTALL.md](../INSTALL.md); [setup and demo video](https://youtu.be/qmvsIQ-y0CE) |
 | Demo | [full 1-hour operation with 4 players, with Zeus's decisions explained](https://youtu.be/iZ0Zf4zkaY4) |
-| Evaluation suite, tests and results | [EVALUATION.md](EVALUATION.md); `agent/tests/` (182 tests pass for V022–V030) |
+| Evaluation suite, tests and results | [EVALUATION.md](EVALUATION.md); `agent/tests/` (195 tests pass for V022–V030); [REVIEW_ADDENDUM.md](REVIEW_ADDENDUM.md) |
 | Traces and metrics | [data/](data/); trace examples in section 7 below |
 | Failure and security analysis | sections 9–11 below; [DESIGN.md](DESIGN.md#3-the-safety-design) |
 | User feedback | [feedback video](https://youtu.be/lUA-0zEvoHc); [data/ratings.csv](data/ratings.csv) |
@@ -65,6 +65,8 @@ Failures included:
 
 All sessions: [data/playtests.csv](data/playtests.csv).
 
+**Request-level results, 5 December** (26 requests in 2 sessions, every one scored, raw logs included): 15 correct, 2 correct with the message wrongly blocked, 3 recovered, 2 with an unrequested side effect, 4 not met. Median 9 s to a correct result. See [REVIEW_ADDENDUM.md, section 5](REVIEW_ADDENDUM.md#5-every-request-of-5-december-scored-criteria-5-and-8) and [data/requests_2026-12-05.csv](data/requests_2026-12-05.csv).
+
 ## 6. Tools, state and interface
 - **Tools:** 123 in V030, listed in [TOOLS.md](TOOLS.md). Arguments are checked before a tool runs. Unknown places are refused, and a refusal says how to fix the request ("REFUSED: … give the place in words").
 - **State and memory:**
@@ -78,9 +80,12 @@ All sessions: [data/playtests.csv](data/playtests.csv).
   - HQ and NPC voices in TeamSpeak;
   - map markers and the briefing;
   - the web dashboard at 127.0.0.1:8765.
+- **Malformed model replies:** turned into a recoverable error, never half-parsed; tested in `agent/tests/test_v030_review.py` ([REVIEW_ADDENDUM.md, section 4](REVIEW_ADDENDUM.md#4-malformed-model-replies-criterion-6)).
 - **Stale state at a real interface:** in V027 a moved objective kept its old success check at sea. V028 made any move of an objective also move its check.
 
 ## 7. Traces and diagnosis
+**Raw logs** of four sessions (5 Dec, anonymised, nothing removed): [data/traces/](data/traces/). Three faults are traced there from request to final state. One, a truth-check false positive, was fixed in code (`agent/zeus30/truth30.py`) and retested by replaying the exact trace lines (`TestPlacedIsNotDead`).
+
 Every session writes a timestamped console log with role tags (`DIRECTOR`, `CHAT`, `HQ`, `NPC`, `GAME`, `OP`, `WARN`), a trace of every model call, and a voice log (JSONL).
 
 - **Failure trace (V028):**
@@ -113,6 +118,8 @@ Every session writes a timestamped console log with role tags (`DIRECTOR`, `CHAT
 | Voice: speech-to-text | about $0.12 per hour of actual speech |
 | Voice: speed | median 1.2 s to first audio, max 8.7 s |
 | Model speed | median decision 4.4 s, 90th percentile 21 s |
+
+**Cost per successful operation**, with failed runs counted: $2.10 over 13 operation-era sessions, 4 documented successes, giving **$0.52** ($0.70 strict). Reliability, not price, decides the design. See [REVIEW_ADDENDUM.md, section 1](REVIEW_ADDENDUM.md#1-cost-per-successful-operation-criterion-8).
 
 **Cost-saving decisions:**
 - Zeus is text only;
@@ -159,7 +166,8 @@ More failure types and their status: [EVALUATION.md, section 6](EVALUATION.md#6-
 - **Evidence:**
   - in V030 the guard refused three attempts to restart the last game's story without a request;
   - in V028 a radio check was not taken as an operation request.
-- **Residual risk:** the live model can still place markers and give bearings that undo "find it yourselves". See also [DESIGN.md, section 3](DESIGN.md#3-the-safety-design).
+- **Tested with safe fixtures:** `agent/tests/test_v030_review.py`. A non-admin's "go", or a false claim to be an admin, approves nothing; an admin's still works. Removing the admin check on purpose makes 5 of these tests fail. See [REVIEW_ADDENDUM.md, section 3](REVIEW_ADDENDUM.md#3-human-control-tested-with-safe-fixtures-criterion-10).
+- **Residual risk:** the default config (`admins: []`, `anyone_can_approve: true`) lets any player in the game approve an operation; list admins for a public server. The live model can still place markers and give bearings that undo "find it yourselves". See also [DESIGN.md, section 3](DESIGN.md#3-the-safety-design).
 
 ## 11. Error analysis and regression
 - **Agent (model) mistakes:**
@@ -174,7 +182,7 @@ More failure types and their status: [EVALUATION.md, section 6](EVALUATION.md#6-
 - **Data faults:**
   - speech recognition heard Arabic or English as Chinese, Hindi or Romanian;
   - a wrong voice gender.
-- **Regression:** the offline tests grew with the fixes, from 19 (V4) to 588 (V020P); 182 cover V022–V030. See [data/offline_tests.csv](data/offline_tests.csv).
+- **Regression:** the offline tests grew with the fixes, from 19 (V4) to 588 (V020P); 195 cover V022–V030. See [data/offline_tests.csv](data/offline_tests.csv). Failures grouped by consequence (trust / stall / experience) and by fault: [REVIEW_ADDENDUM.md, section 2](REVIEW_ADDENDUM.md#2-failures-grouped-by-consequence-criterion-11).
 
 ## 12. Engineering quality
 - **Separate parts:**
@@ -188,7 +196,7 @@ More failure types and their status: [EVALUATION.md, section 6](EVALUATION.md#6-
 
 ## 13. Reproducibility
 - **Setup:** [INSTALL.md](../INSTALL.md) and the [setup video](https://youtu.be/qmvsIQ-y0CE).
-- **Offline tests:** from `agent\`, run `python -m unittest discover -s tests -p "test_v0[23]*.py"`, which gives 182 OK.
+- **Offline tests:** from `agent\`, run `python -m unittest discover -s tests -p "test_v0[23]*.py"`, which gives 195 OK. The same command runs in CI on every push ([.github/workflows/tests.yml](../.github/workflows/tests.yml)).
 - **Settings and data:** every number links to [data/](data/), and the settings to `agent/config.json`.
 - **What can't be reproduced without the game:** live play needs Arma 3, the mods (or the vanilla mission) and players. [PLAYTESTING.md](PLAYTESTING.md) explains how anyone can run a session and send us the logs.
 

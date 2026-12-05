@@ -22,7 +22,7 @@ This is the short version. Every version, every playtest and every decision is i
 | **Recorded play sessions** | **33 sessions, about 24 hours** of logged play with the agent running (stage 1: 3.0 h, stage 2: 7.2 h, stage 3: 7.9 h, stage 4: 6.1 h, including the setup video recorded on 5 December) |
 | **Model calls in those sessions** | about 2,100 |
 | **DeepSeek cost of all logged sessions** | about **$4.70** in total |
-| **Offline tests** | grew from 19 (V4) to 588 (V020P); 182 for the final line of versions (V022–V030), all passing |
+| **Offline tests** | grew from 19 (V4) to 588 (V020P); 195 for the final line of versions (V022–V030), all passing |
 | **Outside review** | one full architecture review (12–13 November) that led to the V020P prototype and the V021 rebuild |
 | **Study material** | 4 recorded human-Zeus operations, about 8 hours of video, mined for behaviour ([HUMAN_ZEUS_VIDEOS.md](HUMAN_ZEUS_VIDEOS.md)) |
 

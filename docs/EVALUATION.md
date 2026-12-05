@@ -83,7 +83,7 @@ Final game: **29 November 2026**, Agent V030 + Voice Agent V004, 4 players, RHS 
 | Voice listening cost | about $0.12 per hour of speech | Voice V003 |
 | Final-game voice | 687 lines heard, 150 spoken, about 8,400 ElevenLabs characters | V030 + Voice V004 |
 
-Offline tests grew from 19 (V4) to 588 (V020P). The tests for the final line of versions (V022–V030) are 182, all passing.
+Offline tests grew from 19 (V4) to 588 (V020P). The tests for the final line of versions (V022–V030) are 195, all passing (13 added on 5 Dec: [REVIEW_ADDENDUM.md](REVIEW_ADDENDUM.md)).
 
 ## 5. Requirements check
 
@@ -141,7 +141,7 @@ We want to be clear about what these numbers can and cannot show:
   ```
   python -m unittest discover -s tests -p "test_v0[23]*.py"
   ```
-  182 tests, about 20 seconds, all passing. The older suites (`test_v006`–`test_v019`) were written for earlier versions; some of their tests now fail or are skipped because later versions changed that behaviour on purpose.
+  195 tests, about 20 seconds, all passing. The older suites (`test_v006`–`test_v019`) were written for earlier versions; some of their tests now fail or are skipped because later versions changed that behaviour on purpose.
 - **A play session:** the agent writes its console log to `agent/logs/`, a trace of every model call to `zeus_trace.jsonl`, and the operation state to `ops_v030.db`. The dashboard shows tokens and cost live.
 - **Player profiles:** `agent/memory/players/` after a session.
 - **Human-Zeus videos:** re-run [`tools/youtube_extractor`](../tools/youtube_extractor/).

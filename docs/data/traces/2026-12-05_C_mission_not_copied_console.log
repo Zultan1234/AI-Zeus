@@ -1,0 +1,38 @@
+Start this BEFORE Arma: it installs the aizeus DLL in the Arma 3 folder. BattlEye OFF, old @AIZeus mod unticked.
+21:54:22 [SYSTEM  ] keys: DEEPSEEK_API_KEY (from start_v012.bat / environment)
+21:54:22 [SYSTEM  ] model director: deepseek/deepseek-flash +thinking
+21:54:22 [SYSTEM  ] model consult: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model officer: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model designer: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model hq: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model gm: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model npc: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model ambient: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model compress: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] model coder: deepseek/deepseek-flash
+21:54:22 [SYSTEM  ] QuickEdit disabled (clicking the console can no longer freeze the agent) | console log: C:\AIZeus\agent\logs\console_20261205_215422.log
+21:54:22 [SYSTEM  ] priority above normal, power throttling off
+21:54:22 [SYSTEM  ] compositions: 2461 hand-made scenes in the library
+21:54:22 [SYSTEM  ] sites: 4597 measured places on Altis from the cache
+21:54:22 [SYSTEM  ] V022: twists off (the brain decides; planned events replace the random twist deck)
+21:54:22 [SYSTEM  ] V022: shortcut off (the brain decides; planned events replace the random twist deck)
+21:54:22 [SYSTEM  ] V022: one brain | operation file operation.json: Operation for mahdi 0959 | plan operation_for_mahdi_0959.plan.json
+21:54:22 [SYSTEM  ] V023: attach by key + ledger | map features cached (147 places) | no pop-in | intel in vehicles | directions + markers | honest objectives
+21:54:22 [SYSTEM  ] V024: talk less | one task at a time + progress arrows | clutter caps | secret people | attach v2 with camera fit | scenes off roads | operations with travel and diversions | heli stays down
+21:54:22 [SYSTEM  ] V025: diversions on the way (8 per op, really placed) | a building to clear room by room in every op | map janitor | 'go' works for every player | give_kit | /note
+21:54:22 [SYSTEM  ] V026: honest tasks (meet = talk, search = search, home = travelled) | a diversion on every journey | AI aim 0.18 | distant fights + flybys | map arrows turned | spawn guard | bed seat
+21:54:22 [SYSTEM  ] V027 dashboard: http://127.0.0.1:8765
+21:54:22 [SYSTEM  ] V027_SPUI: dashboard + map + token tally + voice link (Voice Agent V003); Zeus stays text only
+21:54:22 [SYSTEM  ] V028: spread-out ops (leads -> a building to clear, sites >= 800 m apart) | one budget | the general's briefing | now / dusk / night, loud / stealth / undercover | NPC voices within 10 m | no ambush diversions | operation.json stays yours
+21:54:22 [SYSTEM  ] V029: director fixed | the commander briefs in the barracks ('move out' starts the op) | the hunt: 3 possible places, he is at the last one checked | short markers | TFAR: HQ hears radio calls only (any LR) | ACE when loaded | one op path | no player names for NPCs
+21:54:22 [SYSTEM  ] V030 roads: about 50% of diversions are fights; at most 1 signposted IED per op
+21:54:22 [SYSTEM  ] V030: planned for 4 players (normal) unless the request says otherwise | QRF + checkpoint on the way home | find it yourselves (search circles, no target marker) | 50% road fights, max 1 signposted IED | false guide 50% | a fresh story each time
+21:54:22 [SYSTEM  ] delivery: DLL up to date in C:\Program Files (x86)\Steam\steamapps\common\Arma 3
+21:54:22 [SYSTEM  ] delivery: R2T camera: DLL up to date in C:\Program Files (x86)\Steam\steamapps\common\Arma 3
+21:54:22 [SYSTEM  ] delivery: game-folder link ready
+21:54:22 [SYSTEM  ] delivery: REMINDER: untick the old @AIZeus mod in the Launcher - V010 needs only the DLL in the game folder; BattlEye must be OFF
+21:54:22 [SYSTEM  ] tailing Arma3_x64_2026-12-05_21-36-23.rpt
+21:54:22 [SYSTEM  ] AI Zeus V030 | mission C:\Users\<user>\OneDrive - <org>\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_NORHS_V030.Altis | skills 2 | /help
+21:54:22 [SYSTEM  ] features on: task_board, verifier, honest_comms, spatial, task_officers, comms_director_link, governor, mission_designer, persona, pilot_voice, quiet_radio, duplicate_guard, nearby_help, npc_any_ai, npc_initiative, encounters, markers, registry, comms_context, comms_batching, ambience, buildings, cost_rules, skip_idle, thinking_on_demand, action_rules, shortcut, fuzzy_enemy_info, map_draw, location_tools, surrender_talk, eyes, truth_gate, puppet_gate, commander, promise_guard, town_life, sites, claims, action_lifecycle, vision, compositions, pacing, ground
+21:55:08 [SYSTEM  ] tailing Arma3_x64_2026-12-05_21-55-03.rpt
+21:55:22 [WARN    ] NO mission heartbeat yet: the mission's command importer is not running (chat can still arrive). Check the Arma .rpt for errors near 'AIZ5'. ext folder: 8 waiting (7 older than 6 s - fast channel NOT being read)

@@ -1,0 +1,19 @@
+name: offline tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline tests for V022-V030 (no game, no model, no API key)
+        working-directory: agent
+        run: python -m unittest discover -s tests -p "test_v0[23]*.py"
+      - name: The tests must not change tracked files
+        run: git diff --exit-code -- . ':(exclude)agent/skills'

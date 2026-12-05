@@ -286,7 +286,7 @@ The full list, in priority order, is in [docs/DESIGN.md, section 6](docs/DESIGN.
 │   ├── config.json           settings (set mission_dir here)
 │   ├── extension/, mod_src/  the Arma DLL bridge and its C source
 │   ├── sites/                cached map knowledge for Altis
-│   └── tests/                offline tests (182 pass: python -m unittest discover -s tests -p "test_v0[23]*.py")
+│   └── tests/                offline tests (195 pass: python -m unittest discover -s tests -p "test_v0[23]*.py")
 ├── mission/AI_ZEUS_TEST_ALTIS_V030.Altis/         the Arma 3 mission, RHS version (SQF)
 ├── mission/AI_ZEUS_TEST_ALTIS_NORHS_V030.Altis/   the same mission for vanilla Arma 3 (no mods)
 ├── voice_agent/              Voice Agent V004 (TeamSpeak bot + plugin source) - work in progress

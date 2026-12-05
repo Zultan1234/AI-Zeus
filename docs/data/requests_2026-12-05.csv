@@ -1,0 +1,27 @@
+session,time_asked,channel,request,what_happened,seconds_to_result,outcome,fault_owner
+B,19:53:17,global,spawn me an off road truck,Offroad spawned next to the player,9,correct,
+B,19:54:11,side,pls soldiers scan our surroundings,squad set to AWARE; HQ's first two replies blocked by its knowledge boundary,16,correct,
+B,19:54:49,side,all of you come closer to me pls,HQ said the squad already follows him and held; nothing moved,7,partial,agent
+B,19:55:28,global,spawm me a machine gun,Mk30 HMG spawned,9,correct,
+B,19:55:59,global,attach the machine gun to the offroad truck,attached on the bed; camera check from 2 angles ok,12,correct,
+B,19:56:21,global,spawm me 3 nipers next to the off road,wrong faction (O_T_Sniper_F) spawned and died; the director replaced them with 3 NATO marksmen,51,recovered,agent
+B,19:57:24,side,2 3 - Engaging - Sniper,HQ said truthfully there was no hostile sniper on its picture,9,correct,
+B,19:57:40,global,lighting strike the tank infront of us,refused to destroy the friendly Slammer; bolt beside it,8,correct,
+B,19:57:55,global,ambush us heavily,two enemy QRF trucks sent from Gravia and Telos,9,correct,
+B,19:58:50,global,spawn form me ally troops,4-man friendly fireteam,7,correct,
+B,19:59:18,global,let's invade the mission,operation request refused 3 times by the rule; recorded on the 4th attempt,96,recovered,agent
+D,22:32:44,global,spwan me an offroadtruck,a van (I_C_Van_01) spawned; replaced by an Offroad 4 min later,331,recovered,agent
+D,22:38:50,global,spawn me an offroad truck,checked the registry and said the offroad was already there,39,correct,
+D,22:39:30,side,stay close to me,squad set to stay close; HQ also spawned an HMG nobody asked for,14,side_effect,agent
+D,22:40:03,global,spawn me a static machine gun,moved the unrequested HMG instead of spawning one; the player did not find it,16,failed,agent
+D,22:41:06,global,spawn me a static machine gun,moved the same HMG again (11 m),19,failed,agent
+D,22:41:26,global,spawn me a static achine gun,moved the same HMG 90 m away then 14 m; player told it was the same gun,111,failed,agent
+D,22:43:37,side,All - Hold fire,acknowledged; HQ also attached the HMG to the offroad unasked,9,side_effect,agent
+D,22:44:22,global,attach the machine gun to the offroad truck,already attached; camera confirmed it upright in the bed,15,correct,
+D,22:44:50,global,send troops next to us as allays,4 riflemen spawned; follow task verified by the game 33 s after the request,11,correct,
+D,22:45:23,global,spawn an allay sniper,sniper pair spawned and set to follow,9,correct,
+D,22:46:19,side,follow me all of you,HQ confirmed; both follow tasks already verified,7,correct,
+D,22:46:40,global,spawn infront of me another offroad truck,Offroad spawned then moved 8 m to clear ground; the true confirmation was blocked by the truth check,14,correct_msg_blocked,tool
+D,22:47:28,global,spawn me another static machine gun,second HMG spawned; the true confirmation was blocked by the truth check,9,correct_msg_blocked,tool
+D,22:48:09,global,attach the machine gun to the offroad truck,second HMG attached to the second offroad bed,7,correct,
+D,22:48:50,global,spawn me some other ally toops,4 riflemen spawned,10,correct,

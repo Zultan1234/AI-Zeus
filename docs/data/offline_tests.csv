@@ -6,3 +6,4 @@ V020,447,
 V020P,588,prototype suite
 V028,577,suite for the final line of versions
 V030,182,"tests for V022 to V030 (test_v022 ... test_v030); all pass"
+V030 review,195,"182 + 13 review tests (human control, malformed model replies, a trace-found truth-check fault), 5 Dec; all pass"

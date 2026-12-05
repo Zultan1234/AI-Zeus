@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 import zeus_v020 as z  # noqa: E402
 import zeus_v029 as v29  # noqa: E402
-from zeus30 import app30  # noqa: E402
+from zeus30 import app30, truth30  # noqa: E402
 
 VERSION = "V030"
 
@@ -27,6 +27,7 @@ def install():
     def build(cfg, client):
         ctx = inner_build(cfg, client)  # V022 .. V029 setups ran inside
         app30.setup(ctx, cfg)
+        truth30.install(ctx)            # 5 Dec review: "X's down in front of you" is placed, not dead
         return ctx
 
     z.build = build

@@ -1,0 +1,466 @@
+22:28:26 [SYSTEM  ] keys: DEEPSEEK_API_KEY (from start_v012.bat / environment)
+22:28:26 [SYSTEM  ] model director: deepseek/deepseek-flash +thinking
+22:28:26 [SYSTEM  ] model consult: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model officer: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model designer: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model hq: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model gm: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model npc: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model ambient: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model compress: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] model coder: deepseek/deepseek-flash
+22:28:26 [SYSTEM  ] QuickEdit disabled (clicking the console can no longer freeze the agent) | console log: C:\AIZeus\agent\logs\console_20261205_222826.log
+22:28:26 [SYSTEM  ] priority above normal, power throttling off
+22:28:26 [SYSTEM  ] compositions: 2461 hand-made scenes in the library
+22:28:26 [SYSTEM  ] sites: 4597 measured places on Altis from the cache
+22:28:26 [SYSTEM  ] V022: twists off (the brain decides; planned events replace the random twist deck)
+22:28:26 [SYSTEM  ] V022: shortcut off (the brain decides; planned events replace the random twist deck)
+22:28:26 [SYSTEM  ] V022: one brain | operation file operation.json: Operation for mahdi 0959 | plan operation_for_mahdi_0959.plan.json
+22:28:27 [SYSTEM  ] V023: attach by key + ledger | map features cached (147 places) | no pop-in | intel in vehicles | directions + markers | honest objectives
+22:28:27 [SYSTEM  ] V024: talk less | one task at a time + progress arrows | clutter caps | secret people | attach v2 with camera fit | scenes off roads | operations with travel and diversions | heli stays down
+22:28:27 [SYSTEM  ] V025: diversions on the way (8 per op, really placed) | a building to clear room by room in every op | map janitor | 'go' works for every player | give_kit | /note
+22:28:27 [SYSTEM  ] V026: honest tasks (meet = talk, search = search, home = travelled) | a diversion on every journey | AI aim 0.18 | distant fights + flybys | map arrows turned | spawn guard | bed seat
+22:28:27 [SYSTEM  ] V027 dashboard: http://127.0.0.1:8765
+22:28:27 [SYSTEM  ] V027_SPUI: dashboard + map + token tally + voice link (Voice Agent V003); Zeus stays text only
+22:28:27 [SYSTEM  ] V028: spread-out ops (leads -> a building to clear, sites >= 800 m apart) | one budget | the general's briefing | now / dusk / night, loud / stealth / undercover | NPC voices within 10 m | no ambush diversions | operation.json stays yours
+22:28:27 [SYSTEM  ] V029: director fixed | the commander briefs in the barracks ('move out' starts the op) | the hunt: 3 possible places, he is at the last one checked | short markers | TFAR: HQ hears radio calls only (any LR) | ACE when loaded | one op path | no player names for NPCs
+22:28:27 [SYSTEM  ] V030 roads: about 50% of diversions are fights; at most 1 signposted IED per op
+22:28:27 [SYSTEM  ] V030: planned for 4 players (normal) unless the request says otherwise | QRF + checkpoint on the way home | find it yourselves (search circles, no target marker) | 50% road fights, max 1 signposted IED | false guide 50% | a fresh story each time
+22:28:27 [SYSTEM  ] delivery: DLL up to date in C:\Program Files (x86)\Steam\steamapps\common\Arma 3
+22:28:27 [SYSTEM  ] delivery: R2T camera: DLL up to date in C:\Program Files (x86)\Steam\steamapps\common\Arma 3
+22:28:27 [SYSTEM  ] delivery: game-folder link ready
+22:28:27 [SYSTEM  ] delivery: REMINDER: untick the old @AIZeus mod in the Launcher - V010 needs only the DLL in the game folder; BattlEye must be OFF
+22:28:27 [SYSTEM  ] tailing Arma3_x64_2026-12-05_21-55-03.rpt
+22:28:27 [SYSTEM  ] AI Zeus V030 | mission C:\Users\<user>\OneDrive - <org>\Documents\Arma 3\mpmissions\AI_ZEUS_TEST_ALTIS_NORHS_V030.Altis | skills 2 | /help
+22:28:27 [SYSTEM  ] features on: task_board, verifier, honest_comms, spatial, task_officers, comms_director_link, governor, mission_designer, persona, pilot_voice, quiet_radio, duplicate_guard, nearby_help, npc_any_ai, npc_initiative, encounters, markers, registry, comms_context, comms_batching, ambience, buildings, cost_rules, skip_idle, thinking_on_demand, action_rules, shortcut, fuzzy_enemy_info, map_draw, location_tools, surrender_talk, eyes, truth_gate, puppet_gate, commander, promise_guard, town_life, sites, claims, action_lifecycle, vision, compositions, pacing, ground
+22:28:57 [HB      ] alive | mission heartbeat -1 s ago | bridge ? | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 4 waiting (3 older than 6 s - fast channel NOT being read)
+22:29:12 [SYSTEM  ] tailing Arma3_x64_2026-12-05_22-29-08.rpt
+22:29:27 [HB      ] alive | mission heartbeat -1 s ago | bridge ? | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 8 waiting (7 older than 6 s - fast channel NOT being read)
+22:29:27 [WARN    ] NO mission heartbeat yet: the mission's command importer is not running (chat can still arrive). Check the Arma .rpt for errors near 'AIZ5'. ext folder: 8 waiting (7 older than 6 s - fast channel NOT being read)
+22:29:57 [HB      ] alive | mission heartbeat -1 s ago | bridge ? | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 11 waiting (11 older than 6 s - fast channel NOT being read)
+22:30:27 [HB      ] alive | mission heartbeat -1 s ago | bridge ? | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 14 waiting (14 older than 6 s - fast channel NOT being read)
+22:30:57 [HB      ] alive | mission heartbeat -1 s ago | bridge ? | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 17 waiting (16 older than 6 s - fast channel NOT being read)
+22:31:17 [SYSTEM  ] mission: V5 init: loading core + starting the importer
+22:31:17 [SYSTEM  ] mission: importer starting (V010: dll + game-folder link + inbox + mission files)
+22:31:17 [WARN    ] Arma about the extension: CallExtension loaded: aizeus (C:\Program Files (x86)\Steam\steamapps\common\Arma 3\aizeus_x64.dll) [AIZeusBridge 2.0]
+22:31:17 [SYSTEM  ] mission: extension: AIZeusBridge 2.0 C:\Users\<user>\AppData\Local\AIZeus\bridge | game-folder link: on
+22:31:18 [WARN    ] bridge: the mission skipped command 1305; sent again as 1324
+22:31:21 [WARN    ] bridge: the mission skipped command 1306; sent again as 1326
+22:31:22 [WARN    ] bridge: the mission skipped command 1307; sent again as 1327
+22:31:23 [WARN    ] bridge: the mission skipped command 1308; sent again as 1328
+22:31:24 [WARN    ] bridge: the mission skipped command 1309; sent again as 1329
+22:31:25 [WARN    ] bridge: the mission skipped command 1310; sent again as 1330
+22:31:26 [WARN    ] bridge: the mission skipped command 1311; sent again as 1331
+22:31:27 [HB      ] alive | mission heartbeat 9 s ago | bridge ? | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 12 waiting (7 older than 6 s - fast channel NOT being read)
+22:31:27 [WARN    ] bridge: the mission skipped command 1312; sent again as 1332
+22:31:28 [WARN    ] bridge: the mission skipped command 1313; sent again as 1333
+22:31:29 [WARN    ] bridge: the mission skipped command 1314; sent again as 1334
+22:31:32 [WARN    ] bridge: the mission skipped command 1315; sent again as 1336
+22:31:33 [WARN    ] bridge: the mission skipped command 1316; sent again as 1337
+22:31:34 [WARN    ] bridge: the mission skipped command 1317; sent again as 1338
+22:31:35 [WARN    ] bridge: the mission skipped command 1318; sent again as 1339
+22:31:36 [WARN    ] bridge: the mission skipped command 1319; sent again as 1340
+22:31:37 [WARN    ] bridge: the mission skipped command 1320; sent again as 1341
+22:31:38 [WARN    ] bridge: the mission skipped command 1321; sent again as 1342
+22:31:39 [WARN    ] bridge: the mission skipped command 1322; sent again as 1343
+22:31:41 [WARN    ] bridge: the mission skipped command 1323; sent again as 1344
+22:31:41 [SYSTEM  ] mission: installing the EachFrame poller
+22:31:41 [SYSTEM  ] mission: first poll (dll true)
+22:31:41 [SYSTEM  ] bridge: orders now arrive via the aizeus DLL (works while Arma has focus) - AIZeusBridge 2.0 C:\Users\<user>\AppData\Local\AIZeus\bridge
+22:31:42 [SYSTEM  ] mission connected (fast bridge alive)
+22:31:57 [HB      ] alive | mission heartbeat 9 s ago | bridge dll | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 0 waiting
+22:32:05 [HB      ] chat ignored (callout): : CH View Distance: CBA Keybindings activated. Press <Ctrl + Backslash> to open se
+22:32:05 [SYSTEM  ] mission: V5 init: loading effects + forces
+22:32:06 [SYSTEM  ] mission running: AI_ZEUS_TEST_ALTIS_NORHS_V030 (matches config)
+22:32:06 [SYSTEM  ] mission: V012 loaded: puppets, poses, sets, eyes, commander
+22:32:06 [SYSTEM  ] mission: V013 loaded: clear-ground sets, scatter, town life, travel twists, cover
+22:32:07 [SYSTEM  ] mission: V014 loaded: compositions, sites, factions, passive enemies, courses, screen
+22:32:07 [SYSTEM  ] mission: V015 loaded: scene contents, standing spots, unit checks, footprints, area map, vehicle placement, R2T rig
+22:32:07 [SYSTEM  ] mission: V016 camera panel ready
+22:32:07 [SYSTEM  ] mission: V016 loaded: AI camera panel (crop capture)
+22:32:07 [SYSTEM  ] mission: V018 controller helpers ready
+22:32:07 [SYSTEM  ] mission: V018 loaded: operation controller helpers
+22:32:08 [HB      ] chat ignored (callout): : AI Zeus V023 helpers loaded
+22:32:09 [HB      ] chat ignored (callout): : AI Zeus V024 helpers loaded
+22:32:09 [HB      ] chat ignored (callout): : AI Zeus V025 helpers loaded
+22:32:10 [HB      ] chat ignored (callout): : AI Zeus V026 helpers loaded
+22:32:10 [HB      ] chat ignored (callout): PlayerA: Grid: 151173
+22:32:12 [HB      ] chat ignored (callout): : AI Zeus V028 helpers loaded
+22:32:13 [HB      ] chat ignored (callout): : AI Zeus V029 helpers loaded (TFAR false, ACE false)
+22:32:13 [HB      ] chat ignored (callout): : AI Zeus V030 helpers loaded
+22:32:19 [SYSTEM  ] mission: V013 town sounds found (kind:files) town:0 workshop:0 goats:8 hens:8 market:1 cafe:0 dog:8 - add .ogg files to the mission's sounds folder for the rest
+22:32:24 [SYSTEM  ] V029 mods: ACE not loaded | TFAR not loaded
+22:32:24 [GAME    ] V026: AI aim set to accuracy 0.18, shake 0.22, spotting 0.65 (3 units now)
+22:32:27 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 0 waiting
+22:32:44 [DIRECTOR] brain [chat:zeus] PlayerA: spwan me an offroadtruck
+22:32:57 [HB      ] alive | mission heartbeat 8 s ago | bridge dll | calls 0 | $0.000 | registry {'entities': 0, 'characters': 0, 'events': 0} | ext folder: 1 waiting
+22:32:57 [GAME    ] town life: Anthrakia -> low, calm (police no, market yes, cars mixed) [default]
+22:32:58 [GAME    ] town life: Telos -> low, calm (police no, market yes, cars mixed) [default]
+22:32:58 [GAME    ] town life: Gravia -> low, calm (police no, market yes, cars mixed) [default]
+22:32:59 [GAME    ] town life: Athira -> low, calm (police no, market yes, cars mixed) [default]
+22:33:04 [GAME    ] town life: Telos is alive now (5 people, low, calm)
+22:33:05 [GAME    ] town life: Gravia is alive now (5 people, low, calm)
+22:33:25 [CHAT    ] [chat:zeus] tool: spawn_vehicle {"what": "Offroad (Truck)", "location": "player:PlayerA", "crew": "none", "side": "west", "description": "Armed offroad truck handed to PlayerA at ...
+22:33:27 [HB      ] alive | mission heartbeat 8 s ago | bridge dll | calls 0 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 1 waiting
+22:33:49 [GAME    ] vision look (Is the Truck standing normally on its wheels / skids, clear ): [AI camera] ok: White truck in the centre is upright on the clear dirt path between the green barriers and the metal building, with no other vehicle next to it.
+22:33:49 [GAME    ]   -> Truck (I_C_Van_01_transport_F, key V13) spawned EMPTY at [15195, 17353] (player:PlayerA) [it clipped into something - code moved it 1 m to a clear spot]
+CAMERA CHECK PASS: White truck in the centre is upright on the clear dirt path between the green barriers and the metal building, with no othe
+22:33:57 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 0 waiting
+22:34:26 [CHAT    ] [chat:zeus] tool: find_class {"text": "offroad truck", "kind": "land"}
+22:34:27 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 2 waiting
+22:34:27 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:34:27 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:34:27 [GAME    ]   -> I_C_Van_01_transport_F = Truck (land); O_G_Van_01_transport_F = Truck (land); B_G_Van_01_transport_F = Truck (land); I_G_Van_01_transport_F = Truck (land); C_Van_01_transport_F = Truck (land); I_E_Offroad_01_F = Offroad (land)
+22:34:57 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 0 waiting
+22:35:27 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 0 waiting
+22:35:57 [HB      ] alive | mission heartbeat 6 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 0 waiting
+22:36:16 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:36:16 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:36:27 [HB      ] alive | mission heartbeat 6 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 0 waiting
+22:36:57 [HB      ] alive | mission heartbeat 6 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 0 waiting
+22:37:27 [HB      ] alive | mission heartbeat 6 s ago | bridge dll | calls 1 | $0.000 | registry {'entities': 1, 'characters': 0, 'events': 1} | ext folder: 1 waiting
+22:37:34 [CHAT    ] [chat:zeus] tool: replace_vehicle {"vehicle": "V13", "with": "offroad", "expect": "an offroad pickup parked where the van was, on clear ground"}
+22:37:37 [CHAT    ] [chat:chatter] tool: npc_say {"npc": "N11", "player": "PlayerA", "message": "Hey PlayerA, heat's baking my gear \u2014 you want point or I take it?", "voice": "Hey PlayerA, heat's b...
+22:37:37 [HB      ] chat ignored (callout): : Kyle Wood: Hey PlayerA, heat's baking my gear — you want point or I take it?
+22:37:37 [NPC     ] Kyle Wood: Hey PlayerA, heat's baking my gear — you want point or I take it?
+22:37:38 [WARN    ] vision: AI camera: camera not shown: NOT_FOCUSED: Arma is not the window in front
+22:37:38 [GAME    ]   -> Kyle Wood (N11) said it; heard by 1 player(s)
+22:37:39 [WARN    ] vision: AI camera: camera not shown: NOT_FOCUSED: Arma is not the window in front
+22:37:39 [GAME    ]   -> Truck (V13) replaced by Offroad (V17) in the same spot and heading 135. The old one is gone.
+CAMERA CHECK UNKNOWN: camera failed (camera not shown: NOT_FOCUSED: Arma is not the window in front); no screenshot: Arma is not the window in front (host is alt-tabbed) - not captur - the picture could not 
+22:37:44 [THINK   ] [chat:chatter] Kelly Wood pipes up beside you: "Hey PlayerA, heat's baking my gear — you want point or I take it?"
+22:37:57 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 2 | $0.001 | registry {'entities': 2, 'characters': 0, 'events': 3} | ext folder: 0 waiting
+22:38:15 [CHAT    ] [chat:zeus] tool: gm_say {"message": "Offroad's parked next to the barriers. Keys in it. Try to keep the paint on.", "display": "global"}
+22:38:15 [HB      ] chat ignored (callout): : Zeus: Offroad's parked next to the barriers. Keys in it. Try to keep the paint o
+22:38:15 [GM      ] Zeus[global]: Offroad's parked next to the barriers. Keys in it. Try to keep the paint on.
+22:38:15 [GAME    ]   -> shown
+22:38:27 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 2 | $0.001 | registry {'entities': 2, 'characters': 0, 'events': 3} | ext folder: 1 waiting
+22:38:31 [WARN    ] bridge: the mission skipped command 1549; sent again as 1551
+22:38:48 [THINK   ] [chat:zeus] Offroad pickup dropped at the barriers, keys in it.
+22:38:50 [DIRECTOR] brain [chat:zeus] PlayerA: spawn me an offroad truck 
+22:38:57 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 3 | $0.003 | registry {'entities': 2, 'characters': 0, 'events': 3} | ext folder: 1 waiting (1 older than 6 s - fast channel NOT being read)
+22:39:05 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:39:05 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:39:18 [CHAT    ] [chat:zeus] tool: lookup {"text": "V17"}
+22:39:19 [GAME    ]   -> vehicle Offroad [V17]: alive, grid 151173; Offroad - replaced the Truck in its exact place. Armed offroad truck handed to PlayerA at the b
+VEHICLE STATE (live, from the game):
+  V17 Offroad: can drive, WEAPONS OUT, 0% damage, 0 inside - crew got out or is gone
+22:39:19 [CHAT    ] [chat:zeus] tool: sitrep {"player": "PlayerA"}
+22:39:24 [CHAT    ] [chat:zeus] tool: move_vehicle {"vehicle": "V17", "to": "front", "player": "PlayerA", "reason": "Player asked again for the offroad - put it right in front of him so he can't miss it....
+22:39:24 [WARN    ]   -> REFUSED: V17 was just swapped in the old one's place. Leave it there - nobody asked to move it (V024: 'the tank WAS fine why did u move it'). If it really blocks something, say so and ask.
+22:39:27 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 3 | $0.003 | registry {'entities': 2, 'characters': 0, 'events': 3} | ext folder: 0 waiting
+22:39:28 [THINK   ] [chat:zeus] It's already there, bud — the armed offroad is parked where the truck was, by the green barriers behind you. Same grid as you.
+22:39:29 [HB      ] chat ignored (callout): : Zeus: It's already there, bud — the armed offroad is parked where the truck was,
+22:39:29 [GM      ] Zeus[global]: It's already there, bud — the armed offroad is parked where the truck was, by the green barriers behind you. Same grid as you.
+22:39:29 [CHAT    ] [zeus] text-only reply delivered: It's already there, bud — the armed offroad is parked where the truck was, by the green barriers behind you. Same grid a -> shown
+22:39:30 [DIRECTOR] brain [chat:hq] PlayerA: stay close to me 
+22:39:40 [CHAT    ] [chat:hq] tool: spawn_vehicle {"what": "B_HMG_01_F", "location": "player:PlayerA", "crew": "none", "side": "west", "description": "Static .50 cal on a tripod, set up at the base moto...
+22:39:43 [WARN    ] vision: AI camera: camera not shown: NOT_FOCUSED: Arma is not the window in front
+22:39:44 [WARN    ] vision: AI camera: camera not shown: NOT_FOCUSED: Arma is not the window in front
+22:39:44 [GAME    ]   -> Mk30 HMG .50 (B_HMG_01_F, key V19) spawned EMPTY at [15183, 17351] (player:PlayerA)
+CAMERA CHECK UNKNOWN: camera failed (camera not shown: NOT_FOCUSED: Arma is not the window in front); no screenshot: Arma is not the window in front (host is alt-tabbed) - not captur - the picture could not show
+22:39:44 [CHAT    ] [chat:hq] tool: set_properties {"target": "P10", "behaviour": "AWARE", "combatMode": "YELLOW", "speedMode": "LIMITED", "reason": "PlayerA told his squad to stay close to him - keep them alert...
+22:39:45 [GAME    ]   -> P10: set speedmode, combatmode, behaviour
+22:39:50 [CHAT    ] [chat:hq] tool: radio {"message": "Roger. Squad's tightened up on you, .50 cal's mounted beside you.", "voice": "Squad's tight on you, and the .50 cal is mounted beside you.", "si...
+22:39:50 [WARN    ] HQ knowledge: 'Roger. Squad's tightened up on you, .50 cal's mounted beside you.' -> refused
+22:39:50 [WARN    ]   -> REFUSED: HQ cannot know that (it is not in HQ's knowledge). HQ knows: Briefing: (in-game from mahdi) create a mission go (asked by mahdi) [briefing]. Either say less (HQ can steer, authorise, ask, acknowledge), or call release_intel with a plausible source first if someone would really have reported
+22:39:50 [CHAT    ] [chat:hq] tool: npc_say {"npc": "N11", "message": "On your hip, boss."}
+22:39:50 [NPC     ] Kyle Wood: On your hip, boss.
+22:39:51 [HB      ] chat ignored (callout): : Kyle Wood: On your hip, boss.
+22:39:51 [GAME    ]   -> Kyle Wood (N11) said it; heard by 1 player(s)
+22:39:56 [CHAT    ] [chat:hq] tool: radio {"message": "Copy, PlayerA. Keep them tight.", "side": "west", "voice": "Copy, PlayerA. Keep them tight."}
+22:39:56 [HQ      ] HQ: Copy, PlayerA. Keep them tight.
+22:39:56 [GAME    ]   -> radio sent (1 on net)
+22:39:57 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 4 | $0.005 | registry {'entities': 3, 'characters': 0, 'events': 5} | ext folder: 1 waiting
+22:40:02 [THINK   ] [chat:hq] Squad's now moving tight with you and the .50 cal is set up beside you at the motor pool. Nothing else running — say the word when you want that mission.
+22:40:03 [DIRECTOR] brain [chat:zeus] PlayerA: spawn me a static machine gun
+22:40:09 [CHAT    ] [chat:zeus] tool: lookup {"text": "V19"}
+22:40:09 [GAME    ]   -> vehicle Mk30 HMG .50 [V19]: alive, grid 151173; Static .50 cal on a tripod, set up at the base motor pool for PlayerA.
+VEHICLE STATE (live, from the game):
+  V19 Mk30 HMG .50: can drive, WEAPONS OUT, 0% damage, 0 inside - crew got out or is gone
+22:40:09 [CHAT    ] [chat:zeus] tool: move_vehicle {"vehicle": "V19", "to": "front", "near": "player:PlayerA", "player": "PlayerA", "reason": "PlayerA wants the static MG right in front of him", "expec...
+22:40:19 [GAME    ] vision look (Is the Mk30 HMG .50 standing normally on its wheels / skids,): [AI camera] cannot_see: The centre of the image shows ground but no clearly identifiable Mk30 HMG .50 or static machine gun on a tripod.
+22:40:19 [GAME    ]   -> MOVED Mk30 HMG .50 (V19) to [15191, 17342] - in front of PlayerA, 10 m south of PlayerA
+(camera check skipped - camera used 5 s ago - keeping it rare while players play. Use scene_detail / area_map / lookup for what is where.; not seen, don't claim it was)
+22:40:24 [CHAT    ] [chat:zeus] tool: gm_say {"display": "global", "message": ".50 cal's on the deck about 10 m south of you \u2014 hop on it.", "player": "PlayerA"}
+22:40:24 [WARN    ]   -> REFUSED: no transport is on the ground right now (no touchdown event). Say it is on its way / setting down.
+22:40:27 [HB      ] alive | mission heartbeat 4 s ago | bridge dll | calls 6 | $0.008 | registry {'entities': 3, 'characters': 0, 'events': 6} | ext folder: 0 waiting
+22:40:29 [CHAT    ] [chat:zeus] tool: gm_say {"display": "global", "message": "The .50 cal is set up 10 m south of you \u2014 gun's yours.", "player": "PlayerA"}
+22:40:30 [HB      ] chat ignored (callout): : Zeus: The .50 cal is set up 10 m south of you — gun's yours.
+22:40:30 [GM      ] Zeus[global]: The .50 cal is set up 10 m south of you — gun's yours.
+22:40:30 [GAME    ]   -> shown
+22:40:35 [THINK   ] [chat:zeus] Done — static .50 cal is set up 10 m south of PlayerA, and I told him in one line where it is.
+22:40:36 [DIRECTOR] brain [chat:hq] PlayerA: come stand next t me allays
+22:40:47 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:40:47 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:40:57 [CHAT    ] [chat:hq] tool: assign_task {"kind": "move", "goal": "Friendly squad P10 (Kyle Wood, Chad Jones, Daniel Eaton) closes up on PlayerA and stays within 10 m of him from now on, follow...
+22:40:57 [ORDER   ] [T1] task assigned (move): Friendly squad P10 (Kyle Wood, Chad Jones, Daniel Eaton) closes up on PlayerA and stays within 10 m of him from now on, following him on foot.
+22:40:57 [GAME    ]   -> task T1 assigned (move): an officer is planning and doing it now; the TASK BOARD will show verified progress. Only report what the board says.
+22:40:57 [CHAT    ] [chat:hq] tool: radio {"message": "Copy, PlayerA. Squad's closing up on you now.", "callsign": "HQ", "voice": "Copy, PlayerA. Squad's closing up on you now."}
+22:40:57 [WARN    ] HQ knowledge: 'Copy, PlayerA. Squad's closing up on you now.' -> refused
+22:40:57 [WARN    ]   -> REFUSED: HQ cannot know that (it is not in HQ's knowledge). HQ knows: Briefing: (in-game from mahdi) create a mission go (asked by mahdi) [briefing]. Either say less (HQ can steer, authorise, ask, acknowledge), or call release_intel with a plausible source first if someone would really have reported
+22:40:57 [DIRECTOR] [T1] officer attempt 1/2
+22:40:57 [HB      ] alive | mission heartbeat 4 s ago | bridge dll | calls 7 | $0.011 | registry {'entities': 3, 'characters': 0, 'events': 6} | ext folder: 0 waiting
+22:40:59 [SYSTEM  ] bridge: orders now arrive via the game-folder link (file patching, no DLL) - \aizeus_cmd\
+22:41:00 [DIRECTOR] [officer:T1] tool: move_group {"group": "P10", "mode": "follow", "player": "PlayerA", "reason": "Squad P10 must stay tight on PlayerA and follow him on foot instead of lagging 1...
+22:41:00 [SYSTEM  ] bridge: orders now arrive via the aizeus DLL (works while Arma has focus) - AIZeusBridge 2.0 C:\Users\<user>\AppData\Local\AIZeus\bridge
+22:41:00 [GAME    ]   -> group P10 (4 alive): follow
+22:41:01 [CHAT    ] [chat:hq] tool: gm_say {"display": "global", "message": "Squad's closing up on you now, PlayerA. Wave if they still dawdle.", "player": "PlayerA"}
+22:41:01 [HB      ] chat ignored (callout): : Zeus: Squad's closing up on you now, PlayerA. Wave if they still dawdle.
+22:41:01 [GM      ] Zeus[global]: Squad's closing up on you now, PlayerA. Wave if they still dawdle.
+22:41:01 [GAME    ]   -> shown
+22:41:03 [DIRECTOR] [officer:T1] tool: set_properties {"target": "P10", "behaviour": "AWARE", "combatMode": "BLUE", "speedMode": "NORMAL", "reason": "Keep the squad in a tight follow formation on PlayerA: hold fire...
+22:41:04 [GAME    ]   -> P10: set speedmode, combatmode, behaviour
+22:41:04 [DIRECTOR] [officer:T1] tool: set_criteria {"criteria": [{"type": "group_at", "group": "P10", "location": "player:PlayerA", "radius": 10}, {"type": "group_alive", "group": "P10", "min": 3}]}
+22:41:04 [GAME    ]   -> 2 checks set
+22:41:04 [DIRECTOR] [officer:T1] tool: task_note {"note": "P10 (Wood, Jones, Eaton) is ordered to follow PlayerA on foot in a tight formation - stay within 10 m, weapons tight, no detours to investigat...
+22:41:04 [GAME    ]   -> noted for HQ
+22:41:05 [THINK   ] [chat:hq] Squad's closing up on you — the move task is being handled now. If they still hang back, say the word and I'll tighten the leash.
+22:41:06 [DIRECTOR] brain [chat:zeus] PlayerA: spawn me a static machine gun
+22:41:07 [THINK   ] [officer:T1] Done.
+
+- **Action:** P10 ordered to **follow PlayerA** on foot (mode follow), behaviour AWARE / combat BLUE / speed NORMAL so they close the 15–28 m gap and don't wander off to investigate.
+- **Criteria:** P10 within 10 m of PlayerA Darwi
+22:41:07 [GAME    ] [T1] VERIFIED DONE: Friendly squad P10 (Kyle Wood, Chad Jones, Daniel Eaton) closes up on PlayerA and stays within 10 m of him from now on, following him on foot.
+22:41:10 [CHAT    ] [chat:zeus] tool: lookup {"text": "V19"}
+22:41:11 [GAME    ]   -> vehicle Mk30 HMG .50 [V19]: alive, grid 151173; Static .50 cal on a tripod, set up at the base motor pool for PlayerA.
+VEHICLE STATE (live, from the game):
+  V19 Mk30 HMG .50: can drive, WEAPONS OUT, 0% damage, 0 inside - crew got out or is gone
+22:41:11 [CHAT    ] [chat:zeus] tool: sitrep {"player": "PlayerA"}
+22:41:17 [CHAT    ] [chat:zeus] tool: move_vehicle {"vehicle": "V19", "to": "front", "player": "PlayerA", "reason": "PlayerA says he can't find the static MG; put it in plain sight in front of him", "expect...
+22:41:19 [GAME    ]   -> MOVED Mk30 HMG .50 (V19) to [15190, 17337] - in front of PlayerA, 11 m south of PlayerA
+(camera check skipped - camera used 65 s ago - keeping it rare while players play. Use scene_detail / area_map / lookup for what is where.; not seen, don't claim it was)
+22:41:25 [THINK   ] [chat:zeus] The .50 cal's sitting in the open dirt 11 m in front of you — tripod, belt box, all yours.
+22:41:25 [GM      ] Zeus[global]: The .50 cal's sitting in the open dirt 11 m in front of you — tripod, belt box, all yours.
+22:41:25 [CHAT    ] [zeus] text-only reply delivered: The .50 cal's sitting in the open dirt 11 m in front of you — tripod, belt box, all yours. -> shown
+22:41:25 [HB      ] chat ignored (callout): : Zeus: The .50 cal's sitting in the open dirt 11 m in front of you — tripod, belt
+22:41:26 [DIRECTOR] brain [chat:zeus] PlayerA: spawn me a static achine gun
+22:41:27 [HB      ] alive | mission heartbeat 3 s ago | bridge dll | calls 10 | $0.017 | registry {'entities': 3, 'characters': 0, 'events': 8} | ext folder: 1 waiting (1 older than 6 s - fast channel NOT being read)
+22:41:57 [HB      ] alive | mission heartbeat 3 s ago | bridge dll | calls 10 | $0.017 | registry {'entities': 3, 'characters': 0, 'events': 8} | ext folder: 0 waiting
+22:42:02 [CHAT    ] [chat:zeus] tool: lookup {"text": "V19"}
+22:42:02 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:42:02 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:42:02 [GAME    ]   -> vehicle Mk30 HMG .50 [V19]: alive, grid 151173; Static .50 cal on a tripod, set up at the base motor pool for PlayerA.
+VEHICLE STATE (live, from the game):
+  V19 Mk30 HMG .50: can drive, WEAPONS OUT, 0% damage, 0 inside - crew got out or is gone
+22:42:02 [CHAT    ] [chat:zeus] tool: sitrep {"player": "PlayerA"}
+22:42:06 [CHAT    ] player memory: summary of PlayerA updated
+22:42:27 [HB      ] alive | mission heartbeat 2 s ago | bridge dll | calls 10 | $0.017 | registry {'entities': 3, 'characters': 0, 'events': 8} | ext folder: 0 waiting
+22:42:36 [CHAT    ] [chat:zeus] tool: move_vehicle {"vehicle": "V19", "to": "open", "near": "player:PlayerA", "reason": "PlayerA keeps asking for the static MG - put it in clear open dirt right in front of ...
+22:42:39 [WARN    ] vision: AI camera: camera not shown: NOT_FOCUSED: Arma is not the window in front
+22:42:40 [WARN    ] vision: AI camera: camera not shown: NOT_FOCUSED: Arma is not the window in front
+22:42:40 [GAME    ]   -> MOVED Mk30 HMG .50 (V19) to [15163, 17263] - on open flat ground, 90 m south of PlayerA
+CAMERA CHECK UNKNOWN: camera failed (camera not shown: NOT_FOCUSED: Arma is not the window in front); not on the host's screen (he is looking elsewhere) - no look spent. Use scene_de - the picture could not 
+22:42:55 [CHAT    ] [chat:zeus] tool: move_vehicle {"expect": "static .50 cal on a tripod a few metres in front of the player, on clear ground", "near": "player:PlayerA", "reason": "Put the static MG rig...
+22:42:57 [HB      ] alive | mission heartbeat 2 s ago | bridge dll | calls 10 | $0.017 | registry {'entities': 3, 'characters': 0, 'events': 10} | ext folder: 2 waiting
+22:43:11 [GAME    ] vision look (Is the Mk30 HMG .50 standing normally on its wheels / skids,): [AI camera] cannot_see: The centre area is empty ground/dirt; no Mk30 HMG .50 is visible in the middle of the image.
+22:43:11 [GAME    ]   -> MOVED Mk30 HMG .50 (V19) to [15192, 17341] - in front of PlayerA, 14 m south of PlayerA
+(camera check skipped - camera used 11 s ago - keeping it rare while players play. Use scene_detail / area_map / lookup for what is where.; not seen, don't claim it was)
+22:43:17 [CHAT    ] [chat:zeus] tool: gm_say {"display": "hint", "message": ".50 cal, tripod, 14 m behind you to the south \u2014 it's the same gun I've put down three times. Walk up and hit \"Get in\" ...
+22:43:17 [GM      ] Zeus[hint]: .50 cal, tripod, 14 m behind you to the south — it's the same gun I've put down three times. Walk up and hit "Get in" to man it.
+22:43:17 [GAME    ]   -> shown
+22:43:27 [HB      ] alive | mission heartbeat 2 s ago | bridge dll | calls 11 | $0.017 | registry {'entities': 3, 'characters': 0, 'events': 10} | ext folder: 1 waiting
+22:43:35 [THINK   ] [chat:zeus] It's down and in front of you now — same gun, third time lucky. If you still can't see it, tell me what's around you and I'll drop a fresh one.
+22:43:37 [DIRECTOR] brain [chat:hq] PlayerA: All - Hold fire
+22:43:44 [CHAT    ] [chat:hq] tool: attach_object {"object": "V19", "to": "V17", "where": "bed", "check": true}
+22:43:46 [GAME    ]   -> ATTACHED (game says attachedTo = V17): Mk30 HMG .50 (V19) -> Offroad (V17), bed at offset [0, -1.78, -0.05] m (set on the surface found by a ray). Camera failed (NOT_FOCUSED: Arma is not the window in front; NOT_FOCUSED: Arma is not the window in front): only attachedTo is verified.
+22:43:46 [CHAT    ] [chat:hq] tool: radio {"message": "Copy, all weapons tight. PlayerA, holding fire.", "voice": "Copy, weapons tight, PlayerA.", "callsign": "HQ"}
+22:43:47 [HQ      ] HQ: Copy, all weapons tight. PlayerA, holding fire.
+22:43:47 [GAME    ]   -> radio sent (1 on net)
+22:43:57 [HB      ] alive | mission heartbeat 2 s ago | bridge dll | calls 12 | $0.020 | registry {'entities': 3, 'characters': 0, 'events': 10} | ext folder: 1 waiting
+22:44:16 [CHAT    ] [chat:hq] tool: gm_say {"display": "global", "message": ".50 cal's mounted in the offroad's bed now, PlayerA \u2014 game confirms it's attached. Have a look and shout if it sits crook...
+22:44:17 [HB      ] chat ignored (callout): : Zeus: .50 cal's mounted in the offroad's bed now, PlayerA — game confirms it's atta
+22:44:17 [GM      ] Zeus[global]: .50 cal's mounted in the offroad's bed now, PlayerA — game confirms it's attached. Have a look and shout if it sits crooked.
+22:44:17 [GAME    ]   -> shown
+22:44:21 [CHAT    ] [chat:hq] tool: hold {"reason": "Squad following verified, .50 cal attached to the offroad's bed, hold-fire acknowledged. No operation running - letting them play."}
+22:44:21 [GAME    ]   -> holding
+22:44:22 [DIRECTOR] brain [chat:zeus] PlayerA: attach the machine gun to the offroad truck
+22:44:26 [CHAT    ] [chat:zeus] tool: attachments {"keys": ["V19", "V17"]}
+22:44:27 [GAME    ]   -> Mk30 HMG .50 (V19) attached to Offroad (V17), placed
+Offroad (V17) NOT attached
+22:44:27 [HB      ] alive | mission heartbeat 1 s ago | bridge dll | calls 13 | $0.023 | registry {'entities': 3, 'characters': 0, 'events': 10} | ext folder: 0 waiting
+22:44:32 [CHAT    ] [chat:zeus] tool: look {"key": "V17", "question": "Is the .50 cal machine gun sitting upright in the bed of the offroad truck, or is it on the ground?"}
+22:44:37 [GAME    ] vision look (Is the .50 cal machine gun sitting upright in the bed of the): [AI camera] ok: The .50 cal machine gun is mounted upright in the bed of the offroad truck, not on the ground.
+22:44:37 [GAME    ]   -> [AI camera] ok: The .50 cal machine gun is mounted upright in the bed of the offroad truck, not on the ground.
+22:44:42 [CHAT    ] [chat:zeus] tool: gm_say {"message": ".50 cal's in the truck bed, tripod and all. Looks like a proper technical now.", "display": "global"}
+22:44:43 [HB      ] chat ignored (callout): : Zeus: .50 cal's in the truck bed, tripod and all. Looks like a proper technical 
+22:44:43 [GM      ] Zeus[global]: .50 cal's in the truck bed, tripod and all. Looks like a proper technical now.
+22:44:43 [GAME    ]   -> shown
+22:44:48 [THINK   ] [chat:zeus] Done — gun's mounted in the bed, and I looked at it myself: upright, not on the dirt.
+22:44:50 [DIRECTOR] brain [chat:zeus] PlayerA: send troops next to us as allays
+22:44:57 [HB      ] alive | mission heartbeat 1 s ago | bridge dll | calls 15 | $0.031 | registry {'entities': 3, 'characters': 0, 'events': 10} | ext folder: 0 waiting
+22:44:57 [CHAT    ] [chat:zeus] tool: spawn_units {"what": "US Army Rifleman", "count": 4, "side": "west", "location": "player:PlayerA", "posture": "defend", "radius": 12, "names": ["Reyes", "Okafor", "...
+22:45:01 [GAME    ]   -> group P20: 4x US Army Rifleman (west) at [15190, 17344], defend - named N21=Reyes, N22=Okafor, N23=Brennan, N24=Sokol
+22:45:06 [CHAT    ] [chat:zeus] tool: assign_task {"kind": "move", "goal": "Friendly fireteam P20 (Reyes, Okafor, Brennan, Sokol) stays within 10 m of PlayerA, following him on foot as allies wherever h...
+22:45:06 [ORDER   ] [T2] task assigned (move): Friendly fireteam P20 (Reyes, Okafor, Brennan, Sokol) stays within 10 m of PlayerA, following him on foot as allies wherever he goes.
+22:45:06 [GAME    ]   -> task T2 assigned (move): an officer is planning and doing it now; the TASK BOARD will show verified progress. Only report what the board says.
+22:45:06 [DIRECTOR] [T2] officer attempt 1/2
+22:45:10 [DIRECTOR] [officer:T2] tool: move_group {"group": "P20", "mode": "follow", "player": "PlayerA", "reason": "Fireteam P20 escorts PlayerA on foot, staying tight to him as he moves."}
+22:45:11 [GAME    ]   -> group P20 (4 alive): follow
+22:45:12 [THINK   ] [chat:zeus] Four more shooters on your shoulder, PlayerA — they'll walk where you walk.
+22:45:12 [HB      ] chat ignored (callout): : Zeus: Four more shooters on your shoulder, PlayerA — they'll walk where you walk.
+22:45:12 [GM      ] Zeus[global]: Four more shooters on your shoulder, PlayerA — they'll walk where you walk.
+22:45:12 [CHAT    ] [zeus] text-only reply delivered: Four more shooters on your shoulder, PlayerA — they'll walk where you walk. -> shown
+22:45:15 [DIRECTOR] [officer:T2] tool: set_criteria {"criteria": [{"type": "group_at", "group": "P20", "location": "player:PlayerA", "radius": 10}, {"type": "group_alive", "group": "P20", "min": 4}]}
+22:45:15 [GAME    ]   -> 2 checks set
+22:45:15 [DIRECTOR] [officer:T2] tool: task_note {"note": "Fireteam P20 (Reyes, Okafor, Brennan, Sokol) is on you and following on foot - they move when you move. Weapons tight unless you order otherwise."}
+22:45:15 [GAME    ]   -> noted for HQ
+22:45:18 [THINK   ] [officer:T2] Done. P20 is ordered to follow PlayerA on foot (follow mode, tight formation), and the task is verified by P20 staying within 10 m of him with all four men alive. HQ note sent: the fireteam is on him and moves as he moves, weapons tigh
+22:45:23 [DIRECTOR] brain [chat:zeus] PlayerA: spawn an allay sniper
+22:45:23 [GAME    ] [T2] VERIFIED DONE: Friendly fireteam P20 (Reyes, Okafor, Brennan, Sokol) stays within 10 m of PlayerA, following him on foot as allies wherever he goes.
+22:45:26 [WARN    ] bridge: the mission skipped command 1850; sent again as 1862
+22:45:27 [HB      ] alive | mission heartbeat 1 s ago | bridge dll | calls 17 | $0.040 | registry {'entities': 8, 'characters': 4, 'events': 15} | ext folder: 1 waiting (1 older than 6 s - fast channel NOT being read)
+22:45:30 [CHAT    ] [chat:zeus] tool: spawn_units {"what": "US Army Sniper", "count": 2, "side": "west", "location": "player:PlayerA", "posture": "hold", "names": ["Vega"], "description": "Friendly snip...
+22:45:32 [GAME    ]   -> group P25: 2x US Army Sniper (west) at [15182, 17350], hold - named N26=Vega
+22:45:34 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:45:34 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:45:53 [CHAT    ] [chat:zeus] tool: assign_task {"kind": "move", "goal": "Sniper team P25 (Vega + spotter) follows PlayerA on foot, staying within 10 m of him wherever he goes, weapons tight unless he...
+22:45:53 [GAME    ]   -> ALREADY: task T2 (move: Friendly fireteam P20 (Reyes, Okafor, Brennan, Sokol) stays within 10 m of PlayerA, f) is done - complete (verified). Do NOT create another; give its status instead.
+22:45:57 [HB      ] alive | mission heartbeat 0 s ago | bridge dll | calls 17 | $0.040 | registry {'entities': 10, 'characters': 5, 'events': 17} | ext folder: 0 waiting
+22:45:59 [CHAT    ] [chat:zeus] tool: civilian_order {"npc": "N26", "order": "follow", "player": "PlayerA"}
+22:46:03 [GAME    ]   -> MOVING: Vega (N26) -> follow with PlayerA (order follow)
+22:46:07 [CHAT    ] [chat:zeus] tool: gm_say {"message": "Sniper team on you, PlayerA \u2014 Vega's walking where you walk.", "display": "global"}
+22:46:07 [WARN    ] truth check (chat:zeus): REFUSED by the truth check: there is NO enemy within 300 m of the players right now (live sitrep). Don't invent threats 
+22:46:07 [WARN    ]   -> REFUSED by the truth check: there is NO enemy within 300 m of the players right now (live sitrep). Don't invent threats - say something true or hold.
+22:46:12 [CHAT    ] [chat:zeus] tool: gm_say {"display": "global", "message": "Vega's with you now \u2014 sniper and spotter, following your lead."}
+22:46:13 [HB      ] chat ignored (callout): : Zeus: Vega's with you now — sniper and spotter, following your lead.
+22:46:13 [GM      ] Zeus[global]: Vega's with you now — sniper and spotter, following your lead.
+22:46:13 [GAME    ]   -> shown
+22:46:18 [THINK   ] [chat:zeus] Sniper team dropped in on you, PlayerA — Vega (shooter) plus a spotter, both tagged to follow your lead.
+22:46:19 [DIRECTOR] brain [chat:hq] PlayerA: follow me all of you
+22:46:26 [CHAT    ] [chat:hq] tool: radio {"message": "All elements are on your heel, PlayerA. Move out and they move.", "voice": "Everyone's on your heel, PlayerA. Move out and they follow.", "squad": "we...
+22:46:26 [HQ      ] HQ: All elements are on your heel, PlayerA. Move out and they move.
+22:46:26 [GAME    ]   -> radio sent (1 on net)
+22:46:27 [HB      ] alive | mission heartbeat 0 s ago | bridge dll | calls 18 | $0.043 | registry {'entities': 10, 'characters': 5, 'events': 18} | ext folder: 0 waiting
+22:46:31 [CHAT    ] [chat:hq] tool: hold {"reason": "Both follower tasks are verified complete and Vega's team is with the players; nothing else due, acknowledged the order on the net."}
+22:46:31 [GAME    ]   -> holding
+22:46:40 [DIRECTOR] brain [chat:zeus] PlayerA: spawn infront of me another offroad truck
+22:46:46 [CHAT    ] [chat:zeus] tool: spawn_vehicle {"what": "offroad", "location": "player:PlayerA", "side": "west", "crew": "none", "description": "Plain offroad truck spawned on request in front of Ami...
+22:46:52 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:46:52 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:46:54 [GAME    ] vision look (Is the Offroad standing normally on its wheels / skids, clea): [AI camera] issues: Camouflaged Offroad in the centre appears to be parked partially underneath/against a large building overhang or awning attached to the white structure.
+22:46:54 [GAME    ]   -> Offroad (I_E_Offroad_01_F, key V29) spawned EMPTY at [15194, 17336] (player:PlayerA)
+CAMERA CHECK FAIL: Camouflaged Offroad in the centre appears to be parked partially underneath/against a large building overhang or awning attached to the white structure.; issues: The Offroad looks partially t
+22:46:57 [HB      ] alive | mission heartbeat 9 s ago | bridge dll | calls 20 | $0.045 | registry {'entities': 11, 'characters': 5, 'events': 19} | ext folder: 2 waiting
+22:47:00 [CHAT    ] [chat:zeus] tool: place_vehicle {"vehicle": "V29", "mode": "near", "near": "player:PlayerA", "expect": "parked clear on open ground in front of PlayerA, not under any roof"}
+22:47:03 [GAME    ]   -> V29 parked on the nearest clear spot at grid 151173, heading 0 (moved 8 m; tested 49 spots with its real size)
+(camera check skipped - camera used 13 s ago - keeping it rare while players play. Use scene_detail / area_map / lookup for what is where.; not seen, don't claim it was)
+22:47:27 [THINK   ] [chat:zeus] Second offroad's down in front of you on clear ground, empty and ready.
+22:47:27 [WARN    ] truth check (chat:zeus): REFUSED by the truth check: the registry has Offroad (V29) still ALIVE. Don't call it down until the game says so.
+22:47:27 [CHAT    ] [zeus] text-only reply delivered: Second offroad's down in front of you on clear ground, empty and ready. -> REFUSED by the truth check: the registry has Offroad (V29) s
+22:47:27 [HB      ] alive | mission heartbeat 9 s ago | bridge dll | calls 21 | $0.048 | registry {'entities': 11, 'characters': 5, 'events': 19} | ext folder: 1 waiting
+22:47:28 [DIRECTOR] brain [chat:zeus] PlayerA: spawn  me another static machine gun
+22:47:35 [CHAT    ] [chat:zeus] tool: spawn_vehicle {"what": "Mk30 HMG .50", "location": "player:PlayerA", "description": "Second static .50 cal on a tripod, set up near the motor pool for PlayerA.",...
+22:47:37 [GAME    ]   -> Mk30 HMG .50 (I_E_HMG_01_F, key V30) spawned EMPTY at [15191, 17335] (player:PlayerA)
+(camera check skipped - camera used 47 s ago - keeping it rare while players play. Use scene_detail / area_map / lookup for what is where.; not seen, don't claim it was) (colour: not chosen - don't name its co
+22:47:42 [THINK   ] [chat:zeus] Second .50 cal's down near you — tripod and all. Now stop collecting them.
+22:47:42 [WARN    ] truth check (chat:zeus): REFUSED by the truth check: the registry has Mk30 HMG .50 (V30) still ALIVE. Don't call it down until the game says so.
+22:47:42 [CHAT    ] [zeus] text-only reply delivered: Second .50 cal's down near you — tripod and all. Now stop collecting them. -> REFUSED by the truth check: the registry has Mk30 HMG .50 (V
+22:47:57 [HB      ] alive | mission heartbeat 9 s ago | bridge dll | calls 22 | $0.050 | registry {'entities': 12, 'characters': 5, 'events': 20} | ext folder: 0 waiting
+22:47:58 [CHAT    ] [chat:chatter] tool: npc_say {"npc": "N22", "player": "PlayerA", "message": "Formation's set, PlayerA. Say the word and we move out.", "voice": "Formation's set, PlayerA. Say the wo...
+22:47:58 [HB      ] chat ignored (callout): : Okafor: Formation's set, PlayerA. Say the word and we move out.
+22:47:58 [NPC     ] Okafor: Formation's set, PlayerA. Say the word and we move out.
+22:47:59 [GAME    ]   -> Okafor (N22) said it; heard by 1 player(s)
+22:48:01 [THINK   ] [chat:chatter] **Okafor:** "Formation's set, PlayerA. Say the word and we move out."
+22:48:09 [DIRECTOR] brain [chat:zeus] PlayerA: attach the machine gun to the offroad truck
+22:48:14 [CHAT    ] [chat:zeus] tool: attach_object {"object": "V30", "to": "V29", "where": "bed", "player": "PlayerA"}
+22:48:16 [GAME    ]   -> ATTACHED (game says attachedTo = V29): Mk30 HMG .50 (V30) -> Offroad (V29), bed at offset [0, -1.78, -0.05] m (set on the surface found by a ray). Camera failed (NOT_FOCUSED: Arma is not the window in front; NOT_FOCUSED: Arma is not the window in front): only attachedTo is verified.
+22:48:20 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:48:20 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:48:20 [CHAT    ] [chat:zeus] tool: gm_say {"message": "Second .50 is in the second offroad's bed \u2014 two technicals now.", "display": "hint", "player": "PlayerA"}
+22:48:21 [GM      ] Zeus[hint]: Second .50 is in the second offroad's bed — two technicals now.
+22:48:21 [GAME    ]   -> shown
+22:48:25 [THINK   ] [chat:zeus] Done — both guns are mounted on their trucks.
+22:48:27 [HB      ] alive | mission heartbeat 8 s ago | bridge dll | calls 24 | $0.053 | registry {'entities': 12, 'characters': 5, 'events': 20} | ext folder: 2 waiting
+22:48:50 [DIRECTOR] brain [chat:zeus] PlayerA: spawn me some other ally toops
+22:48:57 [CHAT    ] [chat:zeus] tool: spawn_units {"what": "US Army Rifleman", "count": 4, "location": "player:PlayerA", "side": "west", "posture": "garrison", "radius": 15, "description": "Second frien...
+22:48:57 [HB      ] alive | mission heartbeat 8 s ago | bridge dll | calls 24 | $0.053 | registry {'entities': 12, 'characters': 5, 'events': 20} | ext folder: 1 waiting
+22:49:00 [GAME    ]   -> group P31: 4x US Army Rifleman (west) at [15191, 17350], garrison - named N32=Kowalski, N33=Dimitri, N34=Haddad, N35=Boone
+22:49:02 [HB      ] chat ignored (callout): : Zeus: Working on it, give me a moment.
+22:49:02 [GM      ] Zeus[global]: Working on it, give me a moment.
+22:49:04 [CHAT    ] [chat:zeus] tool: assign_task {"kind": "move", "goal": "Friendly squad P31 (Kowalski, Dimitri, Haddad, Boone) stays within 10 m of PlayerA, following him on foot as allies wherever h...
+22:49:04 [ORDER   ] [T3] task assigned (move): Friendly squad P31 (Kowalski, Dimitri, Haddad, Boone) stays within 10 m of PlayerA, following him on foot as allies wherever he goes.
+22:49:04 [GAME    ]   -> task T3 assigned (move): an officer is planning and doing it now; the TASK BOARD will show verified progress. Only report what the board says.
+22:49:04 [DIRECTOR] [T3] officer attempt 1/2
+22:49:07 [DIRECTOR] [officer:T3] tool: move_group {"group": "P31", "mode": "follow", "player": "PlayerA", "reason": "P31 must stay within 10 m of PlayerA and follow him on foot as allies."}
+22:49:07 [GAME    ]   -> group P31 (4 alive): follow
+22:49:07 [DIRECTOR] [officer:T3] tool: set_properties {"target": "P31", "behaviour": "SAFE", "combatMode": "GREEN", "reason": "Weapons tight - hold fire unless fired upon."}
+22:49:08 [CHAT    ] [chat:zeus] tool: gm_say {"display": "global", "message": "Four more shooters on you, PlayerA \u2014 Kowalski's lot. Try not to lose these ones."}
+22:49:08 [GM      ] Zeus[global]: Four more shooters on you, PlayerA — Kowalski's lot. Try not to lose these ones.
+22:49:08 [GAME    ]   -> P31: set combatmode, behaviour
+22:49:08 [GAME    ]   -> shown
+22:49:08 [HB      ] chat ignored (callout): : Zeus: Four more shooters on you, PlayerA — Kowalski's lot. Try not to lose these on
+22:49:11 [DIRECTOR] [officer:T3] tool: set_criteria {"criteria": [{"type": "group_alive", "group": "P31", "min": 4}, {"type": "group_at", "group": "P31", "location": "player:PlayerA", "radius": 10}]}
+22:49:11 [GAME    ]   -> 2 checks set
+22:49:11 [DIRECTOR] [officer:T3] tool: task_note {"note": "P31 (Kowalski, Dimitri, Haddad, Boone) is on your heels - 4 friendlies following you on foot, weapons tight (hold fire unless fired upon). They sta...
+22:49:11 [GAME    ]   -> noted for HQ
+22:49:12 [CHAT    ] player memory: summary of PlayerA updated
+22:49:12 [THINK   ] [chat:zeus] Four more on you — Kowalski, Dimitri, Haddad and Boone, falling in behind.
+22:49:14 [THINK   ] [officer:T3] Done.
+
+- **Action:** P31 ordered to **follow PlayerA** on foot; behaviour SAFE / combat mode GREEN (weapons tight).
+- **Criteria:** P31 alive (min 4) and within 10 m of PlayerA.
+- **HQ note:** P31 is on PlayerA's heels, 4 friendlies,
+22:49:19 [GAME    ] [T3] VERIFIED DONE: Friendly squad P31 (Kowalski, Dimitri, Haddad, Boone) stays within 10 m of PlayerA, following him on foot as allies wherever he goes.
+22:49:27 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 26 | $0.062 | registry {'entities': 17, 'characters': 9, 'events': 26} | ext folder: 0 waiting
+22:49:57 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 26 | $0.062 | registry {'entities': 17, 'characters': 9, 'events': 26} | ext folder: 0 waiting
+22:50:20 [DIRECTOR] brain [chat:zeus] PlayerA: ambush us heavily
+22:50:27 [HB      ] alive | mission heartbeat 7 s ago | bridge dll | calls 26 | $0.062 | registry {'entities': 17, 'characters': 9, 'events': 26} | ext folder: 2 waiting
+22:50:31 [CHAT    ] [chat:zeus] tool: qrf {"from": "Gravia", "to": "player:PlayerA", "side": "east", "size": 8, "reason": "Player requested a heavy ambush: first pincer arriving from Gravia."}
+22:50:31 [GAME    ]   -> QRF P36 left [14454, 17628] in truck V37 for player:PlayerA, ETA ~1 min
+22:50:31 [CHAT    ] [chat:zeus] tool: qrf {"from": "Terminal", "to": "player:PlayerA", "side": "east", "size": 8, "reason": "Second pincer of the requested heavy ambush, from the other flank."}
+22:50:31 [GAME    ]   -> QRF P38 left [14473, 16868] in truck V39 for player:PlayerA, ETA ~1 min
+22:50:37 [CHAT    ] [chat:zeus] tool: gm_say {"message": "Heavy it is \u2014 two trucks, two flanks, about a minute out. You asked for this.", "display": "global"}
+22:50:38 [GM      ] Zeus[global]: Heavy it is — two trucks, two flanks, about a minute out. You asked for this.
+22:50:38 [HB      ] chat ignored (callout): : Zeus: Heavy it is — two trucks, two flanks, about a minute out. You asked for th
+22:50:38 [GAME    ]   -> shown
+22:50:57 [HB      ] alive | mission heartbeat 6 s ago | bridge dll | calls 26 | $0.062 | registry {'entities': 19, 'characters': 9, 'events': 28} | ext folder: 0 waiting
+22:51:10 [THINK   ] [chat:zeus] Two trucks worth of very unhappy people are inbound from Gravia and Terminal — roughly a minute. Enjoy.
+22:51:22 [HB      ] chat ignored (callout): PlayerA: Contact - truck - 500m - Bearing 285.
+22:51:27 [HB      ] alive | mission heartbeat 6 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 19, 'characters': 9, 'events': 28} | ext folder: 0 waiting
+22:51:47 [HB      ] chat ignored (callout): Chad Jones: Ready to fire
+22:51:49 [HB      ] chat ignored (callout): Kyle Wood: Ready to fire
+22:51:50 [HB      ] chat ignored (callout): Daniel Eaton: Ready to fire
+22:51:57 [HB      ] alive | mission heartbeat 6 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 19, 'characters': 9, 'events': 28} | ext folder: 0 waiting
+22:51:59 [HB      ] chat ignored (callout): Daniel Eaton: Contact - machinegunner - 400m - Bearing 285.
+22:52:09 [HB      ] enemy group P36: dig_in -> in_cover (4 men behind cover)
+22:52:23 [HB      ] chat ignored (callout): Chad Jones: Contact - truck - 400m - North-west
+22:52:27 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 19, 'characters': 9, 'events': 28} | ext folder: 0 waiting
+22:52:33 [OP      ] request R2CEE8B from operator via file: operation file operation_for_mahdi_0959.plan.json -> OPE44F60
+22:52:33 [OP      ] V022: operator asked for the operation -> R2CEE8B: Got it - building the operation now. I'll tell you when it's ready. (from operation_for_mahdi_0959.plan.json; events start when it is live)
+22:52:33 [OP      ] operation controller: starting the planned operation
+22:52:33 [ORDER   ] [OP] dashboard: make an operation for 1 player near Gravia, normal
+difficulty
+22:52:34 [HB      ] chat ignored (callout): : Zeus: Got it - building the operation now. I'll tell you when it's ready.
+22:52:34 [GM      ] Zeus[global]: Got it - building the operation now. I'll tell you when it's ready.
+22:52:37 [OP      ] V030: 'Petros Kalogeris' was in a recent operation - this story's character is 'Yannis Antoniou'
+22:52:37 [OP      ] V030: 'Sotiris Manikas' was in a recent operation - this story's character is 'Christos Papadakis'
+22:52:37 [OP      ] OPE44F60 -> PLANNING (approved (file:operator))
+22:52:39 [OP      ] OPE44F60 -> BUILDING (16 parts planned)
+22:52:40 [HB      ] chat ignored (callout): : Zeus: Faction note: NOT_FOUND: no loaded east faction matches 'ChDKZ (east)'. Av
+22:52:40 [GM      ] Zeus[global]: Faction note: NOT_FOUND: no loaded east faction matches 'ChDKZ (east)'. Available: FIA (OPF_G_F), Spetsnaz (OPF_R_F), CSAT (OPF_F), CSAT (Pacific) (OPF_T_F)
+22:52:41 [HB      ] chat ignored (callout): : Zeus: Faction note: NOT_FOUND: no loaded west faction matches 'CDF (Ground Force
+22:52:41 [GM      ] Zeus[global]: Faction note: NOT_FOUND: no loaded west faction matches 'CDF (Ground Forces) (west)'. Available: NATO (BLU_F), CTRG (BLU_CTRG_F), FIA (BLU_G_F), NATO (Woodland) (BLU_W_F), NATO (Pacific) (BLU_T_F)
+22:52:42 [GAME    ] objective Search the truck near Terminal: new -> enemy
+22:52:42 [GAME    ]   plan Leads objective: objective OBJ1 'Search the truck near Terminal' at [14473, 16868] ([14473, 16868]), kind reach, state enemy
+22:52:45 [GAME    ] objective Find Petros Kalogeris in Anthrakia: new -> enemy
+22:52:45 [GAME    ]   plan Leads objective: objective OBJ2 'Find Petros Kalogeris in Anthrakia' at [16939, 16196] ([16939, 16196]), kind reach, state enemy
+22:52:49 [GAME    ]   plan Leads civilians: placed group P45: 3 units at [16939, 16196] ([16939, 16196]), posture wander; civilians: N42=Petros, N43=Eleni, N44=Eleni
+22:52:51 [GAME    ] V025 map: 4 old marker(s) hidden (0 of Zeus's own still shown)
+22:52:54 [GAME    ]   plan Leads civilians: placed group P48: 2 units at [16300, 17433] ([16300, 17433]), posture wander; civilians: N46=Petros, N47=Katerina
+22:52:57 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 28, 'characters': 14, 'events': 37} | ext folder: 2 waiting
+22:52:59 [GAME    ]   plan Leads civilians: placed group P50: 1 units at [16229, 17297] ([16229, 17297]), posture wander; civilians: N49=Sofia
+22:53:05 [GAME    ] registry: V51-intel -> gone
+22:53:07 [GAME    ]   plan Leads force: placed group P52: 4 units at [14473, 16868] ([14473, 16868]), posture defend
+22:53:11 [GAME    ]   plan Leads force: placed group P53: 2 units at [16939, 16196] ([16939, 16196]), posture patrol
+22:53:15 [GAME    ]   plan Leads force: placed group P54: 2 units at [14473, 16868] ([14473, 16868]), posture patrol
+22:53:17 [OP      ] OPE44F60 -> VERIFYING (start parts built)
+22:53:21 [OP      ] OPE44F60 -> READY (all key parts verified)
+22:53:25 [OP      ] V029: General Harlan (N55) waits in the barracks at [15191, 17360] for The Quiet Ledger
+22:53:26 [HB      ] chat ignored (callout): : Zeus: The Quiet Ledger is ready. General Harlan is waiting in the barracks at HQ
+22:53:26 [GM      ] Zeus[global]: The Quiet Ledger is ready. General Harlan is waiting in the barracks at HQ (Land_Cargo_HQ_V1_F) - the flag on your map. Get everyone in the room with him; he briefs you there. Say 'move out' when you leave.
+22:53:27 [HB      ] alive | mission heartbeat 5 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 36, 'characters': 16, 'events': 46} | ext folder: 1 waiting
+22:53:57 [HB      ] alive | mission heartbeat 4 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 36, 'characters': 16, 'events': 46} | ext folder: 0 waiting
+22:54:27 [HB      ] alive | mission heartbeat 4 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 36, 'characters': 16, 'events': 46} | ext folder: 0 waiting
+22:54:35 [HB      ] chat ignored (callout): Kyle Wood: 1 - Cease fire
+22:54:57 [HB      ] alive | mission heartbeat 24 s ago | bridge dll | calls 27 | $0.065 | registry {'entities': 36, 'characters': 16, 'events': 46} | ext folder: 7 waiting (5 older than 6 s - fast channel NOT being read)
