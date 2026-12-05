@@ -1,7 +1,10 @@
 # AI Zeus: an AI game master for Arma 3
 
-**Authors:** Amir Darwich · Mahdi Slim
-**Period:** June 2026 (first prototypes) to November 2026 (final version, V030)
+**Authors:** Amir Darwich · Mahdi Slim  
+**Period:** June 2026 (first prototypes) to November 2026 (final version, V030)  
+**Course:** EECE 503P (application path). Reviewers can start at **[docs/COURSE_EECE503P.md](docs/COURSE_EECE503P.md)**, which maps each criterion to its evidence.
+
+**▶ Videos:** [setup and demo](https://youtu.be/qmvsIQ-y0CE) · [a full 1-hour operation with 4 players, with Zeus's decisions explained](https://youtu.be/iZ0Zf4zkaY4) · [player feedback](https://youtu.be/lUA-0zEvoHc)
 
 AI Zeus replaces the human “Zeus”, the player who runs an Arma 3 multiplayer session for everyone else. It watches the game, builds complete operations in real places on the map, plays the characters (an HQ radio officer, a general, informants, prisoners), answers players in chat and by voice, and helps on request: vehicles, kits, attachments, teleports. The host no longer has to give up his evening to run the game. He only **nudges** the AI now and then.
 
@@ -12,7 +15,26 @@ AI Zeus replaces the human “Zeus”, the player who runs an Arma 3 multiplayer
 > - ⚠️ **Needs nudges:** it is **not fully autonomous**. The host still has to nudge it now and then to keep it on track (“send more enemies”, “go”, “focus on the buyer task”). When the language model improvises the story, it can drift.
 > - 🚧 **Work in progress:** the **voice agent** (TeamSpeak bot) and **ACE compatibility** work in play, but are still being polished.
 
-**Installation:** see **[INSTALL.md](INSTALL.md)**. **Full history of all 30 versions:** see **[docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md)**.
+**Installation:** see **[INSTALL.md](INSTALL.md)** or the [setup video](https://youtu.be/qmvsIQ-y0CE). It runs on vanilla Arma 3, no mods needed.
+
+**Try it, and help us improve it:** anyone can run AI Zeus with their own group. If you do, please send us your logs and feedback; see **[docs/PLAYTESTING.md](docs/PLAYTESTING.md)**. Every version so far was built from what real playtests showed.
+
+**Documentation:**
+
+| Document | What's in it |
+|---|---|
+| [docs/COURSE_EECE503P.md](docs/COURSE_EECE503P.md) | **For the course:** each criterion with its evidence, failure matrix, security and human control |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | **How we evaluated it** (method, results, requirements check, failure catalog, limits) |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | **Timeline**, effort in numbers, the difficulties we went through, lessons |
+| [docs/FEATURES.md](docs/FEATURES.md) | **Every feature**, marked works / partial / work in progress, incl. player profiles built from chat and voice |
+| [docs/TOOLS.md](docs/TOOLS.md) | **All 123 tools** the AI can use, generated from the code |
+| [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md) | Choosing the mission and operation, changing the Zeus/HQ/general personas, writing missions with a bigger model |
+| [docs/DESIGN.md](docs/DESIGN.md) | Who decides what, the design rules, the safety design, how versions were made and tested, what was designed but not built, a glossary |
+| [docs/HUMAN_ZEUS_VIDEOS.md](docs/HUMAN_ZEUS_VIDEOS.md) | What we learned from recordings of human game masters (data in [docs/data/human_zeus_videos/](docs/data/human_zeus_videos/)) |
+| [docs/PLAYTESTING.md](docs/PLAYTESTING.md) | How to run a session and send us your logs and feedback |
+| [docs/DEVELOPER_NOTES.md](docs/DEVELOPER_NOTES.md) | For developers: the code layers, every package and mission file, console commands, adding a tool, Arma pitfalls |
+| [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) | The full history: every version, playtest and decision |
+| [docs/data/](docs/data/) | The data behind the numbers (CSV), and the human-Zeus video extraction |
 
 ---
 
@@ -30,6 +52,8 @@ AI Zeus replaces the human “Zeus”, the player who runs an Arma 3 multiplayer
 ---
 
 ## 1. Results
+
+How each number was measured is explained in [docs/EVALUATION.md](docs/EVALUATION.md); the raw values are in [docs/data/](docs/data/).
 
 ### Final evaluation: 29 November 2026, 4 players, 82 minutes
 Agent V030 + mission `AI_ZEUS_TEST_ALTIS_V030` with RHS, ACE and TFAR, plus Voice Agent V004 in TeamSpeak.
@@ -83,6 +107,8 @@ Agent V030 + mission `AI_ZEUS_TEST_ALTIS_V030` with RHS, ACE and TFAR, plus Voic
 
 ## 2. Videos
 
+- **Setup and demo:** https://youtu.be/qmvsIQ-y0CE (how to install and start everything, and a demo of tasks)
+- **A full operation, explained:** https://youtu.be/iZ0Zf4zkaY4 (a 1-hour operation with 4 players, condensed, with each decision by the AI Zeus explained)
 - **Player feedback on the final version:** https://youtu.be/lUA-0zEvoHc
 - **Recordings of human Zeus sessions we studied** (public videos by other Arma units, used only as reference material for how a good human Zeus paces a game):
   - https://www.youtube.com/watch?v=RX1i4nq9iBc
@@ -90,7 +116,7 @@ Agent V030 + mission `AI_ZEUS_TEST_ALTIS_V030` with RHS, ACE and TFAR, plus Voic
   - https://www.youtube.com/live/NA17e8PYESU
   - https://www.youtube.com/watch?v=flBGJ71Ac9U
   - (also tried: https://www.youtube.com/watch?v=oRnA7DAk3Fg and https://www.youtube.com/watch?v=68SX9FHD_8o, which had no usable captions)
-- <!-- Add a gameplay demo link here -->
+- What we extracted from them: [docs/data/human_zeus_videos/](docs/data/human_zeus_videos/) (868 events from 7.9 hours of footage).
 
 ---
 
@@ -113,6 +139,10 @@ Players talk to three kinds of voice:
 6. **A QRF:** HQ intercepts the enemy calling for help; trucks arrive.
 7. **The road home:** a reported checkpoint, plus diversions on every journey (ambushes, a herd, a stranded driver, at most one signposted IED).
 8. **Debrief** when the game, not the AI, says every task is done.
+
+**It remembers players.** Every player gets a profile: what he asked for, what was promised, running jokes, and facts the voice agent picked up from his TeamSpeak chatter ("wants no stamina", "always needs to leave early"). Zeus uses it to greet people and surprise them later. See [docs/FEATURES.md](docs/FEATURES.md#5-memory-players-stories-and-the-world).
+
+**It can be customized.** Pick the mission (RHS or vanilla) and the operation for each session, write your own story in `operation.json` (or have a bigger model write it), and change the personalities of Zeus, HQ and the general. See [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md).
 
 **On request, any time** (examples from real sessions): spawn kits or vehicles, swap every vanilla vehicle at base for an RHS one, attach three Mk19s inside a helicopter’s doors, build a manned outpost.
 
@@ -180,7 +210,7 @@ flowchart LR
 - Claude was used in V1. We moved to DeepSeek because it was about 10× cheaper per call.
 
 ### 4.4 Tools, and a tool-maker that failed
-The brain can call about 109 tools. Examples by kind:
+V030 has **123 tools**, 114 of them for the main brain (the full list is in [docs/TOOLS.md](docs/TOOLS.md)). Examples by kind:
 
 | Kind | Examples |
 |---|---|
@@ -201,7 +231,7 @@ There are also 14 prebuilt skills (road ambush, IED, minefield, mortar team…) 
 
 ## 5. How it was built and tested
 
-**About 6 months; 30 agent versions in four stages.** Every version was a new folder, so we could always roll back.
+**About 6 months; 32 agent versions (V1–V030, plus V009b and the V020P prototype) in four stages.** Every version was a new folder, so we could always roll back.
 
 | Stage | Dates | Versions | Focus |
 |---|---|---|---|
@@ -212,7 +242,7 @@ There are also 14 prebuilt skills (road ambush, IED, minefield, mortar team…) 
 | 4. Final versions | 17–29 Nov | V023–V030 | Fixes from each playtest; dashboard, voice, briefings, the hunt, ACE/TFAR |
 
 **Testing:**
-- About **25 hours** of logged in-game sessions across about 35 sessions, with 7 different players (solo, duo, and a 4-player final).
+- About **24 hours** of logged in-game sessions across 33 recorded sessions, with 7 different players (solo, duo, and a 4-player final). Per-session data: [docs/data/playtests.csv](docs/data/playtests.csv).
 - After every session: read the agent log (about 100 lines a minute), the Arma log and the voice transcript; write an analysis with root causes; fix it in a new version; add regression tests. The offline suite grew from 19 to 588 tests, including a fake game that runs whole operations.
 
 **Data used to improve the prompts and behaviour:**
@@ -229,7 +259,7 @@ There are also 14 prebuilt skills (road ambush, IED, minefield, mortar team…) 
 4. A strict, safety-first rebuild (V021) was correct but no fun; its lessons were merged back into one brain (V022).
 5. Every time the model owned story structure it drifted, so code took over the structure piece by piece.
 
-See [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) for every version, playtest, cost and decision.
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) for the timeline and the difficulties, [docs/EVALUATION.md](docs/EVALUATION.md) for the evaluation method, and [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) for every version, playtest, cost and decision.
 
 ---
 
@@ -253,6 +283,8 @@ See [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) for every version, playte
 - a replay test harness built from real logs;
 - sharing it with more groups.
 
+
+The full list, in priority order, is in [docs/DESIGN.md, section 6](docs/DESIGN.md#6-what-the-next-version-should-do), along with what was designed but never built (section 5). Playtests from more groups would help most: see [docs/PLAYTESTING.md](docs/PLAYTESTING.md).
 ---
 
 ## 7. Repository layout
@@ -273,8 +305,21 @@ See [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) for every version, playte
 ├── mission/AI_ZEUS_TEST_ALTIS_NORHS_V030.Altis/   the same mission for vanilla Arma 3 (no mods)
 ├── voice_agent/              Voice Agent V004 (TeamSpeak bot + plugin source) - work in progress
 ├── tools/youtube_extractor/  Colab notebook that mines human-Zeus videos for tuning data
+├── tools/collect_playtest_logs.bat   zips your last session's logs to send us (see docs/PLAYTESTING.md)
+├── .github/ISSUE_TEMPLATE/   playtest report and bug report forms
 └── docs/
+    ├── COURSE_EECE503P.md    course criteria mapped to evidence
+    ├── EVALUATION.md         how it was evaluated, and the results
+    ├── DESIGN.md             design rules, safety design, process, backlog, glossary
+    ├── PLAYTESTING.md        how to playtest and send us logs
+    ├── DEVELOPER_NOTES.md    code map, console commands, SQF pitfalls
+    ├── DEVELOPMENT.md        timeline, effort, difficulties, lessons
+    ├── FEATURES.md           every feature and its status
+    ├── TOOLS.md              all 123 tools
+    ├── CUSTOMIZATION.md      missions, operations, personas, bigger-model missions
+    ├── HUMAN_ZEUS_VIDEOS.md  what we learned from human game masters
     ├── PROJECT_HISTORY.md    every version, playtest and decision
+    ├── data/                 CSV data behind the numbers; human_zeus_videos/ extraction
     ├── PLAYTEST_V030.md      the final playtest report
     ├── NOTE_FOR_AI_ASSISTANTS.md   notes for an AI helping you (incl. no-RHS version)
     ├── version_notes/        design notes for V022-V030
@@ -292,8 +337,9 @@ See [docs/PROJECT_HISTORY.md](docs/PROJECT_HISTORY.md) for every version, playte
 
 ## 9. Credits
 - **Amir Darwich** and **Mahdi Slim**: design, development and testing.
-- **Playtesters:** amsid, AMIR, Phantom, ranee, SnowFox, Face.
-- **Built with:** Arma 3 (Bohemia Interactive); the RHS, ACE3, CBA_A3 and Task Force Arrowhead Radio mods; DeepSeek; ElevenLabs; TeamSpeak 3. Much of the code and documentation was written with the help of Claude (Anthropic).
+- **Playtesters:** amsid, AMIR, Phantom, ranee, SnowFox, Face. New playtesters are welcome: see [docs/PLAYTESTING.md](docs/PLAYTESTING.md).
+- **Built with:** Arma 3 (Bohemia Interactive); the RHS, ACE3, CBA_A3 and Task Force Arrowhead Radio mods; DeepSeek (text, images, speech recognition, HQ voice); ElevenLabs Flash v2.5 (NPC voices); TeamSpeak 3. Much of the code and documentation was written with the help of Claude (Anthropic), and the architecture was reviewed by Claude Fable.
+- **Compositions:** the 2,461 scenes in `agent/zeus14/compositions.json` were converted from ZEC "Zeus and Eden Templates" (2600K and contributors) and ALiVE compositions, which are licensed under the **GPL-2**.
 - **Reference videos:** the human Zeus sessions linked above belong to their creators and were used only for analysis.
 
 <!-- Choose and add a LICENSE file before publishing. -->

@@ -1,0 +1,21 @@
+metric,value,source
+players,4,session log
+session_length_min,82,agent console log
+operation_length_min,52,"briefing 21:01, move out 21:02, debrief 21:54"
+operation_result,success,controller debrief
+enemies_killed,35,combat journal
+players_killed_by_enemy,0,combat journal
+model_calls,201,agent console log
+cost_usd_logged,0.55,agent's token accounting for the whole 82-min session
+cost_usd_bill_one_hour,0.24,DeepSeek billing page for the hour of the mission
+input_tokens_per_hour,6500000,token log
+cache_hit_share,0.87,token log
+output_tokens_per_hour,100000,token log
+median_decision_s,4.4,brain timing log
+p90_decision_s,21,brain timing log
+voice_utterances_heard,687,voice agent log
+voice_lines_spoken,150,voice agent log
+npc_lines_elevenlabs,108,voice agent log
+hq_radio_lines,39,voice agent log
+voice_median_time_to_first_audio_s,1.2,voice agent log
+average_player_rating,8.0,feedback round (3 ratings)

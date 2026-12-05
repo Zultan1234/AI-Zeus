@@ -1,8 +1,8 @@
 # Installing AI Zeus
 
-Only the **host** (the player who hosts the Arma mission) runs AI Zeus. Other players just join the server and, for voice, the same TeamSpeak server. Everything runs on **Windows**.
+▶ **Video walkthrough:** [setup and demo](https://youtu.be/qmvsIQ-y0CE).
 
-> Screenshots: replace each `docs/images/install_*.png` placeholder below with your own picture (same file name), or delete the line.
+Only the **host** (the player who hosts the Arma mission) runs AI Zeus. Other players just join the server and, for voice, the same TeamSpeak server. Everything runs on **Windows**.
 
 ---
 
@@ -29,8 +29,6 @@ There are **two versions of the mission**; pick one:
 - **Nice to have:** Zeus Enhanced, A3 Thermal Improvement, CH View Distance.
 - **Load the RHS mission without RHS and it won’t work:** Arma drops its units, and you spawn on an empty map at the corner. Use the no-RHS mission instead.
 
-![Launcher mods](docs/images/install_launcher_mods.png)
-
 ---
 
 ## 2. Get the files
@@ -55,8 +53,6 @@ No keys are stored in the repository. Put them in **one local file**:
 3. Save it. `keys.local.bat` is listed in `.gitignore`, so git will never upload it. **Never commit it, never paste it into an issue, never share it.**
 
 Both start scripts load this file. If you prefer, set `DEEPSEEK_API_KEY` and `ELEVENLABS_API_KEY` as Windows environment variables instead: *Start → “Edit environment variables for your account”*.
-
-![keys.local.bat](docs/images/install_keys.png)
 
 ---
 
@@ -98,8 +94,6 @@ The bot is a **second TeamSpeak 3 client** on the host PC, running only the AI Z
    - turn off echo reduction, echo cancellation, noise removal and automatic gain.
 6. Connect, use the privilege key (*Permissions → Use Privilege Key*), and join the TFAR channel.
 
-![Bot plugin enabled](docs/images/install_ts_plugin.png)
-
 ### 5c. Two TeamSpeak clients on one PC
 - Both copies of TeamSpeak 3 read one shared registry value: `HKLM\Software\TeamSpeak 3 Client` → `ConfigLocation` (0 = user folder, 1 = install folder).
 - Start **your own** TeamSpeak first.
@@ -127,8 +121,6 @@ The bot is a **second TeamSpeak 3 client** on the host PC, running only the AI Z
 6. The agent console should show `mission connected (fast bridge alive)` and `orders now arrive via the aizeus DLL`.
 
 Run only **one** AI Zeus agent at a time.
-
-![Agent console connected](docs/images/install_console.png)
 
 ---
 
@@ -172,3 +164,8 @@ Run only **one** AI Zeus agent at a time.
 ```
 python -m unittest discover -s tests -p "test_v0[23]*.py"
 ```
+
+---
+
+## 9. After your session
+Please send us your logs and feedback: double-click `tools\collect_playtest_logs.bat`, then open a **Playtest report** issue on GitHub. See [docs/PLAYTESTING.md](docs/PLAYTESTING.md). To change the mission, the operation or the personas, see [docs/CUSTOMIZATION.md](docs/CUSTOMIZATION.md).

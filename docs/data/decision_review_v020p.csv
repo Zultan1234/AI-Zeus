@@ -1,0 +1,8 @@
+decision,situation,what_the_ai_decided,owner_rating
+1,player asks HQ about a town,HQ answers with what it knows,good
+2,player asks Zeus for a quad bike at base,spawn it at the motor pool and say where,good
+3,player stands still,hold and stand down because he is 'waiting for transport' (he was not),bad
+4,5 quiet minutes,one piece of HQ intel (drone report on a patrol),acceptable
+5,host marks the players as having fun,hold,good
+6,player asks for a quad bike in the field,short no,good
+7,enemy patrol move prepared but blocked,hold,good

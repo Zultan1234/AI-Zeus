@@ -1,0 +1,60 @@
+{
+  "video": "NA17e8PYESU",
+  "title": "ARMA 3 Task Force 151st Black Wolves- Operation Tip of the Spear",
+  "duration": "1:48:59",
+  "view": "player",
+  "zeus": "human",
+  "transcript_source": "captions",
+  "events": 224,
+  "events_by_kind": {
+    "brief_line": 3,
+    "hq_line": 26,
+    "other": 39,
+    "player_reaction": 106,
+    "player_request": 32,
+    "quiet_stretch": 12,
+    "twist": 4,
+    "world_change": 2
+  },
+  "hq_lines_per_hour": 14.3,
+  "zeus_actions_per_hour": 0.0,
+  "zeus_action_gap_min": {
+    "median": null,
+    "min": null,
+    "max": null
+  },
+  "quiet_stretch_min_by_phase": {
+    "recovery": {
+      "n": 1,
+      "median": 3.6,
+      "max": 3.6
+    },
+    "staging": {
+      "n": 1,
+      "median": 6.0,
+      "max": 6.0
+    },
+    "contact": {
+      "n": 5,
+      "median": 4.5,
+      "max": 6.8
+    },
+    "movement": {
+      "n": 3,
+      "median": 3.0,
+      "max": 10.0
+    },
+    "downtime": {
+      "n": 1,
+      "median": 3.3,
+      "max": 3.3
+    }
+  },
+  "approx_minutes_per_phase": {
+    "staging": 10,
+    "movement": 40,
+    "contact": 50,
+    "recovery": 10
+  },
+  "negative_reactions": 67
+}

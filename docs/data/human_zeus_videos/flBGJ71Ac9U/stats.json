@@ -1,0 +1,62 @@
+{
+  "video": "flBGJ71Ac9U",
+  "title": "Aegean federation first operation",
+  "duration": "2:40:46",
+  "view": "player",
+  "zeus": "I believe AI( not sure)",
+  "transcript_source": "captions",
+  "events": 296,
+  "events_by_kind": {
+    "brief_line": 57,
+    "hq_line": 26,
+    "other": 72,
+    "player_reaction": 66,
+    "player_request": 55,
+    "quiet_stretch": 11,
+    "twist": 4,
+    "world_change": 5
+  },
+  "hq_lines_per_hour": 9.7,
+  "zeus_actions_per_hour": 0.0,
+  "zeus_action_gap_min": {
+    "median": null,
+    "min": null,
+    "max": null
+  },
+  "quiet_stretch_min_by_phase": {
+    "recovery": {
+      "n": 3,
+      "median": 10.0,
+      "max": 10.0
+    },
+    "downtime": {
+      "n": 3,
+      "median": 8.5,
+      "max": 10.0
+    },
+    "contact": {
+      "n": 1,
+      "median": 3.0,
+      "max": 3.0
+    },
+    "briefing": {
+      "n": 1,
+      "median": 5.0,
+      "max": 5.0
+    },
+    "movement": {
+      "n": 3,
+      "median": 9.0,
+      "max": 10.0
+    }
+  },
+  "approx_minutes_per_phase": {
+    "staging": 30,
+    "briefing": 20,
+    "movement": 60,
+    "contact": 20,
+    "recovery": 20,
+    "ending": 10
+  },
+  "negative_reactions": 22
+}

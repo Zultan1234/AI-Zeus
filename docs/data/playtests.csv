@@ -1,0 +1,34 @@
+date,version,stage,minutes_played,model_calls,deepseek_cost_usd,players,result_or_note
+2026-09-27,V1,1,30,19,0.17,1,Claude Sonnet/Haiku; patrols spawned near the player
+2026-10-03,V2,1,35,27,0.014,1,DeepSeek; about 10x cheaper
+2026-10-06,V3,1,40,22,,1,Skill language; mostly waited
+2026-10-06,V4,1,43,62,0.11,1,"""Telos run"""
+2026-10-17,V5,1,31,45,0.09,1,First NPC chat
+2026-10-19,V006,2,46,,,,rated 5/10
+2026-10-19,V006,2,21,,,,two short runs
+2026-10-20,V007,2,61,,,,less-is-better fixes
+2026-10-24,V008,2,62,135,0.25,,rated 6/10
+2026-10-24,V009/V009b,2,20,,,,8 short alt-tab / DLL test runs
+2026-10-28,V010,2,84,204,0.25,2,no alt-tab problem
+2026-11-01,V011,2,63,253,0.52,2,
+2026-11-02,V011,2,74,164,0.24,2,Arma crash at the end
+2026-11-03,V012,3,28,48,0.07,2,eyes passed
+2026-11-03,V012,3,45,125,0.20,2,no crash; promises without content
+2026-11-04,V013,3,57,122,0.18,2,town life
+2026-11-08,V014,3,60,120,0.32,2,scenes and factions
+2026-11-08,V015,3,30,23,0.03,1,9 camera test runs (failed)
+2026-11-08,V016,3,52,73,0.09,1,AI camera works
+2026-11-08,V018,3,16,19,0.03,1,every operation failed to build
+2026-11-09,V019,3,6,3,,1,
+2026-11-09,V020,3,27,46,0.06,1,1 of 3 operations completed
+2026-11-15,V020P,3,60,13,0.012,1,shadow Zeus; 86% of decisions good or acceptable
+2026-11-16,V021,3,60,24,0.006,1,8 short runs; self-test passed; no operations
+2026-11-17,V022,3,33,56,0.11,1,"op ""The Terminal Ledger"""
+2026-11-17,V023,4,40,55,0.22,1,first travel and marker fixes
+2026-11-19,V024,4,46,76,0.32,2,"op ""Lost Parcel"""
+2026-11-20,V025,4,22,55,0.32,2,"op ""The Grey Case"", 34 kills"
+2026-11-27,V027_SPUI,4,49,55,0.21,1,"op ""Lost Parcel"" with voice on"
+2026-11-29,V028,4,37,29,0.04,1,"op ""The Beer I Owe""; brain crashed"
+2026-11-29,V029,4,58,57,0.22,1,"op ""The Grey Case"", over in about 15 min"
+2026-11-29,V030,4,82,201,0.55,4,"op ""The Second Man in the Van"", debrief success, rated 7 to 9/10"
+2026-12-05,V030,4,32,11,0.034,1,"setup and demo recording; operation ""The Quiet Ledger"" planned in Telos"

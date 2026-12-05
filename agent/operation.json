@@ -1,9 +1,9 @@
 {
   "_help": "Edit before the operation. briefing: what HQ tells you (and all HQ knows at the start). zeus_behavior: how Zeus should behave. zeus_only: the story beats only Zeus knows (twists, people, surprises) - HQ never sees them. /op plan makes the plan file from this; /op start runs it. Zeus may update the briefing during play.",
-  "name": "Operation for mahdi 0959",
-  "briefing": "(in-game from mahdi) create a mission go (asked by mahdi)",
+  "name": "Operation Night Ferry",
+  "briefing": "A smuggling ring is moving weapons for the insurgents through a fishing town on the coast. Find where they store them, destroy the cache and get out before their reinforcements arrive.",
   "zeus_behavior": "Lighthearted and funny, with dry humour - a friendly game master, not a narrator. Talk as little as possible: one short line, then let me play. Never narrate what I can already see, never lecture, never repeat yourself. A joke now and then is welcome, never during a firefight. HQ (callsign Overlord) stays in character: short, calm, a little sarcastic. If I'm really stuck, give me one helpful nudge, not the answer. Never cheat: anything that can kill me unseen gets a warning first.",
-  "players": "4 players (mahdi) - plan the operation for a group of 4",
+  "players": "4 players - plan the operation for a group of 4",
   "difficulty": "normal",
   "twists": "normal",
   "hq_intel_sources": [
@@ -12,7 +12,7 @@
     "patrol reports",
     "drone"
   ],
-  "plan_file": "operations/operation_for_mahdi_0959.plan.json",
-  "zeus_only": "",
+  "plan_file": "",
+  "zeus_only": "The harbour master is on the smugglers' payroll and will lie about the boats. One fisherman saw everything and will talk if the players protect him. The cache is under the net store, not in the warehouse everyone points to.",
   "briefing_changes": []
 }

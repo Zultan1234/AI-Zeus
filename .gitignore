@@ -32,3 +32,10 @@ voice_agent/out/
 mission/*/aizeus5/c_*.sqf
 mission/*/aizeus5/inbox.sqf
 mission/*/aizeus5/.inbox.sqf.tmp
+
+# Operation plans made during play (agent/operation.json, the example, stays tracked)
+agent/operations/*.plan.json
+agent/operations/*.plan.md
+
+# Playtest log zips
+AI_Zeus_playtest_*.zip

@@ -1,0 +1,43 @@
+{
+  "video": "RX1i4nq9iBc",
+  "title": "Arma 3 Black Wolves",
+  "duration": "1:53:13",
+  "view": "player",
+  "zeus": "human",
+  "transcript_source": "captions",
+  "events": 202,
+  "events_by_kind": {
+    "brief_line": 1,
+    "hq_line": 6,
+    "other": 29,
+    "player_reaction": 107,
+    "player_request": 37,
+    "quiet_stretch": 10,
+    "twist": 8,
+    "world_change": 4
+  },
+  "hq_lines_per_hour": 3.2,
+  "zeus_actions_per_hour": 0.0,
+  "zeus_action_gap_min": {
+    "median": null,
+    "min": null,
+    "max": null
+  },
+  "quiet_stretch_min_by_phase": {
+    "recovery": {
+      "n": 1,
+      "median": 4.5,
+      "max": 4.5
+    },
+    "contact": {
+      "n": 8,
+      "median": 10.0,
+      "max": 10.0
+    }
+  },
+  "approx_minutes_per_phase": {
+    "contact": 110,
+    "recovery": 10
+  },
+  "negative_reactions": 58
+}

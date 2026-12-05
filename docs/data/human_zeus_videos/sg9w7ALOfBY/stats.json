@@ -1,0 +1,53 @@
+{
+  "video": "sg9w7ALOfBY",
+  "title": "Arma 3 Task Force Black Wolves - Operation Snow Wind 3",
+  "duration": "1:33:45",
+  "view": "player",
+  "zeus": "human",
+  "transcript_source": "captions",
+  "events": 146,
+  "events_by_kind": {
+    "hq_line": 4,
+    "other": 34,
+    "player_reaction": 72,
+    "player_request": 24,
+    "quiet_stretch": 9,
+    "world_change": 3
+  },
+  "hq_lines_per_hour": 2.6,
+  "zeus_actions_per_hour": 0.0,
+  "zeus_action_gap_min": {
+    "median": null,
+    "min": null,
+    "max": null
+  },
+  "quiet_stretch_min_by_phase": {
+    "recovery": {
+      "n": 2,
+      "median": 6.7,
+      "max": 7.0
+    },
+    "contact": {
+      "n": 3,
+      "median": 9.0,
+      "max": 9.8
+    },
+    "movement": {
+      "n": 3,
+      "median": 6.5,
+      "max": 8.0
+    },
+    "downtime": {
+      "n": 1,
+      "median": 5.5,
+      "max": 5.5
+    }
+  },
+  "approx_minutes_per_phase": {
+    "contact": 40,
+    "movement": 30,
+    "recovery": 10,
+    "downtime": 10
+  },
+  "negative_reactions": 40
+}
