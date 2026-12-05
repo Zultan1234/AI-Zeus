@@ -169,7 +169,8 @@ More failure types and their status: [EVALUATION.md, section 6](EVALUATION.md#6-
   - in V030 the guard refused three attempts to restart the last game's story without a request;
   - in V028 a radio check was not taken as an operation request.
 - **Tested with safe fixtures:** `agent/tests/test_v030_review.py`. A non-admin's "go", or a false claim to be an admin, approves nothing; an admin's still works. Removing the admin check on purpose makes 5 of these tests fail. See [REVIEW_ADDENDUM.md, section 3](REVIEW_ADDENDUM.md#3-human-control-tested-with-safe-fixtures-criterion-10).
-- **Residual risk:** the default config (`admins: []`, `anyone_can_approve: true`) lets any player in the game approve an operation; list admins for a public server. The live model can still place markers and give bearings that undo "find it yourselves". See also [DESIGN.md, section 3](DESIGN.md#3-the-safety-design).
+- **Secure by default:** `anyone_can_approve` is off since 5 Dec. With no admins listed, only the console and the dashboard can approve.
+- **Residual risk:** turning the open mode back on lets any player in the game approve. The live model can still place markers and give bearings that undo "find it yourselves". See also [DESIGN.md, section 3](DESIGN.md#3-the-safety-design).
 
 ## 11. Error analysis and regression
 - **Agent (model) mistakes:**

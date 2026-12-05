@@ -367,12 +367,12 @@
     "min_obj_gap_m": 180
   },
   "v025": {
-    "_help": "V025: diversions = how many happen ON THE WAY per operation (placed by the game while the players travel; the plan's diversion events first). diversion_gap_s = at least this long between two. question_marks = chance a diversion gets a small '?' on the map. bombers = story (only when the story has insurgents/bombers) | always | never. anyone_can_approve = with no admins listed, any player's 'go' starts a waiting operation. max_markers = AI Zeus markers kept visible (old intel/drawings are hidden).",
+    "_help": "V025: diversions = how many happen ON THE WAY per operation (placed by the game while the players travel; the plan's diversion events first). diversion_gap_s = at least this long between two. question_marks = chance a diversion gets a small '?' on the map. bombers = story (only when the story has insurgents/bombers) | always | never. anyone_can_approve = with no admins listed, any player's 'go' starts a waiting operation (off by default since 5 Dec: list your name in admins, or approve from the console / dashboard). max_markers = AI Zeus markers kept visible (old intel/drawings are hidden).",
     "diversions": 8,
     "diversion_gap_s": 120,
     "question_marks": 0.4,
     "bombers": "story",
-    "anyone_can_approve": true,
+    "anyone_can_approve": false,
     "max_markers": 8
   },
   "v026": {

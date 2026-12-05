@@ -66,7 +66,9 @@ New file [`agent/tests/test_v030_review.py`](../agent/tests/test_v030_review.py)
 
 **The tests catch a broken control.** We removed the admin check from `zeus25/ops25.py` on purpose (`if cur and go_like and is_admin(who):` changed to `if cur and go_like:`). 5 of the 6 human-control tests failed, then passed again once it was restored.
 
-**Residual risk:** the default config (`admins: []`, `anyone_can_approve: true`) lets any player **in the game** approve an operation. For a public server, list the admins in `agent/config.json`.
+**Secure by default (changed 5 Dec):** `anyone_can_approve` is now **false** in `agent/config.json`. With no admins listed, only the console and the dashboard can approve, and any player's "go" is refused (`test_anyone_can_approve_off_with_no_admins_blocks_everyone`). INSTALL step 4b lists your own name as admin, so the normal setup is unchanged.
+
+**Residual risk:** a host who turns the open mode back on lets any player **in the game** approve. Someone outside the game still can't (`test_anyone_can_approve_on_lets_only_players_in_the_game`).
 
 ## 4. Malformed model replies (criterion 6)
 
@@ -147,3 +149,14 @@ python -m unittest discover -s tests -p "test_v0[23]*.py"
 ```
 
 195 tests (182 before + 13 new), all passing, about 20 s.
+
+## 9. Weak points we know about, and what would settle each
+
+| Weak point | Why it matters | What would settle it |
+|---|---|---|
+| The developers chose every case; there is no held-out set | Results may be tuned to the cases we know | 10 fresh requests written by someone outside the team, frozen before the run, scored with the rule in section 5, on V030 and on the rules baseline |
+| One final 4-player game; 3 ratings from friends | No statistical weight; raters knew it was an AI | More groups, ratings collected by someone outside the team |
+| No human-Zeus control on the same operation | We can't say whether AI Zeus is better than a person, only that it works | The same operation run once by a human Zeus and once by AI Zeus, scored the same way |
+| The agent and baseline labels in section 5b were set by us | Labelling bias | A second person labels the 26 requests on their own; report where they disagree |
+| HQ acts on an earlier request (3 unrequested world changes on 5 Dec) | Breaks trust; it is the agent's main open mistake | A "was this asked for?" check on world-changing tools, retested on the same 26 requests |
+| One map (Altis), one model (DeepSeek, Nov 2026) | Results may not carry over | One session on another map; the 26 requests with a second model |
